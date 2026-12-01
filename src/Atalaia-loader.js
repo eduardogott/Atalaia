@@ -27,6 +27,7 @@ var BASE = 'Usuário:Hyperxzy/Scripts/',
 		'Atalaia-acoes.js',
 		'Atalaia-interface.js',
 		'Atalaia-blocos.js',
+		'Atalaia-demo.js',
 		'Atalaia-ronda.js'
 	],
 	STYLES = [ 'Atalaia.css' ],

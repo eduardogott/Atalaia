@@ -63,6 +63,8 @@ A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|OR
 |-
 | Bloquear || K || Para quem pode bloquear.
 |-
+| Propor eliminação rápida || D || Mostra só as regras de [[WP:ER]] que valem para a página (por exemplo, A em artigos, U em páginas de usuário, R1 e R2 em redirecionamentos) e avisa o criador com {{tl|Aviso-ER}} ou {{tl|Aviso-ER-novato}}. Tem o atalho '''Detectar VDA'''.
+|-
 | Boa edição || A || Marca como patrulhada, agradece e vai para a próxima.
 |-
 | Marcar como patrulhada || P || Para quem pode patrulhar.
@@ -84,7 +86,7 @@ A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|OR
 
 === Blocos ===
 Os blocos da direita podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título) e '''redimensionados''' (arraste a divisória entre eles, ou a borda esquerda da coluna). O arranjo fica salvo.
-* '''Usuário''': conta, edições, grupos, bloqueio atual e anteriores, quantas das últimas edições foram revertidas, registros no filtro de abusos e os avisos recentes.
+* '''Usuário''': conta, edições, grupos, bloqueio atual e anteriores, bloqueios em '''outras wikis''' (trava e bloqueio global, e em quais wikis a conta está bloqueada, com o motivo), quantas das últimas edições foram revertidas, registros no filtro de abusos e os avisos recentes.
 * '''Pontuação''': por que a edição tem aquela pontuação.
 * '''Página''': proteção, vigilantes, criação e as últimas edições.
 * '''Contribuições do usuário''': as últimas, com as revertidas riscadas.
@@ -92,6 +94,9 @@ Os blocos da direita podem ser '''fechados''' (×) e reabertos pelo botão '''Bl
 
 === Personalizar a barra ===
 Em '''Personalizar a barra''' você escolhe quais ícones aparecem, a ordem (com as setas), se o nome de cada ação aparece junto do ícone e as teclas de atalho (clique no campo e aperte a tecla). '''Restaurar o padrão''' volta tudo ao início.
+
+=== Modo de demonstração ===
+Para experimentar ou treinar sem mexer na Wikipédia, abra [[Especial:Página em branco/Atalaia]] com <code>?atalaiademo=1</code> no fim do endereço (ou pelo link em '''Preferências'''). Edições de exemplo chegam às filas a cada poucos segundos: vandalismo, testes, branqueamento, spam, uma página nova e boas edições, de usuários com avisos, bloqueios e até bloqueios em outras wikis. Tudo o que você fizer (reverter, avisar, bloquear, propor ER) acontece só nessa wiki de mentira. O selo '''Demonstração''', no topo, tem o link para sair. Funciona sem login.
 
 == Com o Ronda ==
 O Atalaia e o [[Usuário:Little Sunshine/Ronda|Ronda]] funcionam sozinhos, mas se completam quando os dois estão instalados:

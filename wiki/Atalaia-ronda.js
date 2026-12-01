@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -24,7 +25,7 @@ function R() {
 }
 
 function ativo() {
-	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false;
+	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false && !( atalaia.demo && atalaia.demo.ativo );
 }
 
 function barraDisponivel() {

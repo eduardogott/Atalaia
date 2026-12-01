@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -158,6 +159,13 @@ function pontuar( item, info, pesos, nivel, novato, perfil ) {
 		}
 		if ( perfil.revertidas >= 0.2 ) {
 			soma( perfil.revertidas * ( pesos.revertidas || 0 ), atalaia.msg( 'fila-motivo-revertidas', pct( perfil.revertidas ) ), true );
+		}
+		if ( perfil.travada || ( perfil.bloqueiosGlobais && perfil.bloqueiosGlobais.length ) ) {
+			soma( pesos.global || 0, atalaia.msg( perfil.travada ? 'fila-motivo-travada' : 'fila-motivo-bloqueio-global' ), true );
+		}
+		if ( perfil.outrasWikis && perfil.outrasWikis.length ) {
+			soma( Math.min( perfil.outrasWikis.length, 3 ) * ( pesos.outraWiki || 0 ),
+				atalaia.msg( 'fila-motivo-outras-wikis', perfil.outrasWikis.length ), true );
 		}
 		if ( perfil.filtros ) {
 			soma( Math.min( perfil.filtros, 5 ) * ( pesos.filtro || 0 ), atalaia.msg( 'fila-motivo-filtros', perfil.filtros ), true );

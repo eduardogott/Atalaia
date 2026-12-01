@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -30,6 +31,7 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			tag: null,
 			summarySuffix: ' (via [[Usuário:Hyperxzy/Atalaia|Atalaia]] #Atalaia)',
 			dryRun: false,
+			demo: false,
 			pagina: 'Atalaia',
 			watchlist: 'nochange',
 			fila: {
@@ -64,6 +66,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				bloqueio: 10,
 				revertidas: 40,
 				filtro: 3,
+				global: 40,
+				outraWiki: 10,
 				etiquetas: {
 					'mw-blank': 40,
 					'mw-replace': 25,
@@ -406,8 +410,11 @@ atalaia.iniciar = function () {
 	if ( atalaia.iniciando ) {
 		return atalaia.iniciando;
 	}
+	if ( atalaia.demo && atalaia.demo.pedida() ) {
+		atalaia.demo.ativar();
+	}
 	atalaia.iniciando = mw.user.getRights().then( function ( rights ) {
-		atalaia.rights = rights || [];
+		atalaia.rights = atalaia.demo && atalaia.demo.ativo ? atalaia.demo.direitos.slice() : rights || [];
 		atalaia.iniciado = true;
 		if ( atalaia.ehPaginaApp() && atalaia.montar ) {
 			atalaia.montar( 'tela' );

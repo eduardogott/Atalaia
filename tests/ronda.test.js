@@ -77,7 +77,7 @@ test( 'módulos do Ronda viram ícones (desligados até o usuário escolher) e a
 	assert.ok( ids.includes( 'ronda-info(off)' ) );
 	assert.ok( ids.includes( 'ronda-avisar(off)' ) );
 	assert.ok( ids.includes( 'ronda-admin-bloqueio(off)' ) );
-	assert.ok( !ids.some( ( i ) => /rapida/.test( i ) ) );
+	assert.ok( !ids.some( ( i ) => /^ronda-.*rapida/.test( i ) ) );
 
 	// A barra do Ronda fica montada, escondida, para os painéis
 	assert.strictEqual( reg.montagens.pop().page, 'Brasil' );

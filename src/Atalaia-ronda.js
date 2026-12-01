@@ -30,7 +30,8 @@ function R() {
 
 /** O Ronda está instalado e a integração ligada */
 function ativo() {
-	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false;
+	// Na demonstração, o Ronda fica de fora: os módulos dele usariam a wiki de verdade
+	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false && !( atalaia.demo && atalaia.demo.ativo );
 }
 
 /** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.7.25 ou mais novo) */

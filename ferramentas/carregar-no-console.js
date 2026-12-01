@@ -23,6 +23,7 @@
 			'Atalaia-acoes.js',
 			'Atalaia-interface.js',
 			'Atalaia-blocos.js',
+			'Atalaia-demo.js',
 			'Atalaia-ronda.js'
 		];
 

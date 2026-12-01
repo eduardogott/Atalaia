@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -228,7 +229,14 @@ function calcularPerfil( d, agora ) {
 			return Date.parse( a.timestamp ) >= desde;
 		} ),
 		u = ( d.users || [] )[ 0 ] || null,
-		atual = ( d.blocks || [] )[ 0 ] || null;
+		atual = ( d.blocks || [] )[ 0 ] || null,
+		gui = d.globaluserinfo || {},
+		esta = mw.config.get( 'wgDBname' ),
+		outras = ( gui.merged || [] ).filter( function ( w ) {
+			return w.blocked && w.wiki !== esta;
+		} ).map( function ( w ) {
+			return { wiki: w.wiki, url: w.url || '', expiry: w.blocked.expiry || '', motivo: w.blocked.reason || '' };
+		} );
 
 	return {
 		bloqueado: !!atual,
@@ -242,6 +250,9 @@ function calcularPerfil( d, agora ) {
 		contribuicoes: contribs,
 		filtros: filtros.length,
 		filtrosLista: filtros.slice( 0, 5 ),
+		travada: gui.locked !== undefined && gui.locked !== false,
+		bloqueiosGlobais: d.globalblocks || [],
+		outrasWikis: outras,
 		info: u && !u.missing && !u.invalid ? {
 			editcount: typeof u.editcount === 'number' ? u.editcount : null,
 			registration: u.registration || null,
@@ -342,19 +353,39 @@ function perfil( usuario ) {
 				return $.Deferred().resolve( [] ).promise();
 			} );
 
-		return $.when( principal, filtros ).then( function ( a, abuselog ) {
+		return $.when( principal, filtros, global( usuario, conta ) ).then( function ( a, abuselog, g ) {
 			var q = ( ( a && a[ 0 ] ) || a || {} ).query || {},
 				p = calcularPerfil( {
 					blocks: q.blocks,
 					logevents: q.logevents,
 					usercontribs: q.usercontribs,
 					users: q.users,
-					abuselog: abuselog
+					abuselog: abuselog,
+					globaluserinfo: g.info,
+					globalblocks: g.bloqueios
 				}, Date.now() );
 
 			atalaia.perfis[ usuario ] = p;
 			return p;
 		} );
+	} );
+}
+
+function global( usuario, conta ) {
+	function suave( p ) {
+		return p.then( null, function () {
+			return $.Deferred().resolve( null ).promise();
+		} );
+	}
+	return $.when(
+		conta ? suave( atalaia.api.get( { action: 'query', meta: 'globaluserinfo', guiuser: usuario, guiprop: 'merged' } ) ) : null,
+		suave( atalaia.api.get( $.extend( { action: 'query', list: 'globalblocks', bgprop: 'target|by|expiry|reason|timestamp' },
+			conta ? { bgtargets: usuario } : { bgip: usuario } ) ) )
+	).then( function ( a, b ) {
+		var gi = a && ( ( a[ 0 ] || a ).query || {} ).globaluserinfo,
+			gb = b && ( ( b[ 0 ] || b ).query || {} ).globalblocks;
+
+		return { info: gi && !gi.missing ? gi : null, bloqueios: gb || [] };
 	} );
 }
 
@@ -1065,6 +1096,182 @@ function aprovar( item, app ) {
 	} );
 }
 
+var MARCAS_ELIMINACAO = /\{\{\s*(?:subst:)?\s*(?:ER|ESR(?:-[^|}]*)?|Apagar\d?|Página para eliminar|Eliminação rápida)\s*[|}]/i;
+
+function regrasER( pagina ) {
+	if ( atalaia.catalogo.erProibidos.indexOf( pagina.ns ) !== -1 ) {
+		return [];
+	}
+	return atalaia.catalogo.er.filter( function ( r ) {
+		if ( pagina.redirecionamento ) {
+			return !!r.redirect;
+		}
+		if ( r.redirect ) {
+			return false;
+		}
+		if ( r.talk ) {
+			return pagina.ns % 2 === 1;
+		}
+		return !r.ns || r.ns.indexOf( pagina.ns ) !== -1;
+	} );
+}
+
+function parametroSeguro( texto ) {
+	return String( texto || '' ).replace( /\}\}/g, '}<nowiki/>}' ).replace( /\|/g, '{{!}}' );
+}
+
+function marcaER( regra, obs, ns ) {
+	var codigo = '{{ER|' + regra + ( obs && obs.trim() ? '|3=' + parametroSeguro( obs.trim() ) : '' ) + '|2=' + ASSINATURA + '}}';
+
+	return ns === 10 ? '<noinclude>' + codigo + '</noinclude>' : codigo + '\n';
+}
+
+function temEliminacao( texto ) {
+	return MARCAS_ELIMINACAO.test( texto || '' );
+}
+
+function criadorAvisavel( revs, eu, agora ) {
+	var primeira = revs[ 0 ],
+		criador = primeira && primeira.user;
+
+	if ( !criador || criador === eu ||
+		( revs.length === 1 && /moveu \[\[.+?\]\] para \[\[.+?\]\]/.test( primeira.comment || '' ) ) ||
+		( atalaia.ehIP( criador ) && Date.parse( primeira.timestamp ) + DIA < agora ) ) {
+		return null;
+	}
+	return criador;
+}
+
+atalaia.er = { regras: regrasER, marca: marcaER, temEliminacao: temEliminacao, criador: criadorAvisavel };
+
+function proporER( item, o ) {
+	return $.when(
+		atalaia.api.get( { action: 'query', titles: item.pagina, prop: 'revisions', rvprop: 'content', rvslots: 'main' } ),
+		atalaia.api.get( { action: 'query', titles: item.pagina, prop: 'revisions', rvprop: 'user|timestamp|comment', rvlimit: 2, rvdir: 'newer' } )
+	).then( function ( a, b ) {
+		var pc = ( ( a[ 0 ] || a ).query.pages || [] )[ 0 ] || {},
+			ph = ( ( b[ 0 ] || b ).query.pages || [] )[ 0 ] || {},
+			texto = pc.revisions ? pc.revisions[ 0 ].slots.main.content : '',
+			criador = criadorAvisavel( ph.revisions || [], mw.config.get( 'wgUserName' ), Date.now() );
+
+		if ( pc.missing ) {
+			return $.Deferred().reject( 'atalaia-er', { error: { info: atalaia.msg( 'acoes-er-nao-existe' ) } } ).promise();
+		}
+		if ( temEliminacao( texto ) ) {
+			return $.Deferred().reject( 'atalaia-er', { error: { info: atalaia.msg( 'acoes-er-ja-marcada' ) } } ).promise();
+		}
+		return atalaia.post( {
+			action: 'edit',
+			title: item.pagina,
+			prependtext: marcaER( o.regra.rule, o.obs, item.ns ),
+			summary: 'Eliminação rápida: proposta pela regra [[WP:' + o.regra.rule + '|' + o.regra.rule + ']]',
+			nocreate: true,
+			watchlist: atalaia.config.watchlist
+		} ).then( function ( r ) {
+			feito( { tipo: 'er', titulo: item.pagina, usuario: criador || item.usuario, revid: novaRevisao( r ), detalhe: o.regra.rule } );
+			if ( !o.aviso || o.regra.noWarn || !criador ) {
+				return { criador: null };
+			}
+			return atalaia.post( {
+				action: 'edit',
+				title: atalaia.discussao( criador ),
+				appendtext: '\n\n{{subst:' + o.aviso + '|' + item.pagina + '|' + o.regra.rule +
+					( o.obs && o.obs.trim() ? '|3=' + parametroSeguro( o.obs.trim() ) : '' ) + '}} ' + ASSINATURA,
+				summary: 'Aviso sobre eliminação rápida de [[' + item.pagina + ']]',
+				watchlist: atalaia.config.watchlist
+			} ).then( function ( r2 ) {
+				feito( { tipo: 'aviso', titulo: atalaia.discussao( criador ), usuario: criador, revid: novaRevisao( r2 ),
+					detalhe: atalaia.msg( 'acoes-er-aviso', o.regra.rule ) } );
+				return { criador: criador };
+			} );
+		} );
+	} );
+}
+
+atalaia.operacoes.proporER = proporER;
+
+function dialogoER( item, app ) {
+	var pagina = ( item.historicoPagina && item.historicoPagina.pagina ) || {},
+		regras = regrasER( { ns: item.ns, redirecionamento: !!pagina.redirect } ),
+		$regra = $( '<select class="atalaia-campo"></select>' ),
+		$obs = $( '<input type="text" class="atalaia-campo">' ).attr( 'placeholder', atalaia.msg( 'acoes-er-obs-dica' ) ),
+		$aviso = $( '<select class="atalaia-campo"></select>' ).append(
+			$( '<option value="Aviso-ER"></option>' ).text( atalaia.msg( 'acoes-er-aviso-padrao' ) ),
+			$( '<option value="Aviso-ER-novato"></option>' ).text( atalaia.msg( 'acoes-er-aviso-novato' ) ),
+			$( '<option value=""></option>' ).text( atalaia.msg( 'acoes-er-sem-aviso' ) )
+		),
+		$dica = $( '<p class="atalaia-dica"></p>' ),
+		$dlg;
+
+	if ( !regras.length ) {
+		app.status( item, 'aviso', atalaia.msg( 'acoes-er-sem-regras' ) );
+		return null;
+	}
+	regras.forEach( function ( r ) {
+		$( '<option></option>' ).val( r.rule ).text( r.rule + ' — ' + r.title ).appendTo( $regra );
+	} );
+	if ( item.anonimo || item.temporario || ( item.info && item.info.editcount <= atalaia.config.fila.novato ) ) {
+		$aviso.val( 'Aviso-ER-novato' );
+	}
+
+	function regra() {
+		var id = $regra.val();
+
+		return regras.filter( function ( r ) {
+			return r.rule === id;
+		} )[ 0 ];
+	}
+	function atualizar() {
+		var r = regra();
+
+		$aviso.prop( 'disabled', !!r.noWarn );
+		$dica.text( r.noWarn ? atalaia.msg( 'acoes-er-regra-sem-aviso', r.rule ) : '' );
+	}
+	function enviar() {
+		var r = regra();
+
+		atalaia.fechar( $dlg );
+		app.status( item, '', atalaia.msg( 'acoes-er-propondo', r.rule ) );
+		proporER( item, { regra: r, obs: $obs.val(), aviso: r.noWarn ? '' : $aviso.val() } ).then( function ( res ) {
+			if ( atalaia.can( 'patrol' ) && item.patrulhada === false ) {
+				patrulhar( item );
+			}
+			app.status( item, 'ok', res.criador ? atalaia.msg( 'acoes-er-proposta-avisado', r.rule, res.criador ) :
+				atalaia.msg( 'acoes-er-proposta', r.rule ) );
+			app.depois( item, 'eliminar' );
+		}, function ( c, d ) {
+			app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
+		} );
+	}
+
+	$regra.on( 'change', atualizar );
+	$dlg = atalaia.dialogo( {
+		title: atalaia.msg( 'acoes-er-titulo', item.pagina ),
+		width: 560,
+		content: [
+			linha( atalaia.msg( 'acoes-er-regra' ), $regra ),
+			linha( atalaia.msg( 'acoes-er-obs' ), $obs ),
+			linha( atalaia.msg( 'acoes-er-aviso-criador' ), $aviso ),
+			$dica,
+			$( '<p class="atalaia-dica"></p>' ).append(
+				$( '<a target="_blank" rel="noopener"></a>' )
+					.attr( 'href', 'https://copyvios.toolforge.org/?lang=pt&project=wikipedia&action=search&use_engine=1&use_links=1&title=' +
+						encodeURIComponent( item.pagina ) )
+					.text( atalaia.msg( 'acoes-er-vda' ) ),
+				document.createTextNode( ' ' + atalaia.msg( 'acoes-er-vda-dica' ) )
+			)
+		],
+		buttons: [
+			{ text: atalaia.msg( 'acoes-er-propor' ), 'class': 'ui-priority-primary ui-button-red', click: enviar },
+			{ text: atalaia.msg( 'core-cancelar' ), click: function () {
+				atalaia.fechar( $dlg );
+			} }
+		]
+	} );
+	atualizar();
+	return $dlg;
+}
+
 function deOutro( item ) {
 	return !!item && !!item.usuario && item.usuario !== mw.config.get( 'wgUserName' );
 }
@@ -1182,6 +1389,21 @@ atalaia.registrarAcao( {
 		return deOutro( item ) && ( atalaia.can( 'patrol' ) || !item.anonimo );
 	},
 	executar: aprovar
+} );
+
+atalaia.registrarAcao( {
+	id: 'eliminar-rapida',
+	grupo: 'pagina',
+	label: atalaia.msg( 'acao-eliminar-rapida' ),
+	title: atalaia.msg( 'acao-eliminar-rapida-dica' ),
+	icon: 'eliminacao',
+	tipo: 'perigo',
+	disponivel: function ( item ) {
+		return !!item && !item.apagada && atalaia.can( 'edit' ) &&
+			atalaia.catalogo.erProibidos.indexOf( item.ns ) === -1 &&
+			regrasER( { ns: item.ns, redirecionamento: !!( item.historicoPagina && item.historicoPagina.pagina && item.historicoPagina.pagina.redirect ) } ).length > 0;
+	},
+	executar: dialogoER
 } );
 
 atalaia.registrarAcao( {
@@ -1333,6 +1555,7 @@ atalaia.dialogos = {
 	perguntar: perguntar,
 	confirmar: confirmar,
 	bloqueio: dialogoBloqueio,
+	er: dialogoER,
 	sugerirBloqueio: sugerirBloqueio,
 	menuReverterAvisar: menuReverterAvisar
 };

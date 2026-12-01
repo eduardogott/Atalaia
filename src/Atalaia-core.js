@@ -14,7 +14,7 @@
  * Os ícones são os do Codex, copiados como SVG em Atalaia-icones.js.
  *
  * Definição do gadget (MediaWiki:Gadgets-definition), nesta ordem:
- * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-ronda.js|Atalaia.css
+ * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-demo.js|Atalaia-ronda.js|Atalaia.css
  */
 /* global mw, $ */
 ( function () {
@@ -34,6 +34,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			summarySuffix: ' (via [[Usuário:Hyperxzy/Atalaia|Atalaia]] #Atalaia)',
 			// Simulação: as leituras vão para a API, nenhuma escrita é enviada
 			dryRun: false,
+			// Demonstração: uma wiki de mentira, sem rede (também com ?atalaiademo=1)
+			demo: false,
 			// A tela cheia fica em Especial:Página em branco/<pagina>
 			pagina: 'Atalaia',
 			// Vigilância das páginas editadas pelo Atalaia
@@ -81,6 +83,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				bloqueio: 10,           // por bloqueio anterior (até 3)
 				revertidas: 40,         // × fração das últimas 50 edições que foram revertidas (a partir de 20%)
 				filtro: 3,              // por registro no filtro de abusos nos últimos 30 dias (até 5)
+				global: 40,             // conta travada globalmente ou bloqueio global
+				outraWiki: 10,          // por wiki em que a conta está bloqueada (até 3)
 				etiquetas: {
 					'mw-blank': 40,
 					'mw-replace': 25,
@@ -519,8 +523,12 @@ atalaia.iniciar = function () {
 	if ( atalaia.iniciando ) {
 		return atalaia.iniciando;
 	}
+	// Modo de demonstração: a API vira uma wiki de mentira, com todos os direitos
+	if ( atalaia.demo && atalaia.demo.pedida() ) {
+		atalaia.demo.ativar();
+	}
 	atalaia.iniciando = mw.user.getRights().then( function ( rights ) {
-		atalaia.rights = rights || [];
+		atalaia.rights = atalaia.demo && atalaia.demo.ativo ? atalaia.demo.direitos.slice() : rights || [];
 		atalaia.iniciado = true;
 		if ( atalaia.ehPaginaApp() && atalaia.montar ) {
 			atalaia.montar( 'tela' );

@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -319,13 +320,20 @@ App.prototype.construir = function () {
 	this.$pausa = this.botaoTopo( 'pausar', atalaia.msg( 'acao-pausar' ), function () {
 		self.pausar();
 	} ).appendTo( $topo );
-	if ( cfg().dryRun ) {
+	if ( atalaia.demo && atalaia.demo.ativo ) {
+		el( 'span', 'atalaia-pilula atalaia-pilula-acento atalaia-pilula-demo' ).append(
+			atalaia.icone( 'demo' ), document.createTextNode( atalaia.msg( 'interface-demo' ) + ' · ' ),
+			$( '<a></a>' ).attr( 'href', mw.util.getUrl( atalaia.paginaApp() ) ).text( atalaia.msg( 'interface-demo-sair' ) )
+		).attr( 'title', atalaia.msg( 'interface-demo-dica' ) ).appendTo( $topo );
+	} else if ( cfg().dryRun ) {
 		el( 'span', 'atalaia-pilula atalaia-pilula-aviso', atalaia.msg( 'core-simulacao' ) )
 			.attr( 'title', atalaia.msg( 'core-simulacao-dica' ) ).appendTo( $topo );
 	}
 
 	$direita = el( 'span', 'atalaia-topo-direita' ).appendTo( $topo );
-	if ( mw.user.isAnon() ) {
+	if ( atalaia.demo && atalaia.demo.ativo ) {
+		el( 'span', 'atalaia-conta' ).append( el( 'b', '', atalaia.demo.EU ) ).appendTo( $direita );
+	} else if ( mw.user.isAnon() ) {
 		$( '<a class="atalaia-botao-texto atalaia-primario"></a>' )
 			.attr( { href: mw.util.getUrl( 'Special:UserLogin', { returnto: atalaia.paginaApp() } ), title: atalaia.msg( 'interface-sem-login' ) } )
 			.text( atalaia.msg( 'interface-entrar' ) ).appendTo( $direita );
@@ -1298,6 +1306,11 @@ App.prototype.preferencias = function () {
 		self.reconfigurar();
 	}
 
+	if ( !( atalaia.demo && atalaia.demo.ativo ) ) {
+		$form.append( el( 'p', 'atalaia-dica' ).append(
+			$( '<a></a>' ).attr( 'href', mw.util.getUrl( atalaia.paginaApp(), { atalaiademo: 1 } ) ).text( atalaia.msg( 'interface-demo-abrir' ) ),
+			document.createTextNode( ' ' + atalaia.msg( 'interface-demo-abrir-dica' ) ) ) );
+	}
 	$dlg = atalaia.dialogo( {
 		title: atalaia.msg( 'interface-preferencias' ),
 		width: 560,

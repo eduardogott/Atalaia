@@ -15,6 +15,7 @@ module.exports = {
 		'Atalaia-acoes.js',
 		'Atalaia-interface.js',
 		'Atalaia-blocos.js',
+		'Atalaia-demo.js',
 		'Atalaia-ronda.js'
 	],
 	css: [ 'Atalaia.css' ],
@@ -28,6 +29,7 @@ module.exports = {
 		'Atalaia-acoes.js': 'Atalaia — ações (reverter, avisar, notificar, patrulhar, agradecer)',
 		'Atalaia-interface.js': 'Atalaia — tela (filas, diff, barra de ações, preferências)',
 		'Atalaia-blocos.js': 'Atalaia — blocos da direita (usuário, pontuação, página, contribuições, sessão)',
+		'Atalaia-demo.js': 'Atalaia — modo de demonstração (wiki de mentira, em memória)',
 		'Atalaia-ronda.js': 'Atalaia — integração com o Ronda',
 		'Atalaia.css': 'Atalaia — estilo'
 	},

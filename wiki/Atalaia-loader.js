@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -30,6 +31,7 @@ var BASE = 'Usuário:Hyperxzy/Scripts/',
 		'Atalaia-acoes.js',
 		'Atalaia-interface.js',
 		'Atalaia-blocos.js',
+		'Atalaia-demo.js',
 		'Atalaia-ronda.js'
 	],
 	STYLES = [ 'Atalaia.css' ],

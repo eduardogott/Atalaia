@@ -4,7 +4,7 @@
 
 A tela cheia em Especial:Página em branco/Atalaia e a faixa na barra do Ronda; a fila ao vivo com pontuação; reverter (rollback ou desfazer), reverter de boa-fé, avisar com o nível sugerido, notificar vandalismo, patrulhar, agradecer, ignorar e navegar; a barra de ícones personalizável, com teclas de atalho; a integração com o Ronda (módulos como ícones, barra do Ronda, Avisar do Ronda, botão Atalaia); preferências na conta; simulação; notificação do sistema; e o aplicativo de desktop (Tauri).
 
-Depois, ainda na 0.1: várias filas com filtros, conferência ao abrir e edições compactadas, avisos de WP:AU com "Reverter e avisar", sugestão de bloqueio, boa edição e os blocos da direita.
+Depois, ainda na 0.1: proposta de eliminação rápida com as regras do domínio, modo de demonstração, bloqueios em outras wikis no bloco Usuário, várias filas com filtros, conferência ao abrir e edições compactadas, avisos de WP:AU com "Reverter e avisar", sugestão de bloqueio, boa edição e os blocos da direita.
 
 ## Decisões
 

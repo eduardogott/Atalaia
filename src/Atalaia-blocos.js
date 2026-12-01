@@ -388,6 +388,38 @@ function menu( app, $botao ) {
 	return $menu;
 }
 
+/** Trava, bloqueios globais e bloqueios em outras wikis (bloco Usuário) */
+function foraDaqui( p, u ) {
+	var $v = el( 'span', 'atalaia-bloco-global' ),
+		$l;
+
+	if ( !p.travada && !p.bloqueiosGlobais.length && !p.outrasWikis.length ) {
+		return $v.append( document.createTextNode( atalaia.msg( 'blocos-global-nada' ) + ' ' ),
+			$( '<a target="_blank" rel="noopener"></a>' ).attr( 'href', mw.util.getUrl( 'Special:CentralAuth/' + u ) ).text( atalaia.msg( 'blocos-ver' ) ) );
+	}
+	if ( p.travada ) {
+		$v.append( pilula( atalaia.msg( 'blocos-travada' ), 'menos' ) );
+	}
+	p.bloqueiosGlobais.forEach( function ( b ) {
+		$v.append( pilula( atalaia.msg( 'blocos-bloqueio-global' ), 'menos' ).attr( 'title', ( b.reason || '' ) + ( b.expiry ? ' — ' + b.expiry : '' ) ) );
+	} );
+	if ( p.outrasWikis.length ) {
+		$l = el( 'ul', 'atalaia-bloco-lista' );
+		p.outrasWikis.slice( 0, 8 ).forEach( function ( w ) {
+			$l.append( el( 'li', '' ).append(
+				w.url ? $( '<a target="_blank" rel="noopener"></a>' ).attr( 'href', w.url + '/wiki/Special:Contributions/' + encodeURIComponent( u ) ).text( w.wiki ) :
+					el( 'span', '', w.wiki ),
+				el( 'span', 'atalaia-suave', /^infin/.test( w.expiry ) ? atalaia.msg( 'blocos-indefinido' ) : data( w.expiry ) ),
+				el( 'span', 'atalaia-bloco-resumo', w.motivo ).attr( 'title', w.motivo )
+			) );
+		} );
+		$v.append( el( 'div', 'atalaia-suave', atalaia.msg( 'blocos-bloqueado-em', p.outrasWikis.length ) ), $l );
+	}
+	$v.append( document.createTextNode( ' ' ), $( '<a target="_blank" rel="noopener"></a>' )
+		.attr( 'href', mw.util.getUrl( 'Special:CentralAuth/' + u ) ).text( atalaia.msg( 'blocos-ver' ) ) );
+	return $v;
+}
+
 /* ================================================================== *
  * Blocos de fábrica
  * ================================================================== */
@@ -426,11 +458,15 @@ registrar( {
 				document.createTextNode( atalaia.msg( 'blocos-conta-idade', data( info.registration ),
 					Math.max( 0, Math.floor( ( Date.now() - Date.parse( info.registration ) ) / DIA ) ) ) ) : document.createTextNode( '—' ) ) );
 			$c.append( campo( atalaia.msg( 'blocos-edicoes' ), document.createTextNode( ( info.editcount || 0 ).toLocaleString() ) ) );
-			$c.append( campo( atalaia.msg( 'blocos-grupos' ), el( 'span', '' ).append( ( info.groups || [] ).filter( function ( g ) {
-				return g !== '*' && g !== 'user';
-			} ).map( function ( g ) {
-				return pilula( g );
-			} ) ) ) );
+			$c.append( campo( atalaia.msg( 'blocos-grupos' ), ( function () {
+				var grupos = ( info.groups || [] ).filter( function ( g ) {
+					return g !== '*' && g !== 'user';
+				} );
+
+				return grupos.length ? el( 'span', '' ).append( grupos.map( function ( g ) {
+					return pilula( g );
+				} ) ) : document.createTextNode( atalaia.msg( 'blocos-nenhum-grupo' ) );
+			}() ) ) );
 		}
 		if ( !p ) {
 			$c.append( el( 'p', 'atalaia-carregando', atalaia.msg( 'core-carregando' ) ) );
@@ -447,6 +483,9 @@ registrar( {
 			el( 'span', '' ).append( pilula( String( p.bloqueios ), 'menos' ), document.createTextNode( ' ' + atalaia.msg( 'blocos-ultimo-bloqueio',
 				data( p.ultimoBloqueio.timestamp ), ( p.ultimoBloqueio.params && p.ultimoBloqueio.params.duration ) || '' ) ) ) :
 			document.createTextNode( atalaia.msg( 'blocos-nenhum-bloqueio' ) ) ) );
+
+		/* Fora desta wiki: trava, bloqueio global e bloqueios em outras wikis */
+		$c.append( campo( atalaia.msg( 'blocos-outras-wikis' ), foraDaqui( p, u ) ) );
 
 		/* Revertidas */
 		$c.append( campo( atalaia.msg( 'blocos-revertidas' ), p.contadas ?
@@ -598,6 +637,7 @@ var TIPOS = {
 	patrulha: [ 'patrulhar', 'blocos-sessao-patrulha' ],
 	agradecimento: [ 'agradecer', 'blocos-sessao-agradecimento' ],
 	'boas-vindas': [ 'boas-vindas', 'blocos-sessao-boas-vindas' ],
+	er: [ 'eliminacao', 'blocos-sessao-er' ],
 	desfeito: [ 'reverter', 'blocos-sessao-desfeito' ]
 };
 

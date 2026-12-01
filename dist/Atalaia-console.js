@@ -12,7 +12,7 @@ if ( window.atalaia && window.atalaia.desmontar ) {
 }
 delete window.atalaia;
 $( '#atalaia-console-css' ).remove();
-$( '<style id="atalaia-console-css"></style>' ).text( "/**\n * Atalaia — estilo\n *\n * Visual próprio, inspirado no awb-rs: cartões claros com cantos arredondados,\n * pílulas, barra de ícones e um rodapé de estado. As cores ficam em variáveis\n * (--a-*), com um tema claro e um escuro; o escuro vale com o modo escuro da wiki\n * ou quando escolhido no botão de tema (atributo data-atalaia-tema em <html>).\n * Os diálogos (jQuery UI) recebem a classe atalaia-dialogo e usam as mesmas cores.\n */\n\n/* ------------------------------------------------------------------ *\n * Cores\n * ------------------------------------------------------------------ */\n.atalaia,\n.atalaia-dialogo {\n\t--a-fundo: #f6f7f9;\n\t--a-superficie: #fff;\n\t--a-superficie-2: #f0f2f5;\n\t--a-borda: #dde1e7;\n\t--a-borda-forte: #c4cad3;\n\t--a-texto: #1c2330;\n\t--a-suave: #5d6878;\n\t--a-fraco: #8a94a3;\n\t--a-acento: #3b5bdb;\n\t--a-acento-hover: #2f4bc0;\n\t--a-acento-suave: #e7ecff;\n\t--a-sobre-acento: #fff;\n\t--a-ok: #2b8a3e;\n\t--a-ok-suave: #e3f4e6;\n\t--a-aviso: #b35c00;\n\t--a-aviso-suave: #fff1dc;\n\t--a-perigo: #c92a2a;\n\t--a-perigo-suave: #fdeaea;\n\t--a-ins: #e6f6ea;\n\t--a-ins-forte: #b4e5c0;\n\t--a-del: #fdecec;\n\t--a-del-forte: #f6c1c1;\n\t--a-foco: 0 0 0 3px rgba( 59, 91, 219, 0.3 );\n\t--a-raio: 8px;\n\t--a-raio-p: 5px;\n\t--a-sombra: 0 1px 2px rgba( 16, 24, 40, 0.06 ), 0 4px 16px rgba( 16, 24, 40, 0.06 );\n\t--a-fonte: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;\n\t--a-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;\n\tcolor-scheme: light;\n}\n\nhtml[ data-atalaia-tema='escuro' ] .atalaia,\nhtml[ data-atalaia-tema='escuro' ] .atalaia-dialogo {\n\t--a-fundo: #0f1218;\n\t--a-superficie: #161a22;\n\t--a-superficie-2: #1d222c;\n\t--a-borda: #2a303c;\n\t--a-borda-forte: #3a4250;\n\t--a-texto: #e4e8ef;\n\t--a-suave: #9aa4b4;\n\t--a-fraco: #6c7686;\n\t--a-acento: #7b93ff;\n\t--a-acento-hover: #93a7ff;\n\t--a-acento-suave: #232b4a;\n\t--a-sobre-acento: #0f1218;\n\t--a-ok: #5cc277;\n\t--a-ok-suave: #17301f;\n\t--a-aviso: #f0a650;\n\t--a-aviso-suave: #36270f;\n\t--a-perigo: #ff7b7b;\n\t--a-perigo-suave: #3a1a1c;\n\t--a-ins: #14301d;\n\t--a-ins-forte: #23583a;\n\t--a-del: #3a191b;\n\t--a-del-forte: #6b2b2f;\n\t--a-foco: 0 0 0 3px rgba( 123, 147, 255, 0.35 );\n\t--a-sombra: 0 1px 2px rgba( 0, 0, 0, 0.3 ), 0 4px 16px rgba( 0, 0, 0, 0.3 );\n\tcolor-scheme: dark;\n}\n\n/* ------------------------------------------------------------------ *\n * Base\n * ------------------------------------------------------------------ */\n.atalaia {\n\tdisplay: flex;\n\tflex-direction: column;\n\tfont: 13px/1.45 var( --a-fonte );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-fundo );\n\t-webkit-font-smoothing: antialiased;\n}\n\n.atalaia *,\n.atalaia *::before,\n.atalaia *::after,\n.atalaia-dialogo *,\n.atalaia-dialogo *::before,\n.atalaia-dialogo *::after {\n\tbox-sizing: border-box;\n}\n\n.atalaia a {\n\tcolor: var( --a-acento );\n\ttext-decoration: none;\n}\n\n.atalaia a:hover {\n\ttext-decoration: underline;\n}\n\n.atalaia :where( button, select, input ) {\n\tfont: inherit;\n\tcolor: inherit;\n}\n\n.atalaia select {\n\tpadding: 3px 6px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia :focus-visible {\n\toutline: none;\n\tbox-shadow: var( --a-foco );\n}\n\n.atalaia-icone {\n\tdisplay: inline-flex;\n\tflex: 0 0 auto;\n}\n\n.atalaia-icone svg {\n\twidth: 18px;\n\theight: 18px;\n\tfill: currentColor;\n}\n\n.atalaia-suave {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-sep {\n\tmargin: 0 0.35em;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-espaco {\n\tflex: 1 1 auto;\n}\n\n.atalaia-rotulo {\n\tfont-size: 11px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-mais {\n\tcolor: var( --a-ok );\n}\n\n.atalaia-menos {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-erro {\n\tcolor: var( --a-perigo );\n}\n\n/* Pílulas */\n.atalaia-pilula {\n\tdisplay: inline-flex;\n\talign-items: center;\n\theight: 20px;\n\tpadding: 0 8px;\n\tborder-radius: 999px;\n\tfont-size: 11.5px;\n\tfont-weight: 600;\n\twhite-space: nowrap;\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-pilula-mais {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ok-suave );\n}\n\n.atalaia-pilula-menos,\n.atalaia-pilula-risco-alto {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-perigo-suave );\n}\n\n.atalaia-pilula-aviso,\n.atalaia-pilula-risco-medio {\n\tcolor: var( --a-aviso );\n\tbackground: var( --a-aviso-suave );\n}\n\n.atalaia-pilula-acento {\n\tcolor: var( --a-acento );\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-pilula-etiqueta {\n\tfont-weight: 500;\n\tfont-family: var( --a-mono );\n\tfont-size: 11px;\n}\n\n/* ------------------------------------------------------------------ *\n * Tela inteira (Especial:Página em branco/Atalaia): cobre a página da wiki\n * ------------------------------------------------------------------ */\nhtml.atalaia-tela-cheia,\nhtml.atalaia-tela-cheia body {\n\toverflow: hidden;\n}\n\n.atalaia-modo-tela {\n\tposition: fixed;\n\tinset: 0;\n\tz-index: 900;\n}\n\n/* Diálogos, menus e avisos por cima da tela inteira */\nhtml.atalaia-tela-cheia .ui-widget-overlay {\n\tz-index: 1000 !important;\n}\n\nhtml.atalaia-tela-cheia .ui-dialog {\n\tz-index: 1001 !important;\n}\n\nhtml.atalaia-tela-cheia .ui-autocomplete,\nhtml.atalaia-tela-cheia .ui-tooltip {\n\tz-index: 1002 !important;\n}\n\n/* Faixa (botão Atalaia na barra do Ronda) */\n.atalaia-modo-faixa {\n\theight: 560px;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\toverflow: hidden;\n}\n\n.atalaia-faixa-ronda {\n\tpadding: 0;\n}\n\n/* ------------------------------------------------------------------ *\n * Topo\n * ------------------------------------------------------------------ */\n.atalaia-topo {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 10px;\n\tpadding: 8px 14px;\n\tbackground: var( --a-superficie );\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-marca {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 8px;\n\tfont-size: 15px;\n\tfont-weight: 700;\n}\n\n.atalaia-logo {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\twidth: 26px;\n\theight: 26px;\n\tborder-radius: 6px;\n\tcolor: var( --a-sobre-acento );\n\tbackground: var( --a-acento );\n}\n\n.atalaia-logo svg {\n\twidth: 16px;\n\theight: 16px;\n}\n\n.atalaia-vivo {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 6px;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-vivo::before {\n\tcontent: '';\n\twidth: 8px;\n\theight: 8px;\n\tborder-radius: 50%;\n\tbackground: var( --a-ok );\n\tbox-shadow: 0 0 0 3px var( --a-ok-suave );\n\tanimation: atalaia-pulso 2s ease-in-out infinite;\n}\n\n.atalaia-vivo-pausado::before {\n\tbackground: var( --a-fraco );\n\tbox-shadow: none;\n\tanimation: none;\n}\n\n.atalaia-vivo-erro {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-vivo-erro::before {\n\tbackground: var( --a-perigo );\n\tbox-shadow: 0 0 0 3px var( --a-perigo-suave );\n\tanimation: none;\n}\n\n@keyframes atalaia-pulso {\n\t50% {\n\t\tbox-shadow: 0 0 0 5px var( --a-ok-suave );\n\t}\n}\n\n@media ( prefers-reduced-motion: reduce ) {\n\t.atalaia-vivo::before {\n\t\tanimation: none;\n\t}\n}\n\n.atalaia-topo-direita {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 4px;\n\tmargin-left: auto;\n}\n\n.atalaia-conta {\n\tmargin-right: 8px;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-botao-topo {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\twidth: 30px;\n\theight: 30px;\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-suave );\n\tcursor: pointer;\n}\n\n.atalaia-botao-topo:hover {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-botao-texto,\n.atalaia a.atalaia-botao-texto {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 4px;\n\theight: 30px;\n\tpadding: 0 10px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n\ttext-decoration: none;\n}\n\n.atalaia a.atalaia-botao-texto:hover {\n\ttext-decoration: none;\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia a.atalaia-primario {\n\tborder-color: var( --a-acento );\n\tcolor: var( --a-sobre-acento );\n\tbackground: var( --a-acento );\n}\n\n/* ------------------------------------------------------------------ *\n * Corpo: fila | painel\n * ------------------------------------------------------------------ */\n.atalaia-corpo {\n\tflex: 1 1 auto;\n\tdisplay: grid;\n\tgrid-template-columns: minmax( 240px, 320px ) minmax( 0, 1fr );\n\tgrid-template-rows: minmax( 0, 1fr );\n\tgap: 12px;\n\tmin-height: 0;\n\tpadding: 12px;\n}\n\n.atalaia-cartao {\n\tdisplay: flex;\n\tflex-direction: column;\n\tmin-height: 0;\n\tmin-width: 0;\n\tbackground: var( --a-superficie );\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\tbox-shadow: var( --a-sombra );\n\toverflow: hidden;\n}\n\n.atalaia-cartao-cab {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tpadding: 10px 12px;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-contagem {\n\tmin-width: 22px;\n\tpadding: 0 7px;\n\tborder-radius: 999px;\n\ttext-align: center;\n\tfont-size: 11.5px;\n\tfont-weight: 600;\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-ordem {\n\tmargin-left: auto;\n\tmax-width: 55%;\n\tfont-size: 12px !important;\n}\n\n.atalaia-corpo.atalaia-com-blocos {\n\tgrid-template-columns: minmax( 220px, 300px ) minmax( 0, 1fr ) var( --atalaia-blocos-largura, 340px );\n}\n\n.atalaia-sem-blocos .atalaia-corpo.atalaia-com-blocos {\n\tgrid-template-columns: minmax( 220px, 300px ) minmax( 0, 1fr ) 180px;\n}\n\n/* ---------------- Abas das filas ---------------- */\n.atalaia-abas {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\tgap: 2px;\n\tpadding: 6px 6px 0;\n\tborder-bottom: 1px solid var( --a-borda );\n\tbackground: var( --a-superficie-2 );\n\tscrollbar-width: thin;\n}\n\n.atalaia-aba {\n\tdisplay: inline-flex;\n\tflex: 0 0 auto;\n\talign-items: center;\n\tgap: 6px;\n\tpadding: 5px 10px;\n\tborder: 1px solid transparent;\n\tborder-bottom: 0;\n\tborder-radius: var( --a-raio-p ) var( --a-raio-p ) 0 0;\n\tfont-size: 12px;\n\tfont-weight: 500;\n\tcolor: var( --a-suave );\n\tcursor: pointer;\n\twhite-space: nowrap;\n\tuser-select: none;\n}\n\n.atalaia-aba:hover {\n\tcolor: var( --a-texto );\n}\n\n.atalaia-aba-ativa {\n\tposition: relative;\n\tmargin-bottom: -1px;\n\tborder-color: var( --a-borda );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-aba-n {\n\tmin-width: 18px;\n\tpadding: 0 5px;\n\tborder-radius: 999px;\n\tfont-size: 10.5px;\n\ttext-align: center;\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-aba-ativa .atalaia-aba-n {\n\tcolor: var( --a-acento );\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-aba-nova {\n\tpadding: 5px 6px;\n}\n\n.atalaia-aba-nova svg {\n\twidth: 14px;\n\theight: 14px;\n}\n\n.atalaia-cartao-cab .atalaia-botao-topo {\n\twidth: 26px;\n\theight: 26px;\n}\n\n.atalaia-cartao-cab .atalaia-botao-topo svg {\n\twidth: 16px;\n\theight: 16px;\n}\n\n/* ---------------- Fila ---------------- */\n.atalaia-lista {\n\tflex: 1 1 auto;\n\tmargin: 0;\n\tpadding: 6px;\n\tlist-style: none;\n\toverflow-y: auto;\n}\n\n.atalaia-entrada {\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: 1px;\n\tmargin: 0 0 2px;\n\tpadding: 6px 10px 6px 11px;\n\tborder-left: 3px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tcursor: pointer;\n}\n\n.atalaia-entrada:hover {\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-entrada:focus-visible {\n\tbox-shadow: var( --a-foco );\n}\n\n.atalaia-risco-alto {\n\tborder-left-color: var( --a-perigo );\n}\n\n.atalaia-risco-medio {\n\tborder-left-color: var( --a-aviso );\n}\n\n.atalaia-entrada-atual {\n\tbackground: var( --a-acento-suave );\n\tcursor: default;\n}\n\n.atalaia-entrada-atual:hover {\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-entrada-titulo {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 6px;\n\tmin-width: 0;\n\tfont-weight: 500;\n}\n\n.atalaia-entrada-pagina {\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap;\n}\n\n.atalaia-entrada-titulo .atalaia-pilula {\n\theight: 16px;\n\tpadding: 0 6px;\n\tfont-size: 10px;\n}\n\n.atalaia-entrada-sub {\n\tdisplay: flex;\n\tmin-width: 0;\n\tfont-size: 11.5px;\n\tcolor: var( --a-suave );\n\twhite-space: nowrap;\n}\n\n.atalaia-entrada-sub .atalaia-sep {\n\tmargin: 0 0.3em;\n}\n\n.atalaia-entrada-usuario {\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n}\n\n.atalaia-lista-vazia {\n\tpadding: 16px 10px;\n\tcolor: var( --a-fraco );\n\ttext-align: center;\n}\n\n/* ---------------- Painel ---------------- */\n.atalaia-vazio {\n\tdisplay: flex;\n\tflex: 1 1 auto;\n\tflex-direction: column;\n\talign-items: center;\n\tjustify-content: center;\n\tgap: 8px;\n\tpadding: 32px;\n\tcolor: var( --a-suave );\n\ttext-align: center;\n}\n\n.atalaia-vazio-icone svg {\n\twidth: 40px;\n\theight: 40px;\n\tfill: var( --a-borda-forte );\n}\n\n.atalaia-cabecalho {\n\tpadding: 12px 16px 10px;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-cabecalho > div {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 6px;\n\tmin-width: 0;\n}\n\n.atalaia-cabecalho > div + div {\n\tmargin-top: 6px;\n}\n\n.atalaia .atalaia-cab-titulo {\n\tfont-size: 17px;\n\tfont-weight: 600;\n\tcolor: var( --a-texto );\n}\n\n.atalaia .atalaia-cab-externo {\n\tdisplay: inline-flex;\n\tcolor: var( --a-fraco );\n\tmargin-right: 4px;\n}\n\n.atalaia-cab-externo svg {\n\twidth: 14px;\n\theight: 14px;\n}\n\n.atalaia-cab-usuario {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-cab-usuario > .atalaia-icone svg {\n\twidth: 16px;\n\theight: 16px;\n\tfill: var( --a-fraco );\n}\n\n.atalaia .atalaia-cab-nome {\n\tfont-weight: 600;\n}\n\n.atalaia .atalaia-ligacao-suave {\n\tcolor: var( --a-suave );\n\tfont-size: 12px;\n}\n\n.atalaia-cab-resumo {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-resumo-texto {\n\tfont-style: italic;\n\tmargin-right: 4px;\n}\n\n/* ---------------- Barra de ícones ---------------- */\n.atalaia-barra {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 4px;\n\tpadding: 8px 12px;\n\tborder-bottom: 1px solid var( --a-borda );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-barra:empty {\n\tdisplay: none;\n}\n\n.atalaia-barra-sep {\n\twidth: 1px;\n\theight: 20px;\n\tmargin: 0 4px;\n\tbackground: var( --a-borda );\n}\n\n.atalaia-botao {\n\tposition: relative;\n\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\tgap: 6px;\n\tmin-width: 34px;\n\theight: 34px;\n\tpadding: 0 8px;\n\tborder: 1px solid transparent;\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-suave );\n\tbackground: transparent;\n\tcursor: pointer;\n\ttransition: background-color 0.12s, color 0.12s, border-color 0.12s;\n}\n\n.atalaia-botao:hover:not( :disabled ) {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie-2 );\n\tborder-color: var( --a-borda );\n}\n\n.atalaia-botao:disabled {\n\topacity: 0.35;\n\tcursor: default;\n}\n\n.atalaia-tipo-perigo {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-tipo-perigo:hover:not( :disabled ) {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-perigo-suave );\n\tborder-color: transparent;\n}\n\n.atalaia-tipo-aviso {\n\tcolor: var( --a-aviso );\n}\n\n.atalaia-tipo-aviso:hover:not( :disabled ) {\n\tcolor: var( --a-aviso );\n\tbackground: var( --a-aviso-suave );\n\tborder-color: transparent;\n}\n\n.atalaia-tipo-navegar {\n\tcolor: var( --a-acento );\n}\n\n.atalaia-tipo-bom {\n\tcolor: var( --a-ok );\n}\n\n.atalaia-tipo-bom:hover:not( :disabled ) {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ok-suave );\n\tborder-color: transparent;\n}\n\n/* Ações com menu (Reverter e avisar…): uma setinha no canto */\n.atalaia-botao-reverter-avisar::before {\n\tcontent: '';\n\tposition: absolute;\n\tright: 3px;\n\tbottom: 4px;\n\tborder: 3px solid transparent;\n\tborder-top-color: currentColor;\n\topacity: 0.7;\n}\n\n/* Ações vindas do Ronda: um ponto azul no canto */\n.atalaia-de-ronda::after {\n\tcontent: '';\n\tposition: absolute;\n\ttop: 5px;\n\tright: 5px;\n\twidth: 5px;\n\theight: 5px;\n\tborder-radius: 50%;\n\tbackground: var( --a-acento );\n}\n\n.atalaia-botao-rotulo {\n\tfont-size: 12.5px;\n\tfont-weight: 500;\n}\n\n/* Dica com a tecla */\n.atalaia-dica-flutuante {\n\tposition: absolute;\n\ttop: calc( 100% + 6px );\n\tleft: 50%;\n\tz-index: 5;\n\tdisplay: none;\n\talign-items: center;\n\tgap: 6px;\n\tpadding: 4px 8px;\n\tborder-radius: var( --a-raio-p );\n\tfont-size: 12px;\n\tfont-weight: 500;\n\twhite-space: nowrap;\n\tcolor: #fff;\n\tbackground: #1c2330;\n\tbox-shadow: var( --a-sombra );\n\ttransform: translateX( -50% );\n\tpointer-events: none;\n}\n\nhtml[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {\n\tcolor: #1c2330;\n\tbackground: #e4e8ef;\n}\n\n.atalaia-botao:hover .atalaia-dica-flutuante,\n.atalaia-botao:focus-visible .atalaia-dica-flutuante {\n\tdisplay: inline-flex;\n}\n\n.atalaia-dica-flutuante kbd,\n.atalaia-form kbd {\n\tpadding: 0 5px;\n\tborder: 1px solid currentColor;\n\tborder-radius: 3px;\n\tfont: 11px var( --a-mono );\n\topacity: 0.75;\n}\n\n/* ---------------- Barra do Ronda dentro do Atalaia ----------------\n * A barra do Ronda aparece como numa página comum, com o skin da wiki: o Atalaia\n * não muda as cores nem os botões dela, só tira a margem e devolve a fonte do skin. */\n.atalaia-ronda:empty {\n\tdisplay: none;\n}\n\n.atalaia-ronda {\n\tpadding: 6px 12px;\n\tborder-bottom: 1px solid var( --a-borda );\n\tfont: initial;\n\tfont-family: sans-serif;\n\tfont-size: 14px;\n\tline-height: 1.6;\n\tcolor: var( --color-base, #202122 );\n\tbackground: var( --background-color-base, #fff );\n}\n\n.atalaia-ronda #ronda-toolbar {\n\tmargin: 0 !important;\n}\n\n/* Modo de ícones: só os painéis do Ronda (Informações, Filas…) aparecem; a barra\n   em si não ocupa espaço */\n.atalaia-ronda-oculta {\n\tpadding: 0;\n\tborder: 0;\n}\n\n.atalaia-ronda-oculta #ronda-toolbar {\n\tdisplay: contents !important;\n}\n\n.atalaia-ronda-oculta #ronda-toolbar > :not( .ronda-userpanel ) {\n\tdisplay: none !important;\n}\n\n.atalaia-ronda-oculta .ronda-userpanel {\n\tmargin: 0;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n/* ---------------- Estado da edição ---------------- */\n.atalaia-status:empty {\n\tdisplay: none;\n}\n\n.atalaia-status {\n\tmargin: 10px 16px 0;\n\tpadding: 7px 12px;\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-status-ok {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ok-suave );\n}\n\n.atalaia-status-aviso {\n\tcolor: var( --a-aviso );\n\tbackground: var( --a-aviso-suave );\n}\n\n.atalaia-status-erro {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-perigo-suave );\n}\n\n/* ---------------- Diff ---------------- */\n.atalaia-diff-cab {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tpadding: 10px 16px 6px;\n}\n\n.atalaia-segmentos {\n\tdisplay: inline-flex;\n\tmargin-left: auto;\n\tpadding: 2px;\n\tborder-radius: var( --a-raio-p );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-segmentos button {\n\tpadding: 3px 10px;\n\tborder: 0;\n\tborder-radius: 4px;\n\tfont-size: 12px;\n\tcolor: var( --a-suave );\n\tbackground: transparent;\n\tcursor: pointer;\n}\n\n.atalaia-segmentos button.atalaia-ativo {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n\tbox-shadow: 0 1px 2px rgba( 16, 24, 40, 0.12 );\n}\n\n.atalaia-diff {\n\tflex: 1 1 auto;\n\tmin-height: 0;\n\tpadding: 0 16px 16px;\n\toverflow: auto;\n}\n\n.atalaia .atalaia-diff table.diff {\n\twidth: 100%;\n\tmargin: 0;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio-p );\n\tborder-collapse: separate;\n\tborder-spacing: 0;\n\ttable-layout: fixed;\n\tfont: 12.5px/1.55 var( --a-mono );\n\tbackground: var( --a-superficie );\n\toverflow: hidden;\n}\n\n.atalaia .atalaia-diff col.diff-marker {\n\twidth: 1.8em;\n}\n\n.atalaia .atalaia-diff col.diff-content {\n\twidth: calc( 50% - 1.8em );\n}\n\n.atalaia .atalaia-diff table.diff td {\n\tpadding: 1px 8px;\n\tborder: 0;\n\tborder-radius: 0;\n\tvertical-align: top;\n\tword-wrap: break-word;\n\tcolor: var( --a-texto );\n}\n\n.atalaia .atalaia-diff td.diff-marker {\n\tpadding: 1px 0;\n\ttext-align: center;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia .atalaia-diff td.diff-marker[ data-marker ]::before {\n\tcontent: attr( data-marker );\n}\n\n.atalaia .atalaia-diff td.diff-lineno {\n\tpadding: 6px 8px 3px;\n\tfont: 600 11px var( --a-fonte );\n\tcolor: var( --a-fraco );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia .atalaia-diff td.diff-context {\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia .atalaia-diff td.diff-deletedline,\n.atalaia .atalaia-diff .mw-diff-inline-deleted {\n\tbackground: var( --a-del );\n}\n\n.atalaia .atalaia-diff td.diff-addedline,\n.atalaia .atalaia-diff .mw-diff-inline-added {\n\tbackground: var( --a-ins );\n}\n\n.atalaia .atalaia-diff td.diff-deletedline + td.diff-marker,\n.atalaia .atalaia-diff td.diff-marker:has( + td.diff-deletedline ) {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-del );\n}\n\n.atalaia .atalaia-diff td.diff-marker:has( + td.diff-addedline ) {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ins );\n}\n\n.atalaia .atalaia-diff del,\n.atalaia .atalaia-diff .diffchange-inline.diffchange,\n.atalaia .atalaia-diff del.diffchange {\n\tborder-radius: 2px;\n\ttext-decoration: none;\n\tcolor: inherit;\n}\n\n.atalaia .atalaia-diff del,\n.atalaia .atalaia-diff td.diff-deletedline .diffchange {\n\tbackground: var( --a-del-forte );\n}\n\n.atalaia .atalaia-diff ins,\n.atalaia .atalaia-diff td.diff-addedline .diffchange {\n\tbackground: var( --a-ins-forte );\n\ttext-decoration: none;\n\tborder-radius: 2px;\n}\n\n.atalaia .atalaia-diff .mw-diff-movedpara-left,\n.atalaia .atalaia-diff .mw-diff-movedpara-right {\n\tcolor: var( --a-acento );\n}\n\n.atalaia-novo {\n\tmargin: 0;\n\tpadding: 10px 12px;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio-p );\n\tfont: 12.5px/1.55 var( --a-mono );\n\twhite-space: pre-wrap;\n\tword-wrap: break-word;\n\tbackground: var( --a-ins );\n}\n\n.atalaia-dica,\n.atalaia-carregando {\n\tcolor: var( --a-suave );\n}\n\n/* ------------------------------------------------------------------ *\n * Rodapé\n * ------------------------------------------------------------------ */\n.atalaia-rodape {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 16px;\n\tpadding: 6px 14px;\n\tfont-size: 12px;\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie );\n\tborder-top: 1px solid var( --a-borda );\n}\n\n.atalaia-rodape b {\n\tcolor: var( --a-texto );\n}\n\n.atalaia-rodape-revertidas b {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-rodape-avisos b {\n\tcolor: var( --a-aviso );\n}\n\n.atalaia-rodape-direita {\n\tmargin-left: auto;\n}\n\n/* ------------------------------------------------------------------ *\n * Diálogos (jQuery UI) com as mesmas cores\n * ------------------------------------------------------------------ */\n.ui-dialog.atalaia-dialogo {\n\tpadding: 0;\n\tborder: 1px solid var( --a-borda ) !important;\n\tborder-radius: 10px;\n\tfont: 13px/1.45 var( --a-fonte );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie ) !important;\n\tbox-shadow: 0 12px 40px rgba( 16, 24, 40, 0.18 );\n\toverflow: hidden;\n}\n\n.atalaia-dialogo .ui-dialog-titlebar {\n\tpadding: 12px 16px;\n\tborder: 0 !important;\n\tborder-bottom: 1px solid var( --a-borda ) !important;\n\tborder-radius: 0;\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie ) !important;\n}\n\n.atalaia-dialogo .ui-dialog-title {\n\tfont-size: 15px;\n\tfont-weight: 600;\n}\n\n.atalaia-dialogo .ui-dialog-titlebar-close {\n\tborder: 0 !important;\n\tbackground: transparent !important;\n}\n\n.atalaia-dialogo .ui-dialog-content {\n\tpadding: 14px 16px;\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane {\n\tmargin: 0;\n\tpadding: 10px 16px;\n\tborder-top: 1px solid var( --a-borda ) !important;\n\tbackground: var( --a-superficie-2 ) !important;\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane button {\n\tmargin: 0 0 0 6px;\n\tpadding: 6px 14px;\n\tborder: 1px solid var( --a-borda-forte ) !important;\n\tborder-radius: var( --a-raio-p );\n\tfont: 500 13px var( --a-fonte );\n\tcolor: var( --a-texto ) !important;\n\tbackground: var( --a-superficie ) !important;\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane button .ui-button-text {\n\tpadding: 0;\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane button.ui-button-blue,\n.atalaia-dialogo .ui-dialog-buttonpane button.ui-priority-primary {\n\tborder-color: var( --a-acento ) !important;\n\tcolor: var( --a-sobre-acento ) !important;\n\tbackground: var( --a-acento ) !important;\n}\n\n.atalaia-form input[ type='text' ],\n.atalaia-form input[ type='number' ],\n.atalaia-form select,\n.atalaia-form textarea {\n\tpadding: 6px 8px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tfont: inherit;\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-form input:focus,\n.atalaia-form select:focus,\n.atalaia-form textarea:focus {\n\tborder-color: var( --a-acento );\n\tbox-shadow: var( --a-foco );\n\toutline: none;\n}\n\n.atalaia-form .atalaia-linha {\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: 4px;\n\tmargin: 0 0 12px;\n\tfont-weight: 500;\n}\n\n.atalaia-form .atalaia-check {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tmargin: 0 0 8px;\n}\n\n.atalaia-form .atalaia-campo {\n\twidth: 100%;\n}\n\n.atalaia-form .atalaia-numero {\n\twidth: 8em;\n}\n\n.atalaia-form .atalaia-secao {\n\tmargin: 18px 0 10px;\n\tpadding: 0;\n\tborder: 0;\n\tfont: 600 11px var( --a-fonte );\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-form .atalaia-secao:first-child {\n\tmargin-top: 0;\n}\n\n.atalaia-form .atalaia-dica {\n\tmargin: 0 0 10px;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-form .ui-state-error {\n\tborder-color: var( --a-perigo ) !important;\n}\n\n.atalaia-personalizar {\n\twidth: 100%;\n\tborder-collapse: collapse;\n}\n\n.atalaia-personalizar th {\n\tpadding: 6px;\n\tfont: 600 11px var( --a-fonte );\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\ttext-align: left;\n\tcolor: var( --a-suave );\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-personalizar td {\n\tpadding: 4px 6px;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-personalizar td .atalaia-icone svg {\n\twidth: 18px;\n\theight: 18px;\n\tfill: var( --a-suave );\n}\n\n.atalaia-personalizar .atalaia-pilula {\n\tmargin-left: 6px;\n\theight: 18px;\n\tfont-size: 10.5px;\n\tcolor: var( --a-acento );\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-personalizar .atalaia-tecla {\n\twidth: 5.5em;\n\ttext-align: center;\n\tcursor: pointer;\n}\n\n.atalaia-personalizar .atalaia-mover {\n\twhite-space: nowrap;\n}\n\n.atalaia-personalizar .atalaia-mover span {\n\tdisplay: inline-flex;\n\tpadding: 2px;\n\tborder-radius: 4px;\n\tcursor: pointer;\n}\n\n.atalaia-personalizar .atalaia-mover span:hover {\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-personalizar .atalaia-mover svg {\n\twidth: 16px;\n\theight: 16px;\n}\n\n/* ------------------------------------------------------------------ *\n * Telas estreitas (celular)\n * ------------------------------------------------------------------ */\n@media ( max-width: 760px ) {\n\t.atalaia-corpo {\n\t\tgrid-template-columns: minmax( 0, 1fr );\n\t\tgrid-template-rows: auto minmax( 0, 1fr );\n\t\tgap: 8px;\n\t\tpadding: 8px;\n\t}\n\n\t.atalaia-fila {\n\t\tmax-height: 30vh;\n\t}\n\n\t.atalaia-conta,\n\t.atalaia-botao-texto > span:not( .atalaia-icone ) {\n\t\tdisplay: none;\n\t}\n\n\t.atalaia-botao {\n\t\tmin-width: 40px;\n\t\theight: 40px;\n\t}\n\n\t.atalaia-modo-faixa {\n\t\theight: 80vh;\n\t}\n}\n\n/* ------------------------------------------------------------------ *\n * Menus (Reverter e avisar, Blocos)\n * ------------------------------------------------------------------ */\n.atalaia-menu {\n\tposition: fixed;\n\tz-index: 950;\n\tdisplay: flex;\n\tflex-direction: column;\n\twidth: 260px;\n\tmax-height: 70vh;\n\tpadding: 6px;\n\toverflow-y: auto;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n\tbox-shadow: 0 12px 32px rgba( 16, 24, 40, 0.18 );\n}\n\n.atalaia-modo-faixa .atalaia-menu {\n\tposition: fixed;\n}\n\n.atalaia-menu-titulo {\n\tpadding: 4px 8px 6px;\n\tfont-weight: 600;\n}\n\n.atalaia-menu-grupo {\n\tpadding: 8px 8px 2px;\n\tfont-size: 10.5px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-menu-item {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\twidth: 100%;\n\tpadding: 6px 8px;\n\tborder: 0;\n\tborder-radius: var( --a-raio-p );\n\ttext-align: left;\n\tcolor: var( --a-texto );\n\tbackground: transparent;\n\tcursor: pointer;\n}\n\n.atalaia-menu-item:hover,\n.atalaia-menu-item:focus-visible {\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-menu-item span {\n\tflex: 1 1 auto;\n}\n\n.atalaia-menu-item kbd {\n\tpadding: 0 5px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: 3px;\n\tfont: 11px var( --a-mono );\n\tcolor: var( --a-suave );\n}\n\n.atalaia-menu-rodape {\n\tmargin-top: 4px;\n\tborder-top: 1px solid var( --a-borda );\n\tborder-radius: 0;\n\tcolor: var( --a-acento );\n}\n\n/* ------------------------------------------------------------------ *\n * Blocos (coluna da direita)\n * ------------------------------------------------------------------ */\n.atalaia-blocos {\n\tposition: relative;\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: 0;\n\tmin-height: 0;\n\tmin-width: 0;\n}\n\n.atalaia-blocos-alca {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: -9px;\n\twidth: 6px;\n\tborder-radius: 3px;\n\tcursor: col-resize;\n}\n\n.atalaia-blocos-alca:hover {\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-bloco {\n\tdisplay: flex;\n\tflex: 1 1 auto;\n\tflex-direction: column;\n\tmin-height: 64px;\n\tbackground: var( --a-superficie );\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\tbox-shadow: var( --a-sombra );\n\toverflow: hidden;\n}\n\n.atalaia-bloco-recolhido {\n\tflex: 0 0 auto !important;\n\tmin-height: 0;\n}\n\n.atalaia-bloco-recolhido .atalaia-bloco-corpo {\n\tdisplay: none;\n}\n\n.atalaia-bloco-arrastando {\n\topacity: 0.5;\n}\n\n.atalaia-alvo-antes {\n\tbox-shadow: 0 -3px 0 var( --a-acento ), var( --a-sombra );\n}\n\n.atalaia-alvo-depois {\n\tbox-shadow: 0 3px 0 var( --a-acento ), var( --a-sombra );\n}\n\n.atalaia-bloco-divisoria {\n\tflex: 0 0 12px;\n\tcursor: row-resize;\n\tposition: relative;\n}\n\n.atalaia-bloco-divisoria::after {\n\tcontent: '';\n\tposition: absolute;\n\ttop: 5px;\n\tleft: 40%;\n\tright: 40%;\n\theight: 2px;\n\tborder-radius: 2px;\n\tbackground: var( --a-borda );\n}\n\n.atalaia-bloco-divisoria:hover::after {\n\tbackground: var( --a-acento );\n}\n\n.atalaia-bloco-cab {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 6px;\n\tpadding: 7px 8px 7px 6px;\n\tborder-bottom: 1px solid var( --a-borda );\n\tcursor: grab;\n\tuser-select: none;\n}\n\n.atalaia-bloco-recolhido .atalaia-bloco-cab {\n\tborder-bottom: 0;\n}\n\n.atalaia-bloco-arrastar svg {\n\twidth: 14px;\n\theight: 14px;\n\tfill: var( --a-fraco );\n}\n\n.atalaia-bloco-titulo {\n\tflex: 1 1 auto;\n\tfont-size: 11px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-botao {\n\tdisplay: inline-flex;\n\tpadding: 2px;\n\tborder-radius: 4px;\n\tcolor: var( --a-fraco );\n\tcursor: pointer;\n}\n\n.atalaia-bloco-botao:hover {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-bloco-botao svg {\n\twidth: 14px;\n\theight: 14px;\n}\n\n.atalaia-bloco-corpo {\n\tflex: 1 1 auto;\n\tmin-height: 0;\n\tpadding: 10px 12px;\n\toverflow-y: auto;\n\tfont-size: 12.5px;\n}\n\n.atalaia-bloco-vazio {\n\tmargin: 0;\n\tpadding: 8px;\n\tcolor: var( --a-fraco );\n\ttext-align: center;\n}\n\n.atalaia-bloco-titulo-usuario {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 6px;\n\tmargin-bottom: 4px;\n}\n\n.atalaia-bloco-titulo-usuario svg {\n\twidth: 16px;\n\theight: 16px;\n\tfill: var( --a-fraco );\n}\n\n.atalaia .atalaia-bloco-nome {\n\tfont-size: 14px;\n\tfont-weight: 600;\n}\n\n.atalaia-bloco-ligacoes {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\tgap: 4px 10px;\n\tmargin-bottom: 8px;\n\tfont-size: 12px;\n}\n\n.atalaia-bloco-ligacoes a {\n\tcolor: var( --a-suave ) !important;\n}\n\n.atalaia-bloco-campo {\n\tdisplay: grid;\n\tgrid-template-columns: 96px minmax( 0, 1fr );\n\tgap: 8px;\n\tpadding: 4px 0;\n\tborder-top: 1px solid var( --a-borda );\n}\n\n.atalaia-bloco-rotulo {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-valor .atalaia-pilula {\n\tmargin: 0 4px 2px 0;\n}\n\n.atalaia-bloco-barra-pct {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n}\n\n.atalaia-bloco-barra {\n\tflex: 0 0 60px;\n\theight: 6px;\n\tborder-radius: 3px;\n\tbackground: var( --a-superficie-2 );\n\toverflow: hidden;\n}\n\n.atalaia-bloco-barra span {\n\tdisplay: block;\n\theight: 100%;\n\tbackground: var( --a-aviso );\n}\n\n.atalaia-bloco-barra .atalaia-bloco-barra-alta {\n\tbackground: var( --a-perigo );\n}\n\n.atalaia-bloco-sub {\n\tmargin: 10px 0 4px;\n\tfont-size: 10.5px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-bloco-lista {\n\tmargin: 0;\n\tpadding: 0;\n\tlist-style: none;\n}\n\n.atalaia-bloco-lista li {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 6px;\n\tmargin: 0;\n\tpadding: 3px 0;\n\tmin-width: 0;\n}\n\n.atalaia-bloco-lista li .atalaia-icone svg {\n\twidth: 14px;\n\theight: 14px;\n\tfill: var( --a-suave );\n}\n\n.atalaia-bloco-quando {\n\tflex: 0 0 auto;\n\tmin-width: 38px;\n\tfont-variant-numeric: tabular-nums;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-bloco-quem {\n\tflex: 0 1 auto;\n\tmax-width: 45%;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap;\n}\n\n.atalaia-bloco-resumo {\n\tflex: 1 1 auto;\n\tmin-width: 0;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-historico li {\n\tborder-left: 2px solid transparent;\n\tpadding-left: 6px;\n}\n\n.atalaia-bloco-destaque {\n\tborder-left-color: var( --a-acento ) !important;\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-bloco-revertida .atalaia-bloco-quem {\n\ttext-decoration: line-through;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-pontos li {\n\tjustify-content: space-between;\n\tborder-top: 1px solid var( --a-borda );\n}\n\n.atalaia-bloco-pontos li:first-child {\n\tborder-top: 0;\n}\n\n.atalaia-bloco-total {\n\tfont-weight: 600;\n\tborder-top: 2px solid var( --a-borda-forte ) !important;\n}\n\n.atalaia-bloco-sessao .atalaia-bloco-resumo {\n\tcolor: var( --a-texto );\n}\n\n.atalaia-bloco-desfeito .atalaia-bloco-resumo {\n\ttext-decoration: line-through;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia .atalaia-bloco-acao {\n\tflex: 0 0 auto;\n\tfont-size: 11.5px;\n\tcolor: var( --a-acento );\n\tcursor: pointer;\n}\n\n.atalaia-bloco-acao:hover {\n\ttext-decoration: underline;\n}\n\n/* Editor de filas */\n.atalaia-editor-fila .atalaia-linha span {\n\tfont-weight: 500;\n}\n\n/* Telas médias: os blocos vão para baixo do painel */\n@media ( max-width: 1180px ) {\n\t.atalaia-corpo.atalaia-com-blocos,\n\t.atalaia-sem-blocos .atalaia-corpo.atalaia-com-blocos {\n\t\tgrid-template-columns: minmax( 220px, 280px ) minmax( 0, 1fr );\n\t\tgrid-template-rows: minmax( 0, 1fr ) minmax( 0, 38vh );\n\t}\n\n\t.atalaia-blocos {\n\t\tgrid-column: 1 / -1;\n\t\tflex-direction: row;\n\t\tgap: 8px;\n\t}\n\n\t.atalaia-blocos-alca,\n\t.atalaia-bloco-divisoria {\n\t\tdisplay: none;\n\t}\n\n\t.atalaia-bloco {\n\t\tflex: 1 1 0 !important;\n\t\tmin-width: 220px;\n\t}\n}\n\n@media ( max-width: 760px ) {\n\t.atalaia-corpo.atalaia-com-blocos,\n\t.atalaia-sem-blocos .atalaia-corpo.atalaia-com-blocos {\n\t\tgrid-template-columns: minmax( 0, 1fr );\n\t\tgrid-template-rows: auto minmax( 60vh, auto ) auto;\n\t\toverflow-y: auto;\n\t}\n\n\t.atalaia-blocos {\n\t\tflex-direction: column;\n\t}\n\n\t.atalaia-bloco {\n\t\tflex: 0 0 auto !important;\n\t\tmax-height: 50vh;\n\t}\n}\n" ).appendTo( 'head' );
+$( '<style id="atalaia-console-css"></style>' ).text( "/**\n * Atalaia — estilo\n *\n * Visual próprio, inspirado no awb-rs: cartões claros com cantos arredondados,\n * pílulas, barra de ícones e um rodapé de estado. As cores ficam em variáveis\n * (--a-*), com um tema claro e um escuro; o escuro vale com o modo escuro da wiki\n * ou quando escolhido no botão de tema (atributo data-atalaia-tema em <html>).\n * Os diálogos (jQuery UI) recebem a classe atalaia-dialogo e usam as mesmas cores.\n */\n\n/* ------------------------------------------------------------------ *\n * Cores\n * ------------------------------------------------------------------ */\n.atalaia,\n.atalaia-dialogo {\n\t--a-fundo: #f6f7f9;\n\t--a-superficie: #fff;\n\t--a-superficie-2: #f0f2f5;\n\t--a-borda: #dde1e7;\n\t--a-borda-forte: #c4cad3;\n\t--a-texto: #1c2330;\n\t--a-suave: #5d6878;\n\t--a-fraco: #8a94a3;\n\t--a-acento: #3b5bdb;\n\t--a-acento-hover: #2f4bc0;\n\t--a-acento-suave: #e7ecff;\n\t--a-sobre-acento: #fff;\n\t--a-ok: #2b8a3e;\n\t--a-ok-suave: #e3f4e6;\n\t--a-aviso: #b35c00;\n\t--a-aviso-suave: #fff1dc;\n\t--a-perigo: #c92a2a;\n\t--a-perigo-suave: #fdeaea;\n\t--a-ins: #e6f6ea;\n\t--a-ins-forte: #b4e5c0;\n\t--a-del: #fdecec;\n\t--a-del-forte: #f6c1c1;\n\t--a-foco: 0 0 0 3px rgba( 59, 91, 219, 0.3 );\n\t--a-raio: 8px;\n\t--a-raio-p: 5px;\n\t--a-sombra: 0 1px 2px rgba( 16, 24, 40, 0.06 ), 0 4px 16px rgba( 16, 24, 40, 0.06 );\n\t--a-fonte: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', sans-serif;\n\t--a-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;\n\tcolor-scheme: light;\n}\n\nhtml[ data-atalaia-tema='escuro' ] .atalaia,\nhtml[ data-atalaia-tema='escuro' ] .atalaia-dialogo {\n\t--a-fundo: #0f1218;\n\t--a-superficie: #161a22;\n\t--a-superficie-2: #1d222c;\n\t--a-borda: #2a303c;\n\t--a-borda-forte: #3a4250;\n\t--a-texto: #e4e8ef;\n\t--a-suave: #9aa4b4;\n\t--a-fraco: #6c7686;\n\t--a-acento: #7b93ff;\n\t--a-acento-hover: #93a7ff;\n\t--a-acento-suave: #232b4a;\n\t--a-sobre-acento: #0f1218;\n\t--a-ok: #5cc277;\n\t--a-ok-suave: #17301f;\n\t--a-aviso: #f0a650;\n\t--a-aviso-suave: #36270f;\n\t--a-perigo: #ff7b7b;\n\t--a-perigo-suave: #3a1a1c;\n\t--a-ins: #14301d;\n\t--a-ins-forte: #23583a;\n\t--a-del: #3a191b;\n\t--a-del-forte: #6b2b2f;\n\t--a-foco: 0 0 0 3px rgba( 123, 147, 255, 0.35 );\n\t--a-sombra: 0 1px 2px rgba( 0, 0, 0, 0.3 ), 0 4px 16px rgba( 0, 0, 0, 0.3 );\n\tcolor-scheme: dark;\n}\n\n/* ------------------------------------------------------------------ *\n * Base\n * ------------------------------------------------------------------ */\n.atalaia {\n\tdisplay: flex;\n\tflex-direction: column;\n\tfont: 13px/1.45 var( --a-fonte );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-fundo );\n\t-webkit-font-smoothing: antialiased;\n}\n\n.atalaia *,\n.atalaia *::before,\n.atalaia *::after,\n.atalaia-dialogo *,\n.atalaia-dialogo *::before,\n.atalaia-dialogo *::after {\n\tbox-sizing: border-box;\n}\n\n.atalaia a {\n\tcolor: var( --a-acento );\n\ttext-decoration: none;\n}\n\n.atalaia a:hover {\n\ttext-decoration: underline;\n}\n\n.atalaia :where( button, select, input ) {\n\tfont: inherit;\n\tcolor: inherit;\n}\n\n.atalaia select {\n\tpadding: 3px 6px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia :focus-visible {\n\toutline: none;\n\tbox-shadow: var( --a-foco );\n}\n\n.atalaia-icone {\n\tdisplay: inline-flex;\n\tflex: 0 0 auto;\n}\n\n.atalaia-icone svg {\n\twidth: 18px;\n\theight: 18px;\n\tfill: currentColor;\n}\n\n.atalaia-suave {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-sep {\n\tmargin: 0 0.35em;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-espaco {\n\tflex: 1 1 auto;\n}\n\n.atalaia-rotulo {\n\tfont-size: 11px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-mais {\n\tcolor: var( --a-ok );\n}\n\n.atalaia-menos {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-erro {\n\tcolor: var( --a-perigo );\n}\n\n/* Pílulas */\n.atalaia-pilula {\n\tdisplay: inline-flex;\n\talign-items: center;\n\theight: 20px;\n\tpadding: 0 8px;\n\tborder-radius: 999px;\n\tfont-size: 11.5px;\n\tfont-weight: 600;\n\twhite-space: nowrap;\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-pilula-mais {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ok-suave );\n}\n\n.atalaia-pilula-menos,\n.atalaia-pilula-risco-alto {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-perigo-suave );\n}\n\n.atalaia-pilula-aviso,\n.atalaia-pilula-risco-medio {\n\tcolor: var( --a-aviso );\n\tbackground: var( --a-aviso-suave );\n}\n\n.atalaia-pilula-acento {\n\tcolor: var( --a-acento );\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-pilula-etiqueta {\n\tfont-weight: 500;\n\tfont-family: var( --a-mono );\n\tfont-size: 11px;\n}\n\n/* ------------------------------------------------------------------ *\n * Tela inteira (Especial:Página em branco/Atalaia): cobre a página da wiki\n * ------------------------------------------------------------------ */\nhtml.atalaia-tela-cheia,\nhtml.atalaia-tela-cheia body {\n\toverflow: hidden;\n}\n\n.atalaia-modo-tela {\n\tposition: fixed;\n\tinset: 0;\n\tz-index: 900;\n}\n\n/* Diálogos, menus e avisos por cima da tela inteira */\nhtml.atalaia-tela-cheia .ui-widget-overlay {\n\tz-index: 1000 !important;\n}\n\nhtml.atalaia-tela-cheia .ui-dialog {\n\tz-index: 1001 !important;\n}\n\nhtml.atalaia-tela-cheia .ui-autocomplete,\nhtml.atalaia-tela-cheia .ui-tooltip {\n\tz-index: 1002 !important;\n}\n\n/* Faixa (botão Atalaia na barra do Ronda) */\n.atalaia-modo-faixa {\n\theight: 560px;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\toverflow: hidden;\n}\n\n.atalaia-faixa-ronda {\n\tpadding: 0;\n}\n\n/* ------------------------------------------------------------------ *\n * Topo\n * ------------------------------------------------------------------ */\n.atalaia-topo {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 10px;\n\tpadding: 8px 14px;\n\tbackground: var( --a-superficie );\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-marca {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 8px;\n\tfont-size: 15px;\n\tfont-weight: 700;\n}\n\n.atalaia-logo {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\twidth: 26px;\n\theight: 26px;\n\tborder-radius: 6px;\n\tcolor: var( --a-sobre-acento );\n\tbackground: var( --a-acento );\n}\n\n.atalaia-logo svg {\n\twidth: 16px;\n\theight: 16px;\n}\n\n.atalaia-vivo {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 6px;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-vivo::before {\n\tcontent: '';\n\twidth: 8px;\n\theight: 8px;\n\tborder-radius: 50%;\n\tbackground: var( --a-ok );\n\tbox-shadow: 0 0 0 3px var( --a-ok-suave );\n\tanimation: atalaia-pulso 2s ease-in-out infinite;\n}\n\n.atalaia-vivo-pausado::before {\n\tbackground: var( --a-fraco );\n\tbox-shadow: none;\n\tanimation: none;\n}\n\n.atalaia-vivo-erro {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-vivo-erro::before {\n\tbackground: var( --a-perigo );\n\tbox-shadow: 0 0 0 3px var( --a-perigo-suave );\n\tanimation: none;\n}\n\n@keyframes atalaia-pulso {\n\t50% {\n\t\tbox-shadow: 0 0 0 5px var( --a-ok-suave );\n\t}\n}\n\n@media ( prefers-reduced-motion: reduce ) {\n\t.atalaia-vivo::before {\n\t\tanimation: none;\n\t}\n}\n\n.atalaia-topo-direita {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 4px;\n\tmargin-left: auto;\n}\n\n.atalaia-conta {\n\tmargin-right: 8px;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-botao-topo {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\twidth: 30px;\n\theight: 30px;\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-suave );\n\tcursor: pointer;\n}\n\n.atalaia-botao-topo:hover {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-botao-texto,\n.atalaia a.atalaia-botao-texto {\n\tdisplay: inline-flex;\n\talign-items: center;\n\tgap: 4px;\n\theight: 30px;\n\tpadding: 0 10px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n\ttext-decoration: none;\n}\n\n.atalaia a.atalaia-botao-texto:hover {\n\ttext-decoration: none;\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia a.atalaia-primario {\n\tborder-color: var( --a-acento );\n\tcolor: var( --a-sobre-acento );\n\tbackground: var( --a-acento );\n}\n\n/* ------------------------------------------------------------------ *\n * Corpo: fila | painel\n * ------------------------------------------------------------------ */\n.atalaia-corpo {\n\tflex: 1 1 auto;\n\tdisplay: grid;\n\tgrid-template-columns: minmax( 240px, 320px ) minmax( 0, 1fr );\n\tgrid-template-rows: minmax( 0, 1fr );\n\tgap: 12px;\n\tmin-height: 0;\n\tpadding: 12px;\n}\n\n.atalaia-cartao {\n\tdisplay: flex;\n\tflex-direction: column;\n\tmin-height: 0;\n\tmin-width: 0;\n\tbackground: var( --a-superficie );\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\tbox-shadow: var( --a-sombra );\n\toverflow: hidden;\n}\n\n.atalaia-cartao-cab {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tpadding: 10px 12px;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-contagem {\n\tmin-width: 22px;\n\tpadding: 0 7px;\n\tborder-radius: 999px;\n\ttext-align: center;\n\tfont-size: 11.5px;\n\tfont-weight: 600;\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-ordem {\n\tmargin-left: auto;\n\tmax-width: 55%;\n\tfont-size: 12px !important;\n}\n\n.atalaia-corpo.atalaia-com-blocos {\n\tgrid-template-columns: minmax( 220px, 300px ) minmax( 0, 1fr ) var( --atalaia-blocos-largura, 340px );\n}\n\n.atalaia-sem-blocos .atalaia-corpo.atalaia-com-blocos {\n\tgrid-template-columns: minmax( 220px, 300px ) minmax( 0, 1fr ) 180px;\n}\n\n/* ---------------- Abas das filas ---------------- */\n.atalaia-abas {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\tgap: 2px;\n\tpadding: 6px 6px 0;\n\tborder-bottom: 1px solid var( --a-borda );\n\tbackground: var( --a-superficie-2 );\n\tscrollbar-width: thin;\n}\n\n.atalaia-aba {\n\tdisplay: inline-flex;\n\tflex: 0 0 auto;\n\talign-items: center;\n\tgap: 6px;\n\tpadding: 5px 10px;\n\tborder: 1px solid transparent;\n\tborder-bottom: 0;\n\tborder-radius: var( --a-raio-p ) var( --a-raio-p ) 0 0;\n\tfont-size: 12px;\n\tfont-weight: 500;\n\tcolor: var( --a-suave );\n\tcursor: pointer;\n\twhite-space: nowrap;\n\tuser-select: none;\n}\n\n.atalaia-aba:hover {\n\tcolor: var( --a-texto );\n}\n\n.atalaia-aba-ativa {\n\tposition: relative;\n\tmargin-bottom: -1px;\n\tborder-color: var( --a-borda );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-aba-n {\n\tmin-width: 18px;\n\tpadding: 0 5px;\n\tborder-radius: 999px;\n\tfont-size: 10.5px;\n\ttext-align: center;\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-aba-ativa .atalaia-aba-n {\n\tcolor: var( --a-acento );\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-aba-nova {\n\tpadding: 5px 6px;\n}\n\n.atalaia-aba-nova svg {\n\twidth: 14px;\n\theight: 14px;\n}\n\n.atalaia-cartao-cab .atalaia-botao-topo {\n\twidth: 26px;\n\theight: 26px;\n}\n\n.atalaia-cartao-cab .atalaia-botao-topo svg {\n\twidth: 16px;\n\theight: 16px;\n}\n\n/* ---------------- Fila ---------------- */\n.atalaia-lista {\n\tflex: 1 1 auto;\n\tmargin: 0;\n\tpadding: 6px;\n\tlist-style: none;\n\toverflow-y: auto;\n}\n\n.atalaia-entrada {\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: 1px;\n\tmargin: 0 0 2px;\n\tpadding: 6px 10px 6px 11px;\n\tborder-left: 3px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tcursor: pointer;\n}\n\n.atalaia-entrada:hover {\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-entrada:focus-visible {\n\tbox-shadow: var( --a-foco );\n}\n\n.atalaia-risco-alto {\n\tborder-left-color: var( --a-perigo );\n}\n\n.atalaia-risco-medio {\n\tborder-left-color: var( --a-aviso );\n}\n\n.atalaia-entrada-atual {\n\tbackground: var( --a-acento-suave );\n\tcursor: default;\n}\n\n.atalaia-entrada-atual:hover {\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-entrada-titulo {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 6px;\n\tmin-width: 0;\n\tfont-weight: 500;\n}\n\n.atalaia-entrada-pagina {\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap;\n}\n\n.atalaia-entrada-titulo .atalaia-pilula {\n\theight: 16px;\n\tpadding: 0 6px;\n\tfont-size: 10px;\n}\n\n.atalaia-entrada-sub {\n\tdisplay: flex;\n\tmin-width: 0;\n\tfont-size: 11.5px;\n\tcolor: var( --a-suave );\n\twhite-space: nowrap;\n}\n\n.atalaia-entrada-sub .atalaia-sep {\n\tmargin: 0 0.3em;\n}\n\n.atalaia-entrada-usuario {\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n}\n\n.atalaia-lista-vazia {\n\tpadding: 16px 10px;\n\tcolor: var( --a-fraco );\n\ttext-align: center;\n}\n\n/* ---------------- Painel ---------------- */\n.atalaia-vazio {\n\tdisplay: flex;\n\tflex: 1 1 auto;\n\tflex-direction: column;\n\talign-items: center;\n\tjustify-content: center;\n\tgap: 8px;\n\tpadding: 32px;\n\tcolor: var( --a-suave );\n\ttext-align: center;\n}\n\n.atalaia-vazio-icone svg {\n\twidth: 40px;\n\theight: 40px;\n\tfill: var( --a-borda-forte );\n}\n\n.atalaia-cabecalho {\n\tpadding: 12px 16px 10px;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-cabecalho > div {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 6px;\n\tmin-width: 0;\n}\n\n.atalaia-cabecalho > div + div {\n\tmargin-top: 6px;\n}\n\n.atalaia .atalaia-cab-titulo {\n\tfont-size: 17px;\n\tfont-weight: 600;\n\tcolor: var( --a-texto );\n}\n\n.atalaia .atalaia-cab-externo {\n\tdisplay: inline-flex;\n\tcolor: var( --a-fraco );\n\tmargin-right: 4px;\n}\n\n.atalaia-cab-externo svg {\n\twidth: 14px;\n\theight: 14px;\n}\n\n.atalaia-cab-usuario {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-cab-usuario > .atalaia-icone svg {\n\twidth: 16px;\n\theight: 16px;\n\tfill: var( --a-fraco );\n}\n\n.atalaia .atalaia-cab-nome {\n\tfont-weight: 600;\n}\n\n.atalaia .atalaia-ligacao-suave {\n\tcolor: var( --a-suave );\n\tfont-size: 12px;\n}\n\n.atalaia-cab-resumo {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-resumo-texto {\n\tfont-style: italic;\n\tmargin-right: 4px;\n}\n\n/* ---------------- Barra de ícones ---------------- */\n.atalaia-barra {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 4px;\n\tpadding: 8px 12px;\n\tborder-bottom: 1px solid var( --a-borda );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-barra:empty {\n\tdisplay: none;\n}\n\n.atalaia-barra-sep {\n\twidth: 1px;\n\theight: 20px;\n\tmargin: 0 4px;\n\tbackground: var( --a-borda );\n}\n\n.atalaia-botao {\n\tposition: relative;\n\tdisplay: inline-flex;\n\talign-items: center;\n\tjustify-content: center;\n\tgap: 6px;\n\tmin-width: 34px;\n\theight: 34px;\n\tpadding: 0 8px;\n\tborder: 1px solid transparent;\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-suave );\n\tbackground: transparent;\n\tcursor: pointer;\n\ttransition: background-color 0.12s, color 0.12s, border-color 0.12s;\n}\n\n.atalaia-botao:hover:not( :disabled ) {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie-2 );\n\tborder-color: var( --a-borda );\n}\n\n.atalaia-botao:disabled {\n\topacity: 0.35;\n\tcursor: default;\n}\n\n.atalaia-tipo-perigo {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-tipo-perigo:hover:not( :disabled ) {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-perigo-suave );\n\tborder-color: transparent;\n}\n\n.atalaia-tipo-aviso {\n\tcolor: var( --a-aviso );\n}\n\n.atalaia-tipo-aviso:hover:not( :disabled ) {\n\tcolor: var( --a-aviso );\n\tbackground: var( --a-aviso-suave );\n\tborder-color: transparent;\n}\n\n.atalaia-tipo-navegar {\n\tcolor: var( --a-acento );\n}\n\n.atalaia-tipo-bom {\n\tcolor: var( --a-ok );\n}\n\n.atalaia-tipo-bom:hover:not( :disabled ) {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ok-suave );\n\tborder-color: transparent;\n}\n\n/* Ações com menu (Reverter e avisar…): uma setinha no canto */\n.atalaia-botao-reverter-avisar::before {\n\tcontent: '';\n\tposition: absolute;\n\tright: 3px;\n\tbottom: 4px;\n\tborder: 3px solid transparent;\n\tborder-top-color: currentColor;\n\topacity: 0.7;\n}\n\n/* Ações vindas do Ronda: um ponto azul no canto */\n.atalaia-de-ronda::after {\n\tcontent: '';\n\tposition: absolute;\n\ttop: 5px;\n\tright: 5px;\n\twidth: 5px;\n\theight: 5px;\n\tborder-radius: 50%;\n\tbackground: var( --a-acento );\n}\n\n.atalaia-botao-rotulo {\n\tfont-size: 12.5px;\n\tfont-weight: 500;\n}\n\n/* Dica com a tecla */\n.atalaia-dica-flutuante {\n\tposition: absolute;\n\ttop: calc( 100% + 6px );\n\tleft: 50%;\n\tz-index: 5;\n\tdisplay: none;\n\talign-items: center;\n\tgap: 6px;\n\tpadding: 4px 8px;\n\tborder-radius: var( --a-raio-p );\n\tfont-size: 12px;\n\tfont-weight: 500;\n\twhite-space: nowrap;\n\tcolor: #fff;\n\tbackground: #1c2330;\n\tbox-shadow: var( --a-sombra );\n\ttransform: translateX( -50% );\n\tpointer-events: none;\n}\n\nhtml[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {\n\tcolor: #1c2330;\n\tbackground: #e4e8ef;\n}\n\n.atalaia-botao:hover .atalaia-dica-flutuante,\n.atalaia-botao:focus-visible .atalaia-dica-flutuante {\n\tdisplay: inline-flex;\n}\n\n.atalaia-dica-flutuante kbd,\n.atalaia-form kbd {\n\tpadding: 0 5px;\n\tborder: 1px solid currentColor;\n\tborder-radius: 3px;\n\tfont: 11px var( --a-mono );\n\topacity: 0.75;\n}\n\n/* ---------------- Barra do Ronda dentro do Atalaia ----------------\n * A barra do Ronda aparece como numa página comum, com o skin da wiki: o Atalaia\n * não muda as cores nem os botões dela, só tira a margem e devolve a fonte do skin. */\n.atalaia-ronda:empty {\n\tdisplay: none;\n}\n\n.atalaia-ronda {\n\tpadding: 6px 12px;\n\tborder-bottom: 1px solid var( --a-borda );\n\tfont: initial;\n\tfont-family: sans-serif;\n\tfont-size: 14px;\n\tline-height: 1.6;\n\tcolor: var( --color-base, #202122 );\n\tbackground: var( --background-color-base, #fff );\n}\n\n.atalaia-ronda #ronda-toolbar {\n\tmargin: 0 !important;\n}\n\n/* Modo de ícones: só os painéis do Ronda (Informações, Filas…) aparecem; a barra\n   em si não ocupa espaço */\n.atalaia-ronda-oculta {\n\tpadding: 0;\n\tborder: 0;\n}\n\n.atalaia-ronda-oculta #ronda-toolbar {\n\tdisplay: contents !important;\n}\n\n.atalaia-ronda-oculta #ronda-toolbar > :not( .ronda-userpanel ) {\n\tdisplay: none !important;\n}\n\n.atalaia-ronda-oculta .ronda-userpanel {\n\tmargin: 0;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n/* ---------------- Estado da edição ---------------- */\n.atalaia-status:empty {\n\tdisplay: none;\n}\n\n.atalaia-status {\n\tmargin: 10px 16px 0;\n\tpadding: 7px 12px;\n\tborder-radius: var( --a-raio-p );\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-status-ok {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ok-suave );\n}\n\n.atalaia-status-aviso {\n\tcolor: var( --a-aviso );\n\tbackground: var( --a-aviso-suave );\n}\n\n.atalaia-status-erro {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-perigo-suave );\n}\n\n/* ---------------- Diff ---------------- */\n.atalaia-diff-cab {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tpadding: 10px 16px 6px;\n}\n\n.atalaia-segmentos {\n\tdisplay: inline-flex;\n\tmargin-left: auto;\n\tpadding: 2px;\n\tborder-radius: var( --a-raio-p );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-segmentos button {\n\tpadding: 3px 10px;\n\tborder: 0;\n\tborder-radius: 4px;\n\tfont-size: 12px;\n\tcolor: var( --a-suave );\n\tbackground: transparent;\n\tcursor: pointer;\n}\n\n.atalaia-segmentos button.atalaia-ativo {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n\tbox-shadow: 0 1px 2px rgba( 16, 24, 40, 0.12 );\n}\n\n.atalaia-diff {\n\tflex: 1 1 auto;\n\tmin-height: 0;\n\tpadding: 0 16px 16px;\n\toverflow: auto;\n}\n\n.atalaia .atalaia-diff table.diff {\n\twidth: 100%;\n\tmargin: 0;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio-p );\n\tborder-collapse: separate;\n\tborder-spacing: 0;\n\ttable-layout: fixed;\n\tfont: 12.5px/1.55 var( --a-mono );\n\tbackground: var( --a-superficie );\n\toverflow: hidden;\n}\n\n.atalaia .atalaia-diff col.diff-marker {\n\twidth: 1.8em;\n}\n\n.atalaia .atalaia-diff col.diff-content {\n\twidth: calc( 50% - 1.8em );\n}\n\n.atalaia .atalaia-diff table.diff td {\n\tpadding: 1px 8px;\n\tborder: 0;\n\tborder-radius: 0;\n\tvertical-align: top;\n\tword-wrap: break-word;\n\tcolor: var( --a-texto );\n}\n\n.atalaia .atalaia-diff td.diff-marker {\n\tpadding: 1px 0;\n\ttext-align: center;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia .atalaia-diff td.diff-marker[ data-marker ]::before {\n\tcontent: attr( data-marker );\n}\n\n.atalaia .atalaia-diff td.diff-lineno {\n\tpadding: 6px 8px 3px;\n\tfont: 600 11px var( --a-fonte );\n\tcolor: var( --a-fraco );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia .atalaia-diff td.diff-context {\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia .atalaia-diff td.diff-deletedline,\n.atalaia .atalaia-diff .mw-diff-inline-deleted {\n\tbackground: var( --a-del );\n}\n\n.atalaia .atalaia-diff td.diff-addedline,\n.atalaia .atalaia-diff .mw-diff-inline-added {\n\tbackground: var( --a-ins );\n}\n\n.atalaia .atalaia-diff td.diff-deletedline + td.diff-marker,\n.atalaia .atalaia-diff td.diff-marker:has( + td.diff-deletedline ) {\n\tcolor: var( --a-perigo );\n\tbackground: var( --a-del );\n}\n\n.atalaia .atalaia-diff td.diff-marker:has( + td.diff-addedline ) {\n\tcolor: var( --a-ok );\n\tbackground: var( --a-ins );\n}\n\n.atalaia .atalaia-diff del,\n.atalaia .atalaia-diff .diffchange-inline.diffchange,\n.atalaia .atalaia-diff del.diffchange {\n\tborder-radius: 2px;\n\ttext-decoration: none;\n\tcolor: inherit;\n}\n\n.atalaia .atalaia-diff del,\n.atalaia .atalaia-diff td.diff-deletedline .diffchange {\n\tbackground: var( --a-del-forte );\n}\n\n.atalaia .atalaia-diff ins,\n.atalaia .atalaia-diff td.diff-addedline .diffchange {\n\tbackground: var( --a-ins-forte );\n\ttext-decoration: none;\n\tborder-radius: 2px;\n}\n\n.atalaia .atalaia-diff .mw-diff-movedpara-left,\n.atalaia .atalaia-diff .mw-diff-movedpara-right {\n\tcolor: var( --a-acento );\n}\n\n.atalaia-novo {\n\tmargin: 0;\n\tpadding: 10px 12px;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio-p );\n\tfont: 12.5px/1.55 var( --a-mono );\n\twhite-space: pre-wrap;\n\tword-wrap: break-word;\n\tbackground: var( --a-ins );\n}\n\n.atalaia-dica,\n.atalaia-carregando {\n\tcolor: var( --a-suave );\n}\n\n/* ------------------------------------------------------------------ *\n * Rodapé\n * ------------------------------------------------------------------ */\n.atalaia-rodape {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 16px;\n\tpadding: 6px 14px;\n\tfont-size: 12px;\n\tcolor: var( --a-suave );\n\tbackground: var( --a-superficie );\n\tborder-top: 1px solid var( --a-borda );\n}\n\n.atalaia-rodape b {\n\tcolor: var( --a-texto );\n}\n\n.atalaia-rodape-revertidas b {\n\tcolor: var( --a-perigo );\n}\n\n.atalaia-rodape-avisos b {\n\tcolor: var( --a-aviso );\n}\n\n.atalaia-rodape-direita {\n\tmargin-left: auto;\n}\n\n/* ------------------------------------------------------------------ *\n * Diálogos (jQuery UI) com as mesmas cores\n * ------------------------------------------------------------------ */\n.ui-dialog.atalaia-dialogo {\n\tpadding: 0;\n\tborder: 1px solid var( --a-borda ) !important;\n\tborder-radius: 10px;\n\tfont: 13px/1.45 var( --a-fonte );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie ) !important;\n\tbox-shadow: 0 12px 40px rgba( 16, 24, 40, 0.18 );\n\toverflow: hidden;\n}\n\n.atalaia-dialogo .ui-dialog-titlebar {\n\tpadding: 12px 16px;\n\tborder: 0 !important;\n\tborder-bottom: 1px solid var( --a-borda ) !important;\n\tborder-radius: 0;\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie ) !important;\n}\n\n.atalaia-dialogo .ui-dialog-title {\n\tfont-size: 15px;\n\tfont-weight: 600;\n}\n\n.atalaia-dialogo .ui-dialog-titlebar-close {\n\tborder: 0 !important;\n\tbackground: transparent !important;\n}\n\n.atalaia-dialogo .ui-dialog-content {\n\tpadding: 14px 16px;\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane {\n\tmargin: 0;\n\tpadding: 10px 16px;\n\tborder-top: 1px solid var( --a-borda ) !important;\n\tbackground: var( --a-superficie-2 ) !important;\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane button {\n\tmargin: 0 0 0 6px;\n\tpadding: 6px 14px;\n\tborder: 1px solid var( --a-borda-forte ) !important;\n\tborder-radius: var( --a-raio-p );\n\tfont: 500 13px var( --a-fonte );\n\tcolor: var( --a-texto ) !important;\n\tbackground: var( --a-superficie ) !important;\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane button .ui-button-text {\n\tpadding: 0;\n}\n\n.atalaia-dialogo .ui-dialog-buttonpane button.ui-button-blue,\n.atalaia-dialogo .ui-dialog-buttonpane button.ui-priority-primary {\n\tborder-color: var( --a-acento ) !important;\n\tcolor: var( --a-sobre-acento ) !important;\n\tbackground: var( --a-acento ) !important;\n}\n\n.atalaia-form input[ type='text' ],\n.atalaia-form input[ type='number' ],\n.atalaia-form select,\n.atalaia-form textarea {\n\tpadding: 6px 8px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: var( --a-raio-p );\n\tfont: inherit;\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n}\n\n.atalaia-form input:focus,\n.atalaia-form select:focus,\n.atalaia-form textarea:focus {\n\tborder-color: var( --a-acento );\n\tbox-shadow: var( --a-foco );\n\toutline: none;\n}\n\n.atalaia-form .atalaia-linha {\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: 4px;\n\tmargin: 0 0 12px;\n\tfont-weight: 500;\n}\n\n.atalaia-form .atalaia-check {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\tmargin: 0 0 8px;\n}\n\n.atalaia-form .atalaia-campo {\n\twidth: 100%;\n}\n\n.atalaia-form .atalaia-numero {\n\twidth: 8em;\n}\n\n.atalaia-form .atalaia-secao {\n\tmargin: 18px 0 10px;\n\tpadding: 0;\n\tborder: 0;\n\tfont: 600 11px var( --a-fonte );\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-form .atalaia-secao:first-child {\n\tmargin-top: 0;\n}\n\n.atalaia-form .atalaia-dica {\n\tmargin: 0 0 10px;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-form .ui-state-error {\n\tborder-color: var( --a-perigo ) !important;\n}\n\n.atalaia-personalizar {\n\twidth: 100%;\n\tborder-collapse: collapse;\n}\n\n.atalaia-personalizar th {\n\tpadding: 6px;\n\tfont: 600 11px var( --a-fonte );\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\ttext-align: left;\n\tcolor: var( --a-suave );\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-personalizar td {\n\tpadding: 4px 6px;\n\tborder-bottom: 1px solid var( --a-borda );\n}\n\n.atalaia-personalizar td .atalaia-icone svg {\n\twidth: 18px;\n\theight: 18px;\n\tfill: var( --a-suave );\n}\n\n.atalaia-personalizar .atalaia-pilula {\n\tmargin-left: 6px;\n\theight: 18px;\n\tfont-size: 10.5px;\n\tcolor: var( --a-acento );\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-personalizar .atalaia-tecla {\n\twidth: 5.5em;\n\ttext-align: center;\n\tcursor: pointer;\n}\n\n.atalaia-personalizar .atalaia-mover {\n\twhite-space: nowrap;\n}\n\n.atalaia-personalizar .atalaia-mover span {\n\tdisplay: inline-flex;\n\tpadding: 2px;\n\tborder-radius: 4px;\n\tcursor: pointer;\n}\n\n.atalaia-personalizar .atalaia-mover span:hover {\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-personalizar .atalaia-mover svg {\n\twidth: 16px;\n\theight: 16px;\n}\n\n/* ------------------------------------------------------------------ *\n * Telas estreitas (celular)\n * ------------------------------------------------------------------ */\n@media ( max-width: 760px ) {\n\t.atalaia-corpo {\n\t\tgrid-template-columns: minmax( 0, 1fr );\n\t\tgrid-template-rows: auto minmax( 0, 1fr );\n\t\tgap: 8px;\n\t\tpadding: 8px;\n\t}\n\n\t.atalaia-fila {\n\t\tmax-height: 30vh;\n\t}\n\n\t.atalaia-conta,\n\t.atalaia-botao-texto > span:not( .atalaia-icone ) {\n\t\tdisplay: none;\n\t}\n\n\t.atalaia-botao {\n\t\tmin-width: 40px;\n\t\theight: 40px;\n\t}\n\n\t.atalaia-modo-faixa {\n\t\theight: 80vh;\n\t}\n}\n\n/* ------------------------------------------------------------------ *\n * Menus (Reverter e avisar, Blocos)\n * ------------------------------------------------------------------ */\n.atalaia-menu {\n\tposition: fixed;\n\tz-index: 950;\n\tdisplay: flex;\n\tflex-direction: column;\n\twidth: 260px;\n\tmax-height: 70vh;\n\tpadding: 6px;\n\toverflow-y: auto;\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie );\n\tbox-shadow: 0 12px 32px rgba( 16, 24, 40, 0.18 );\n}\n\n.atalaia-modo-faixa .atalaia-menu {\n\tposition: fixed;\n}\n\n.atalaia-menu-titulo {\n\tpadding: 4px 8px 6px;\n\tfont-weight: 600;\n}\n\n.atalaia-menu-grupo {\n\tpadding: 8px 8px 2px;\n\tfont-size: 10.5px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-menu-item {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n\twidth: 100%;\n\tpadding: 6px 8px;\n\tborder: 0;\n\tborder-radius: var( --a-raio-p );\n\ttext-align: left;\n\tcolor: var( --a-texto );\n\tbackground: transparent;\n\tcursor: pointer;\n}\n\n.atalaia-menu-item:hover,\n.atalaia-menu-item:focus-visible {\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-menu-item span {\n\tflex: 1 1 auto;\n}\n\n.atalaia-menu-item kbd {\n\tpadding: 0 5px;\n\tborder: 1px solid var( --a-borda-forte );\n\tborder-radius: 3px;\n\tfont: 11px var( --a-mono );\n\tcolor: var( --a-suave );\n}\n\n.atalaia-menu-rodape {\n\tmargin-top: 4px;\n\tborder-top: 1px solid var( --a-borda );\n\tborder-radius: 0;\n\tcolor: var( --a-acento );\n}\n\n/* ------------------------------------------------------------------ *\n * Blocos (coluna da direita)\n * ------------------------------------------------------------------ */\n.atalaia-blocos {\n\tposition: relative;\n\tdisplay: flex;\n\tflex-direction: column;\n\tgap: 0;\n\tmin-height: 0;\n\tmin-width: 0;\n}\n\n.atalaia-blocos-alca {\n\tposition: absolute;\n\ttop: 0;\n\tbottom: 0;\n\tleft: -9px;\n\twidth: 6px;\n\tborder-radius: 3px;\n\tcursor: col-resize;\n}\n\n.atalaia-blocos-alca:hover {\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-bloco {\n\tdisplay: flex;\n\tflex: 1 1 auto;\n\tflex-direction: column;\n\tmin-height: 64px;\n\tbackground: var( --a-superficie );\n\tborder: 1px solid var( --a-borda );\n\tborder-radius: var( --a-raio );\n\tbox-shadow: var( --a-sombra );\n\toverflow: hidden;\n}\n\n.atalaia-bloco-recolhido {\n\tflex: 0 0 auto !important;\n\tmin-height: 0;\n}\n\n.atalaia-bloco-recolhido .atalaia-bloco-corpo {\n\tdisplay: none;\n}\n\n.atalaia-bloco-arrastando {\n\topacity: 0.5;\n}\n\n.atalaia-alvo-antes {\n\tbox-shadow: 0 -3px 0 var( --a-acento ), var( --a-sombra );\n}\n\n.atalaia-alvo-depois {\n\tbox-shadow: 0 3px 0 var( --a-acento ), var( --a-sombra );\n}\n\n.atalaia-bloco-divisoria {\n\tflex: 0 0 12px;\n\tcursor: row-resize;\n\tposition: relative;\n}\n\n.atalaia-bloco-divisoria::after {\n\tcontent: '';\n\tposition: absolute;\n\ttop: 5px;\n\tleft: 40%;\n\tright: 40%;\n\theight: 2px;\n\tborder-radius: 2px;\n\tbackground: var( --a-borda );\n}\n\n.atalaia-bloco-divisoria:hover::after {\n\tbackground: var( --a-acento );\n}\n\n.atalaia-bloco-cab {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 6px;\n\tpadding: 7px 8px 7px 6px;\n\tborder-bottom: 1px solid var( --a-borda );\n\tcursor: grab;\n\tuser-select: none;\n}\n\n.atalaia-bloco-recolhido .atalaia-bloco-cab {\n\tborder-bottom: 0;\n}\n\n.atalaia-bloco-arrastar svg {\n\twidth: 14px;\n\theight: 14px;\n\tfill: var( --a-fraco );\n}\n\n.atalaia-bloco-titulo {\n\tflex: 1 1 auto;\n\tfont-size: 11px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-botao {\n\tdisplay: inline-flex;\n\tpadding: 2px;\n\tborder-radius: 4px;\n\tcolor: var( --a-fraco );\n\tcursor: pointer;\n}\n\n.atalaia-bloco-botao:hover {\n\tcolor: var( --a-texto );\n\tbackground: var( --a-superficie-2 );\n}\n\n.atalaia-bloco-botao svg {\n\twidth: 14px;\n\theight: 14px;\n}\n\n.atalaia-bloco-corpo {\n\tflex: 1 1 auto;\n\tmin-height: 0;\n\tpadding: 10px 12px;\n\toverflow-y: auto;\n\tfont-size: 12.5px;\n}\n\n.atalaia-bloco-vazio {\n\tmargin: 0;\n\tpadding: 8px;\n\tcolor: var( --a-fraco );\n\ttext-align: center;\n}\n\n.atalaia-bloco-titulo-usuario {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\talign-items: center;\n\tgap: 6px;\n\tmargin-bottom: 4px;\n}\n\n.atalaia-bloco-titulo-usuario svg {\n\twidth: 16px;\n\theight: 16px;\n\tfill: var( --a-fraco );\n}\n\n.atalaia .atalaia-bloco-nome {\n\tfont-size: 14px;\n\tfont-weight: 600;\n}\n\n.atalaia-bloco-ligacoes {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\tgap: 4px 10px;\n\tmargin-bottom: 8px;\n\tfont-size: 12px;\n}\n\n.atalaia-bloco-ligacoes a {\n\tcolor: var( --a-suave ) !important;\n}\n\n.atalaia-bloco-campo {\n\tdisplay: grid;\n\tgrid-template-columns: 96px minmax( 0, 1fr );\n\tgap: 8px;\n\tpadding: 4px 0;\n\tborder-top: 1px solid var( --a-borda );\n}\n\n.atalaia-bloco-rotulo {\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-valor .atalaia-pilula {\n\tmargin: 0 4px 2px 0;\n}\n\n.atalaia-bloco-barra-pct {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 8px;\n}\n\n.atalaia-bloco-barra {\n\tflex: 0 0 60px;\n\theight: 6px;\n\tborder-radius: 3px;\n\tbackground: var( --a-superficie-2 );\n\toverflow: hidden;\n}\n\n.atalaia-bloco-barra span {\n\tdisplay: block;\n\theight: 100%;\n\tbackground: var( --a-aviso );\n}\n\n.atalaia-bloco-barra .atalaia-bloco-barra-alta {\n\tbackground: var( --a-perigo );\n}\n\n.atalaia-bloco-sub {\n\tmargin: 10px 0 4px;\n\tfont-size: 10.5px;\n\tfont-weight: 600;\n\tletter-spacing: 0.06em;\n\ttext-transform: uppercase;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-bloco-lista {\n\tmargin: 0;\n\tpadding: 0;\n\tlist-style: none;\n}\n\n.atalaia-bloco-lista li {\n\tdisplay: flex;\n\talign-items: center;\n\tgap: 6px;\n\tmargin: 0;\n\tpadding: 3px 0;\n\tmin-width: 0;\n}\n\n.atalaia-bloco-lista li .atalaia-icone svg {\n\twidth: 14px;\n\theight: 14px;\n\tfill: var( --a-suave );\n}\n\n.atalaia-bloco-quando {\n\tflex: 0 0 auto;\n\tmin-width: 38px;\n\tfont-variant-numeric: tabular-nums;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia-bloco-quem {\n\tflex: 0 1 auto;\n\tmax-width: 45%;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap;\n}\n\n.atalaia-bloco-resumo {\n\tflex: 1 1 auto;\n\tmin-width: 0;\n\toverflow: hidden;\n\ttext-overflow: ellipsis;\n\twhite-space: nowrap;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-historico li {\n\tborder-left: 2px solid transparent;\n\tpadding-left: 6px;\n}\n\n.atalaia-bloco-destaque {\n\tborder-left-color: var( --a-acento ) !important;\n\tbackground: var( --a-acento-suave );\n}\n\n.atalaia-bloco-revertida .atalaia-bloco-quem {\n\ttext-decoration: line-through;\n\tcolor: var( --a-suave );\n}\n\n.atalaia-bloco-pontos li {\n\tjustify-content: space-between;\n\tborder-top: 1px solid var( --a-borda );\n}\n\n.atalaia-bloco-pontos li:first-child {\n\tborder-top: 0;\n}\n\n.atalaia-bloco-total {\n\tfont-weight: 600;\n\tborder-top: 2px solid var( --a-borda-forte ) !important;\n}\n\n.atalaia-bloco-sessao .atalaia-bloco-resumo {\n\tcolor: var( --a-texto );\n}\n\n.atalaia-bloco-desfeito .atalaia-bloco-resumo {\n\ttext-decoration: line-through;\n\tcolor: var( --a-fraco );\n}\n\n.atalaia .atalaia-bloco-acao {\n\tflex: 0 0 auto;\n\tfont-size: 11.5px;\n\tcolor: var( --a-acento );\n\tcursor: pointer;\n}\n\n.atalaia-bloco-acao:hover {\n\ttext-decoration: underline;\n}\n\n/* Editor de filas */\n.atalaia-editor-fila .atalaia-linha span {\n\tfont-weight: 500;\n}\n\n/* Telas médias: os blocos vão para baixo do painel */\n@media ( max-width: 1180px ) {\n\t.atalaia-corpo.atalaia-com-blocos,\n\t.atalaia-sem-blocos .atalaia-corpo.atalaia-com-blocos {\n\t\tgrid-template-columns: minmax( 220px, 280px ) minmax( 0, 1fr );\n\t\tgrid-template-rows: minmax( 0, 1fr ) minmax( 0, 38vh );\n\t}\n\n\t.atalaia-blocos {\n\t\tgrid-column: 1 / -1;\n\t\tflex-direction: row;\n\t\tgap: 8px;\n\t}\n\n\t.atalaia-blocos-alca,\n\t.atalaia-bloco-divisoria {\n\t\tdisplay: none;\n\t}\n\n\t.atalaia-bloco {\n\t\tflex: 1 1 0 !important;\n\t\tmin-width: 220px;\n\t}\n}\n\n@media ( max-width: 760px ) {\n\t.atalaia-corpo.atalaia-com-blocos,\n\t.atalaia-sem-blocos .atalaia-corpo.atalaia-com-blocos {\n\t\tgrid-template-columns: minmax( 0, 1fr );\n\t\tgrid-template-rows: auto minmax( 60vh, auto ) auto;\n\t\toverflow-y: auto;\n\t}\n\n\t.atalaia-blocos {\n\t\tflex-direction: column;\n\t}\n\n\t.atalaia-bloco {\n\t\tflex: 0 0 auto !important;\n\t\tmax-height: 50vh;\n\t}\n}\n\n/* Selo do modo de demonstração */\n.atalaia-pilula-demo {\n\tgap: 4px;\n}\n\n.atalaia-pilula-demo svg {\n\twidth: 13px;\n\theight: 13px;\n}\n\n.atalaia-pilula-demo a {\n\tcolor: inherit;\n\ttext-decoration: underline;\n}\n\n/* Bloqueios em outras wikis (bloco Usuário): um por linha, motivo embaixo */\n.atalaia-bloco-global .atalaia-bloco-lista li {\n\tflex-wrap: wrap;\n\tgap: 2px 8px;\n\tpadding: 4px 0;\n\tborder-top: 1px dashed var( --a-borda );\n}\n\n.atalaia-bloco-global .atalaia-bloco-lista a {\n\tfont-weight: 600;\n}\n\n.atalaia-bloco-global .atalaia-bloco-resumo {\n\tflex-basis: 100%;\n\twhite-space: normal;\n}\n" ).appendTo( 'head' );
 
 /* ===== Atalaia-mensagens.js ===== */
 /**
@@ -53,6 +53,9 @@ window.atalaiaMessages = {
 	'fila-motivo-remocao': 'removeu $1 bytes',
 	'fila-motivo-etiqueta': 'etiqueta $1',
 	'fila-motivo-nova': 'página nova',
+	'fila-motivo-travada': 'conta travada globalmente',
+	'fila-motivo-bloqueio-global': 'bloqueio global',
+	'fila-motivo-outras-wikis': 'bloqueado em {{PLURAL:$1|outra wiki|$1 outras wikis}}',
 	'fila-motivo-bloqueado': 'bloqueado agora',
 	'fila-motivo-bloqueios': '{{PLURAL:$1|já foi bloqueado|$1 bloqueios anteriores}}',
 	'fila-motivo-revertidas': '$1% das últimas edições revertidas',
@@ -69,6 +72,8 @@ window.atalaiaMessages = {
 	'acao-aprovar-dica': 'Marca como patrulhada, agradece e vai para a próxima',
 	'acao-boas-vindas': 'Dar boas-vindas',
 	'acao-boas-vindas-dica': 'Deixa {{subst:bv}} na discussão do usuário, se ela ainda não existe',
+	'acao-eliminar-rapida': 'Propor eliminação rápida',
+	'acao-eliminar-rapida-dica': 'Marca a página com {{ER}}, com as regras que valem para o domínio dela, e avisa o criador',
 	'acao-reverter': 'Reverter',
 	'acao-reverter-dica': 'Desfaz as edições do usuário até a última versão de outra pessoa, sem avisar',
 	'acao-reverter-bf': 'Reverter (boa-fé)',
@@ -152,6 +157,25 @@ window.atalaiaMessages = {
 	'acoes-bloqueado': '$1 bloqueado ($2).',
 	'acoes-notificacao-bloqueio': 'notificação de bloqueio',
 	'acoes-resumo-desfazer': 'Desfeita uma edição feita pelo Atalaia',
+	'acoes-er-titulo': 'Propor a eliminação rápida de "$1"',
+	'acoes-er-regra': 'Regra (só as que valem para esta página)',
+	'acoes-er-obs': 'Observação (opcional)',
+	'acoes-er-obs-dica': 'Ex.: cópia de site; duplica [[Outro artigo]]',
+	'acoes-er-aviso-criador': 'Aviso ao criador',
+	'acoes-er-aviso-padrao': 'Aviso-ER',
+	'acoes-er-aviso-novato': 'Aviso-ER-novato (para novatos)',
+	'acoes-er-sem-aviso': 'Não avisar',
+	'acoes-er-regra-sem-aviso': 'Na regra $1 (técnica) o criador não é avisado.',
+	'acoes-er-vda': 'Detectar VDA',
+	'acoes-er-vda-dica': '(compara o texto com a web no copyvios.toolforge.org)',
+	'acoes-er-propor': 'Propor',
+	'acoes-er-propondo': 'Propondo a eliminação rápida ($1)…',
+	'acoes-er-proposta': 'Eliminação rápida proposta ($1).',
+	'acoes-er-proposta-avisado': 'Eliminação rápida proposta ($1); $2 foi avisado.',
+	'acoes-er-sem-regras': 'Nenhuma regra de eliminação rápida vale para esta página.',
+	'acoes-er-ja-marcada': 'a página já tem uma marca de eliminação',
+	'acoes-er-nao-existe': 'a página não existe mais',
+	'acoes-er-aviso': 'eliminação rápida ($1)',
 
 	/* ---------------- Tela ---------------- */
 	'interface-titulo': 'Atalaia — mudanças recentes',
@@ -240,6 +264,11 @@ window.atalaiaMessages = {
 	'interface-nova-fila': 'Nova fila',
 	'interface-editar-fila': 'Editar os filtros desta fila',
 	'interface-blocos': 'Blocos',
+	'interface-demo': 'Demonstração',
+	'interface-demo-sair': 'sair',
+	'interface-demo-dica': 'Wiki de mentira: as edições são exemplos e nada é gravado na Wikipédia',
+	'interface-demo-abrir': 'Experimentar o modo de demonstração',
+	'interface-demo-abrir-dica': '(edições de exemplo; nada é gravado na wiki)',
 	'interface-conferindo': 'Conferindo se a edição ainda é a atual…',
 	'interface-pulada': 'Pulada: $2 já editou "$1" depois.',
 	'interface-pulada-apagada': 'Pulada: "$1" não existe mais.',
@@ -297,6 +326,7 @@ window.atalaiaMessages = {
 	'blocos-conta-idade': 'criada em $1 (há $2 {{PLURAL:$2|dia|dias}})',
 	'blocos-edicoes': 'Edições',
 	'blocos-grupos': 'Grupos',
+	'blocos-nenhum-grupo': 'nenhum',
 	'blocos-bloqueio': 'Bloqueio',
 	'blocos-bloqueado-ate': 'bloqueado até $1 (por $2)',
 	'blocos-indefinido': 'tempo indefinido',
@@ -332,6 +362,12 @@ window.atalaiaMessages = {
 	'blocos-sessao-desfeito': 'Desfez em $2',
 	'blocos-sessao-outro': '$2',
 	'blocos-desfazer': 'desfazer',
+	'blocos-sessao-er': 'Propôs a ER de $2 ($3)',
+	'blocos-outras-wikis': 'Outras wikis',
+	'blocos-global-nada': 'nenhum bloqueio fora daqui',
+	'blocos-travada': 'travada globalmente',
+	'blocos-bloqueio-global': 'bloqueio global',
+	'blocos-bloqueado-em': 'bloqueado em {{PLURAL:$1|1 wiki|$1 wikis}}:',
 	'blocos-desbloquear': 'desbloquear',
 
 	/* ---------------- Preferências ---------------- */
@@ -393,7 +429,7 @@ window.atalaiaMessages = {
  * Os ícones são os do Codex, copiados como SVG em Atalaia-icones.js.
  *
  * Definição do gadget (MediaWiki:Gadgets-definition), nesta ordem:
- * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-ronda.js|Atalaia.css
+ * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-demo.js|Atalaia-ronda.js|Atalaia.css
  */
 /* global mw, $ */
 ( function () {
@@ -413,6 +449,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			summarySuffix: ' (via [[Usuário:Hyperxzy/Atalaia|Atalaia]] #Atalaia)',
 			// Simulação: as leituras vão para a API, nenhuma escrita é enviada
 			dryRun: false,
+			// Demonstração: uma wiki de mentira, sem rede (também com ?atalaiademo=1)
+			demo: false,
 			// A tela cheia fica em Especial:Página em branco/<pagina>
 			pagina: 'Atalaia',
 			// Vigilância das páginas editadas pelo Atalaia
@@ -460,6 +498,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				bloqueio: 10,           // por bloqueio anterior (até 3)
 				revertidas: 40,         // × fração das últimas 50 edições que foram revertidas (a partir de 20%)
 				filtro: 3,              // por registro no filtro de abusos nos últimos 30 dias (até 5)
+				global: 40,             // conta travada globalmente ou bloqueio global
+				outraWiki: 10,          // por wiki em que a conta está bloqueada (até 3)
 				etiquetas: {
 					'mw-blank': 40,
 					'mw-replace': 25,
@@ -898,8 +938,12 @@ atalaia.iniciar = function () {
 	if ( atalaia.iniciando ) {
 		return atalaia.iniciando;
 	}
+	// Modo de demonstração: a API vira uma wiki de mentira, com todos os direitos
+	if ( atalaia.demo && atalaia.demo.pedida() ) {
+		atalaia.demo.ativar();
+	}
 	atalaia.iniciando = mw.user.getRights().then( function ( rights ) {
-		atalaia.rights = rights || [];
+		atalaia.rights = atalaia.demo && atalaia.demo.ativo ? atalaia.demo.direitos.slice() : rights || [];
 		atalaia.iniciado = true;
 		if ( atalaia.ehPaginaApp() && atalaia.montar ) {
 			atalaia.montar( 'tela' );
@@ -972,6 +1016,9 @@ atalaia.icones = {
 	"bloquear": "<path d=\"m19.254 17.84-1.414 1.414-2.224-2.224A9 9 0 012.97 4.383L.87 2.285 2.285.871zM4.394 5.808a7 7 0 009.798 9.798L12.585 14H6v-1.125c0-1.487 1.173-2.702 2.658-2.803zM10 1a9 9 0 018.122 12.88l-1.528-1.528a7 7 0 00-8.946-8.946l-1.529-1.53A9 9 0 0110 1.001Z\"/><path d=\"M10 5c1.105 0 2 .881 2 1.969 0 .235-.044.459-.121.668l-2.53-2.53Q9.659 5.002 10 5\"/>",
 	"aprovar": "<path d=\"M14 17h-4v-2h4zm2.404-13.163L6.22 16.8H4.9L.1 13.2l1.2-1.6 4.02 3.015 9.517-12.02zM17 13h-4v-2h4zm3-4h-4V7h4z\"/>",
 	"boas-vindas": "<path d=\"M19 10.414 10.414 19H1V1h18zM3 17h6.5V9.5H17V3H3z\"/>",
+	"eliminacao": "<path d=\"M11 16H9v-2h2zM10 4c1.015 0 1.794.425 2.302 1.031.48.575.698 1.287.698 1.892 0 .915-.36 1.525-.799 1.984-.19.2-.408.382-.56.514a4 4 0 00-.403.389c-.159.185-.238.519-.238 1.164V12H9v-1.026c0-.645.04-1.671.72-2.465.21-.246.432-.444.61-.598.193-.168.316-.271.426-.386.162-.17.244-.306.244-.602 0-.164-.07-.415-.232-.609C10.63 6.152 10.41 6 10 6c-.604 0-1 .476-1 1v.5H7V7c0-1.476 1.144-3 3-3\"/><path d=\"M18 20H2V0h16zM4 18h12V2H4z\"/>",
+	"demo": "<path d=\"M7 3H5.5V1h9v2H13v5.7l6 7.7V19H1v-2.6l6-7.7zm4 6.3V3H9v6.3L4.6 15h10.8z\"/>",
+	"global": "<path d=\"M10 1a9 9 0 110 18 9 9 0 010-18M8.028 11c.1 1.846.473 3.431.97 4.552.295.661.594 1.073.824 1.292.081.077.14.117.178.138a1 1 0 00.178-.138c.23-.22.529-.63.823-1.292.498-1.12.87-2.706.97-4.552zm-4.956 0a7 7 0 004.122 5.413C6.557 15.001 6.13 13.11 6.025 11zm10.903 0c-.104 2.11-.533 4-1.17 5.413A7 7 0 0016.928 11zm-6.78-7.414A7 7 0 003.071 9h2.953c.104-2.11.531-4.001 1.17-5.414ZM10 3.016a1 1 0 00-.178.14c-.23.22-.53.63-.823 1.292-.498 1.12-.87 2.706-.97 4.552h3.943c-.101-1.846-.473-3.431-.971-4.552-.294-.661-.593-1.073-.823-1.292a1 1 0 00-.178-.14m2.805.57c.638 1.413 1.066 3.303 1.17 5.414h2.953a7 7 0 00-4.123-5.414\"/>",
 	"blocos": "<path d=\"M15 17H7v-2h8zM5 15H1v-4h4zm14-2H7v-2h12zm-4-4H7V7h8zM5 7H1V3h4zm14-2H7V3h12z\"/>",
 	"arrastar": "<path d=\"M2 7h16v2H2zm0 4h16v2H2zM10 .5l3 3V4H7v-.5zm0 19 3-3V16H7v.5z\"/>",
 	"recolher": "<path d=\"m10 8.1-5.3 5.3L3.3 12l6-6h1.4l6 6-1.4 1.4z\"/>",
@@ -1164,6 +1211,39 @@ atalaia.catalogo.avisos = [
 ];
 
 /*
+ * Regras de eliminação rápida (WP:ER), as mesmas do Ronda (ronda.catalog.speedy).
+ *   rule, title, ns (domínios; sem ela, todos), talk (só discussões),
+ *   redirect (só redirecionamentos), noWarn (sem aviso ao criador)
+ */
+atalaia.catalogo.er = [
+	{ rule: 'A2', title: 'Sem contexto', ns: [ 0 ] },
+	{ rule: 'A3', title: 'Sem conteúdo', ns: [ 0 ] },
+	{ rule: 'A4', title: 'Sem indicação de importância (pessoas, animais, organizações, conteúdo web, eventos)', ns: [ 0 ] },
+	{ rule: 'A5', title: 'Sem indicação de importância (gravações musicais e livros)', ns: [ 0 ] },
+	{ rule: 'A6', title: 'Artigo criado recentemente que duplica um tópico existente', ns: [ 0 ] },
+	{ rule: 'C1', title: 'Categoria vazia, desnecessária ou substituída', ns: [ 14 ], noWarn: true },
+	{ rule: 'D1', title: 'Discussão de página inexistente', talk: true, noWarn: true },
+	{ rule: 'D2', title: 'Discussão de página para eliminação ou com histórico irrelevante', talk: true, noWarn: true },
+	{ rule: 'U1', title: 'Uso impróprio da página de usuário', ns: [ 2, 3 ] },
+	{ rule: 'U2', title: 'Página de usuário criada por outro usuário', ns: [ 2 ] },
+	{ rule: 'P1', title: 'Predefinição vazia, desnecessária ou substituída', ns: [ 10 ], noWarn: true },
+	{ rule: 'P2', title: 'Predefinição que é uma deturpação das regras', ns: [ 10 ] },
+	{ rule: 'F1', title: 'Ficheiro duplicado ou que não cumpre a política de conteúdo restrito', ns: [ 6 ] },
+	{ rule: 'R1', title: 'Redirecionamento indevido, desnecessário, sem afluentes, para página inexistente ou eliminada', redirect: true, noWarn: true },
+	{ rule: 'R2', title: 'Redirecionamento sem histórico relevante (mover para cá a página redirecionada)', redirect: true, noWarn: true },
+	{ rule: 'G1', title: 'Eliminação técnica', noWarn: true },
+	{ rule: 'G2', title: 'Impróprio' },
+	{ rule: 'G3', title: 'Violação flagrante de direitos de autor, sem histórico relevante', ns: [ 0 ] },
+	{ rule: 'G4', title: 'Página criada por editor bloqueado ou banido', ns: [ 0 ] },
+	{ rule: 'G5', title: 'Aparecimento recorrente (conteúdo igual ao eliminado por consenso)' },
+	{ rule: 'G6', title: 'Título é spam', ns: [ 0 ] },
+	{ rule: 'G7', title: 'Eliminação a pedido do autor' }
+];
+
+/* Domínios em que não se propõe eliminação rápida pelo Atalaia (MediaWiki, Módulo) */
+atalaia.catalogo.erProibidos = [ 8, 828 ];
+
+/*
  * Barra de ações: ids na ordem padrão. As ações do Ronda (ronda-<id>) entram
  * depois destas, desligadas, quando o Ronda está instalado; o usuário escolhe
  * quais mostrar em "Personalizar a barra".
@@ -1177,6 +1257,7 @@ atalaia.catalogo.barra = [
 	'notificar',
 	'bloquear',
 	'aprovar',
+	'eliminar-rapida',
 	'patrulhar',
 	'agradecer',
 	'ignorar',
@@ -1200,6 +1281,7 @@ atalaia.catalogo.atalhos = {
 	notificar: 'v',
 	bloquear: 'k',
 	aprovar: 'a',
+	'eliminar-rapida': 'd',
 	patrulhar: 'p',
 	agradecer: 't',
 	ignorar: 'i',
@@ -1411,6 +1493,13 @@ function pontuar( item, info, pesos, nivel, novato, perfil ) {
 		}
 		if ( perfil.revertidas >= 0.2 ) {
 			soma( perfil.revertidas * ( pesos.revertidas || 0 ), atalaia.msg( 'fila-motivo-revertidas', pct( perfil.revertidas ) ), true );
+		}
+		if ( perfil.travada || ( perfil.bloqueiosGlobais && perfil.bloqueiosGlobais.length ) ) {
+			soma( pesos.global || 0, atalaia.msg( perfil.travada ? 'fila-motivo-travada' : 'fila-motivo-bloqueio-global' ), true );
+		}
+		if ( perfil.outrasWikis && perfil.outrasWikis.length ) {
+			soma( Math.min( perfil.outrasWikis.length, 3 ) * ( pesos.outraWiki || 0 ),
+				atalaia.msg( 'fila-motivo-outras-wikis', perfil.outrasWikis.length ), true );
 		}
 		if ( perfil.filtros ) {
 			soma( Math.min( perfil.filtros, 5 ) * ( pesos.filtro || 0 ), atalaia.msg( 'fila-motivo-filtros', perfil.filtros ), true );
@@ -2190,7 +2279,7 @@ atalaia.pedido = { montar: montarPedido };
 
 /**
  * Resume os dados de um usuário para o bloco Usuário e para a pontuação.
- * @param {Object} d { blocks, logevents, usercontribs, abuselog, users }
+ * @param {Object} d { blocks, logevents, usercontribs, abuselog, users, globaluserinfo, globalblocks }
  * @param {number} agora
  * @return {Object} { bloqueado, bloqueioAtual, bloqueios, ultimoBloqueio, revertidas,
  *   contribuicoes, contadas, filtros, filtrosLista, info }
@@ -2211,7 +2300,14 @@ function calcularPerfil( d, agora ) {
 			return Date.parse( a.timestamp ) >= desde;
 		} ),
 		u = ( d.users || [] )[ 0 ] || null,
-		atual = ( d.blocks || [] )[ 0 ] || null;
+		atual = ( d.blocks || [] )[ 0 ] || null,
+		gui = d.globaluserinfo || {},
+		esta = mw.config.get( 'wgDBname' ),
+		outras = ( gui.merged || [] ).filter( function ( w ) {
+			return w.blocked && w.wiki !== esta;
+		} ).map( function ( w ) {
+			return { wiki: w.wiki, url: w.url || '', expiry: w.blocked.expiry || '', motivo: w.blocked.reason || '' };
+		} );
 
 	return {
 		bloqueado: !!atual,
@@ -2225,6 +2321,10 @@ function calcularPerfil( d, agora ) {
 		contribuicoes: contribs,
 		filtros: filtros.length,
 		filtrosLista: filtros.slice( 0, 5 ),
+		// Fora desta wiki: conta travada globalmente, bloqueios globais e bloqueios em outras wikis
+		travada: gui.locked !== undefined && gui.locked !== false,
+		bloqueiosGlobais: d.globalblocks || [],
+		outrasWikis: outras,
 		info: u && !u.missing && !u.invalid ? {
 			editcount: typeof u.editcount === 'number' ? u.editcount : null,
 			registration: u.registration || null,
@@ -2344,19 +2444,44 @@ function perfil( usuario ) {
 				return $.Deferred().resolve( [] ).promise();
 			} );
 
-		return $.when( principal, filtros ).then( function ( a, abuselog ) {
+		return $.when( principal, filtros, global( usuario, conta ) ).then( function ( a, abuselog, g ) {
 			var q = ( ( a && a[ 0 ] ) || a || {} ).query || {},
 				p = calcularPerfil( {
 					blocks: q.blocks,
 					logevents: q.logevents,
 					usercontribs: q.usercontribs,
 					users: q.users,
-					abuselog: abuselog
+					abuselog: abuselog,
+					globaluserinfo: g.info,
+					globalblocks: g.bloqueios
 				}, Date.now() );
 
 			atalaia.perfis[ usuario ] = p;
 			return p;
 		} );
+	} );
+}
+
+/**
+ * Fora desta wiki: conta global (travada? bloqueada em quais wikis?) e bloqueios
+ * globais. Cada consulta falha sozinha, sem derrubar o resto do perfil.
+ * @return {jQuery.Promise} resolve com { info, bloqueios }
+ */
+function global( usuario, conta ) {
+	function suave( p ) {
+		return p.then( null, function () {
+			return $.Deferred().resolve( null ).promise();
+		} );
+	}
+	return $.when(
+		conta ? suave( atalaia.api.get( { action: 'query', meta: 'globaluserinfo', guiuser: usuario, guiprop: 'merged' } ) ) : null,
+		suave( atalaia.api.get( $.extend( { action: 'query', list: 'globalblocks', bgprop: 'target|by|expiry|reason|timestamp' },
+			conta ? { bgtargets: usuario } : { bgip: usuario } ) ) )
+	).then( function ( a, b ) {
+		var gi = a && ( ( a[ 0 ] || a ).query || {} ).globaluserinfo,
+			gb = b && ( ( b[ 0 ] || b ).query || {} ).globalblocks;
+
+		return { info: gi && !gi.missing ? gi : null, bloqueios: gb || [] };
 	} );
 }
 
@@ -3140,6 +3265,207 @@ function aprovar( item, app ) {
 }
 
 /* ================================================================== *
+ * Eliminação rápida (WP:ER)
+ * ================================================================== */
+
+var MARCAS_ELIMINACAO = /\{\{\s*(?:subst:)?\s*(?:ER|ESR(?:-[^|}]*)?|Apagar\d?|Página para eliminar|Eliminação rápida)\s*[|}]/i;
+
+/**
+ * Regras de ER que valem para a página (como no Ronda): só as do domínio; num
+ * redirecionamento, só R1 e R2; numa discussão, também D1 e D2.
+ * @param {Object} pagina { ns, redirecionamento }
+ */
+function regrasER( pagina ) {
+	if ( atalaia.catalogo.erProibidos.indexOf( pagina.ns ) !== -1 ) {
+		return [];
+	}
+	return atalaia.catalogo.er.filter( function ( r ) {
+		if ( pagina.redirecionamento ) {
+			return !!r.redirect;
+		}
+		if ( r.redirect ) {
+			return false;
+		}
+		if ( r.talk ) {
+			return pagina.ns % 2 === 1;
+		}
+		return !r.ns || r.ns.indexOf( pagina.ns ) !== -1;
+	} );
+}
+
+/** Texto seguro dentro de um parâmetro de predefinição */
+function parametroSeguro( texto ) {
+	return String( texto || '' ).replace( /\}\}/g, '}<nowiki/>}' ).replace( /\|/g, '{{!}}' );
+}
+
+/** {{ER|regra|3=observação|2=~~~~}}, em <noinclude> nas predefinições */
+function marcaER( regra, obs, ns ) {
+	var codigo = '{{ER|' + regra + ( obs && obs.trim() ? '|3=' + parametroSeguro( obs.trim() ) : '' ) + '|2=' + ASSINATURA + '}}';
+
+	return ns === 10 ? '<noinclude>' + codigo + '</noinclude>' : codigo + '\n';
+}
+
+/** O texto já tem marca de eliminação (ER, ESR ou consenso)? */
+function temEliminacao( texto ) {
+	return MARCAS_ELIMINACAO.test( texto || '' );
+}
+
+/**
+ * Criador da página, se puder ser avisado (os critérios do Ronda e do FastButtons):
+ * não é você, a página não veio de uma moção e não é um IP que a criou há mais de 24 h.
+ */
+function criadorAvisavel( revs, eu, agora ) {
+	var primeira = revs[ 0 ],
+		criador = primeira && primeira.user;
+
+	if ( !criador || criador === eu ||
+		( revs.length === 1 && /moveu \[\[.+?\]\] para \[\[.+?\]\]/.test( primeira.comment || '' ) ) ||
+		( atalaia.ehIP( criador ) && Date.parse( primeira.timestamp ) + DIA < agora ) ) {
+		return null;
+	}
+	return criador;
+}
+
+atalaia.er = { regras: regrasER, marca: marcaER, temEliminacao: temEliminacao, criador: criadorAvisavel };
+
+/**
+ * Propõe a eliminação rápida: marca a página (se ela ainda não tem outra marca de
+ * eliminação), avisa o criador e marca como patrulhada.
+ * @param {Object} item
+ * @param {Object} o { regra: item de atalaia.catalogo.er, obs, aviso: 'Aviso-ER' | 'Aviso-ER-novato' | '' }
+ * @return {jQuery.Promise} resolve com { criador: nome avisado ou null }
+ */
+function proporER( item, o ) {
+	return $.when(
+		atalaia.api.get( { action: 'query', titles: item.pagina, prop: 'revisions', rvprop: 'content', rvslots: 'main' } ),
+		atalaia.api.get( { action: 'query', titles: item.pagina, prop: 'revisions', rvprop: 'user|timestamp|comment', rvlimit: 2, rvdir: 'newer' } )
+	).then( function ( a, b ) {
+		var pc = ( ( a[ 0 ] || a ).query.pages || [] )[ 0 ] || {},
+			ph = ( ( b[ 0 ] || b ).query.pages || [] )[ 0 ] || {},
+			texto = pc.revisions ? pc.revisions[ 0 ].slots.main.content : '',
+			criador = criadorAvisavel( ph.revisions || [], mw.config.get( 'wgUserName' ), Date.now() );
+
+		if ( pc.missing ) {
+			return $.Deferred().reject( 'atalaia-er', { error: { info: atalaia.msg( 'acoes-er-nao-existe' ) } } ).promise();
+		}
+		if ( temEliminacao( texto ) ) {
+			return $.Deferred().reject( 'atalaia-er', { error: { info: atalaia.msg( 'acoes-er-ja-marcada' ) } } ).promise();
+		}
+		return atalaia.post( {
+			action: 'edit',
+			title: item.pagina,
+			prependtext: marcaER( o.regra.rule, o.obs, item.ns ),
+			summary: 'Eliminação rápida: proposta pela regra [[WP:' + o.regra.rule + '|' + o.regra.rule + ']]',
+			nocreate: true,
+			watchlist: atalaia.config.watchlist
+		} ).then( function ( r ) {
+			feito( { tipo: 'er', titulo: item.pagina, usuario: criador || item.usuario, revid: novaRevisao( r ), detalhe: o.regra.rule } );
+			if ( !o.aviso || o.regra.noWarn || !criador ) {
+				return { criador: null };
+			}
+			return atalaia.post( {
+				action: 'edit',
+				title: atalaia.discussao( criador ),
+				appendtext: '\n\n{{subst:' + o.aviso + '|' + item.pagina + '|' + o.regra.rule +
+					( o.obs && o.obs.trim() ? '|3=' + parametroSeguro( o.obs.trim() ) : '' ) + '}} ' + ASSINATURA,
+				summary: 'Aviso sobre eliminação rápida de [[' + item.pagina + ']]',
+				watchlist: atalaia.config.watchlist
+			} ).then( function ( r2 ) {
+				feito( { tipo: 'aviso', titulo: atalaia.discussao( criador ), usuario: criador, revid: novaRevisao( r2 ),
+					detalhe: atalaia.msg( 'acoes-er-aviso', o.regra.rule ) } );
+				return { criador: criador };
+			} );
+		} );
+	} );
+}
+
+atalaia.operacoes.proporER = proporER;
+
+/** Diálogo "Propor eliminação rápida": só as regras que valem para o domínio da página */
+function dialogoER( item, app ) {
+	var pagina = ( item.historicoPagina && item.historicoPagina.pagina ) || {},
+		regras = regrasER( { ns: item.ns, redirecionamento: !!pagina.redirect } ),
+		$regra = $( '<select class="atalaia-campo"></select>' ),
+		$obs = $( '<input type="text" class="atalaia-campo">' ).attr( 'placeholder', atalaia.msg( 'acoes-er-obs-dica' ) ),
+		$aviso = $( '<select class="atalaia-campo"></select>' ).append(
+			$( '<option value="Aviso-ER"></option>' ).text( atalaia.msg( 'acoes-er-aviso-padrao' ) ),
+			$( '<option value="Aviso-ER-novato"></option>' ).text( atalaia.msg( 'acoes-er-aviso-novato' ) ),
+			$( '<option value=""></option>' ).text( atalaia.msg( 'acoes-er-sem-aviso' ) )
+		),
+		$dica = $( '<p class="atalaia-dica"></p>' ),
+		$dlg;
+
+	if ( !regras.length ) {
+		app.status( item, 'aviso', atalaia.msg( 'acoes-er-sem-regras' ) );
+		return null;
+	}
+	regras.forEach( function ( r ) {
+		$( '<option></option>' ).val( r.rule ).text( r.rule + ' — ' + r.title ).appendTo( $regra );
+	} );
+	// Contas novas: o aviso para novatos vem marcado
+	if ( item.anonimo || item.temporario || ( item.info && item.info.editcount <= atalaia.config.fila.novato ) ) {
+		$aviso.val( 'Aviso-ER-novato' );
+	}
+
+	function regra() {
+		var id = $regra.val();
+
+		return regras.filter( function ( r ) {
+			return r.rule === id;
+		} )[ 0 ];
+	}
+	function atualizar() {
+		var r = regra();
+
+		$aviso.prop( 'disabled', !!r.noWarn );
+		$dica.text( r.noWarn ? atalaia.msg( 'acoes-er-regra-sem-aviso', r.rule ) : '' );
+	}
+	function enviar() {
+		var r = regra();
+
+		atalaia.fechar( $dlg );
+		app.status( item, '', atalaia.msg( 'acoes-er-propondo', r.rule ) );
+		proporER( item, { regra: r, obs: $obs.val(), aviso: r.noWarn ? '' : $aviso.val() } ).then( function ( res ) {
+			if ( atalaia.can( 'patrol' ) && item.patrulhada === false ) {
+				patrulhar( item );
+			}
+			app.status( item, 'ok', res.criador ? atalaia.msg( 'acoes-er-proposta-avisado', r.rule, res.criador ) :
+				atalaia.msg( 'acoes-er-proposta', r.rule ) );
+			app.depois( item, 'eliminar' );
+		}, function ( c, d ) {
+			app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
+		} );
+	}
+
+	$regra.on( 'change', atualizar );
+	$dlg = atalaia.dialogo( {
+		title: atalaia.msg( 'acoes-er-titulo', item.pagina ),
+		width: 560,
+		content: [
+			linha( atalaia.msg( 'acoes-er-regra' ), $regra ),
+			linha( atalaia.msg( 'acoes-er-obs' ), $obs ),
+			linha( atalaia.msg( 'acoes-er-aviso-criador' ), $aviso ),
+			$dica,
+			$( '<p class="atalaia-dica"></p>' ).append(
+				$( '<a target="_blank" rel="noopener"></a>' )
+					.attr( 'href', 'https://copyvios.toolforge.org/?lang=pt&project=wikipedia&action=search&use_engine=1&use_links=1&title=' +
+						encodeURIComponent( item.pagina ) )
+					.text( atalaia.msg( 'acoes-er-vda' ) ),
+				document.createTextNode( ' ' + atalaia.msg( 'acoes-er-vda-dica' ) )
+			)
+		],
+		buttons: [
+			{ text: atalaia.msg( 'acoes-er-propor' ), 'class': 'ui-priority-primary ui-button-red', click: enviar },
+			{ text: atalaia.msg( 'core-cancelar' ), click: function () {
+				atalaia.fechar( $dlg );
+			} }
+		]
+	} );
+	atualizar();
+	return $dlg;
+}
+
+/* ================================================================== *
  * Ações da barra
  * ================================================================== */
 
@@ -3260,6 +3586,21 @@ atalaia.registrarAcao( {
 		return deOutro( item ) && ( atalaia.can( 'patrol' ) || !item.anonimo );
 	},
 	executar: aprovar
+} );
+
+atalaia.registrarAcao( {
+	id: 'eliminar-rapida',
+	grupo: 'pagina',
+	label: atalaia.msg( 'acao-eliminar-rapida' ),
+	title: atalaia.msg( 'acao-eliminar-rapida-dica' ),
+	icon: 'eliminacao',
+	tipo: 'perigo',
+	disponivel: function ( item ) {
+		return !!item && !item.apagada && atalaia.can( 'edit' ) &&
+			atalaia.catalogo.erProibidos.indexOf( item.ns ) === -1 &&
+			regrasER( { ns: item.ns, redirecionamento: !!( item.historicoPagina && item.historicoPagina.pagina && item.historicoPagina.pagina.redirect ) } ).length > 0;
+	},
+	executar: dialogoER
 } );
 
 atalaia.registrarAcao( {
@@ -3412,6 +3753,7 @@ atalaia.dialogos = {
 	perguntar: perguntar,
 	confirmar: confirmar,
 	bloqueio: dialogoBloqueio,
+	er: dialogoER,
 	sugerirBloqueio: sugerirBloqueio,
 	menuReverterAvisar: menuReverterAvisar
 };
@@ -3779,13 +4121,20 @@ App.prototype.construir = function () {
 	this.$pausa = this.botaoTopo( 'pausar', atalaia.msg( 'acao-pausar' ), function () {
 		self.pausar();
 	} ).appendTo( $topo );
-	if ( cfg().dryRun ) {
+	if ( atalaia.demo && atalaia.demo.ativo ) {
+		el( 'span', 'atalaia-pilula atalaia-pilula-acento atalaia-pilula-demo' ).append(
+			atalaia.icone( 'demo' ), document.createTextNode( atalaia.msg( 'interface-demo' ) + ' · ' ),
+			$( '<a></a>' ).attr( 'href', mw.util.getUrl( atalaia.paginaApp() ) ).text( atalaia.msg( 'interface-demo-sair' ) )
+		).attr( 'title', atalaia.msg( 'interface-demo-dica' ) ).appendTo( $topo );
+	} else if ( cfg().dryRun ) {
 		el( 'span', 'atalaia-pilula atalaia-pilula-aviso', atalaia.msg( 'core-simulacao' ) )
 			.attr( 'title', atalaia.msg( 'core-simulacao-dica' ) ).appendTo( $topo );
 	}
 
 	$direita = el( 'span', 'atalaia-topo-direita' ).appendTo( $topo );
-	if ( mw.user.isAnon() ) {
+	if ( atalaia.demo && atalaia.demo.ativo ) {
+		el( 'span', 'atalaia-conta' ).append( el( 'b', '', atalaia.demo.EU ) ).appendTo( $direita );
+	} else if ( mw.user.isAnon() ) {
 		// Sem login, dá para olhar a fila, mas não para agir
 		$( '<a class="atalaia-botao-texto atalaia-primario"></a>' )
 			.attr( { href: mw.util.getUrl( 'Special:UserLogin', { returnto: atalaia.paginaApp() } ), title: atalaia.msg( 'interface-sem-login' ) } )
@@ -4812,6 +5161,11 @@ App.prototype.preferencias = function () {
 		self.reconfigurar();
 	}
 
+	if ( !( atalaia.demo && atalaia.demo.ativo ) ) {
+		$form.append( el( 'p', 'atalaia-dica' ).append(
+			$( '<a></a>' ).attr( 'href', mw.util.getUrl( atalaia.paginaApp(), { atalaiademo: 1 } ) ).text( atalaia.msg( 'interface-demo-abrir' ) ),
+			document.createTextNode( ' ' + atalaia.msg( 'interface-demo-abrir-dica' ) ) ) );
+	}
 	$dlg = atalaia.dialogo( {
 		title: atalaia.msg( 'interface-preferencias' ),
 		width: 560,
@@ -5480,6 +5834,38 @@ function menu( app, $botao ) {
 	return $menu;
 }
 
+/** Trava, bloqueios globais e bloqueios em outras wikis (bloco Usuário) */
+function foraDaqui( p, u ) {
+	var $v = el( 'span', 'atalaia-bloco-global' ),
+		$l;
+
+	if ( !p.travada && !p.bloqueiosGlobais.length && !p.outrasWikis.length ) {
+		return $v.append( document.createTextNode( atalaia.msg( 'blocos-global-nada' ) + ' ' ),
+			$( '<a target="_blank" rel="noopener"></a>' ).attr( 'href', mw.util.getUrl( 'Special:CentralAuth/' + u ) ).text( atalaia.msg( 'blocos-ver' ) ) );
+	}
+	if ( p.travada ) {
+		$v.append( pilula( atalaia.msg( 'blocos-travada' ), 'menos' ) );
+	}
+	p.bloqueiosGlobais.forEach( function ( b ) {
+		$v.append( pilula( atalaia.msg( 'blocos-bloqueio-global' ), 'menos' ).attr( 'title', ( b.reason || '' ) + ( b.expiry ? ' — ' + b.expiry : '' ) ) );
+	} );
+	if ( p.outrasWikis.length ) {
+		$l = el( 'ul', 'atalaia-bloco-lista' );
+		p.outrasWikis.slice( 0, 8 ).forEach( function ( w ) {
+			$l.append( el( 'li', '' ).append(
+				w.url ? $( '<a target="_blank" rel="noopener"></a>' ).attr( 'href', w.url + '/wiki/Special:Contributions/' + encodeURIComponent( u ) ).text( w.wiki ) :
+					el( 'span', '', w.wiki ),
+				el( 'span', 'atalaia-suave', /^infin/.test( w.expiry ) ? atalaia.msg( 'blocos-indefinido' ) : data( w.expiry ) ),
+				el( 'span', 'atalaia-bloco-resumo', w.motivo ).attr( 'title', w.motivo )
+			) );
+		} );
+		$v.append( el( 'div', 'atalaia-suave', atalaia.msg( 'blocos-bloqueado-em', p.outrasWikis.length ) ), $l );
+	}
+	$v.append( document.createTextNode( ' ' ), $( '<a target="_blank" rel="noopener"></a>' )
+		.attr( 'href', mw.util.getUrl( 'Special:CentralAuth/' + u ) ).text( atalaia.msg( 'blocos-ver' ) ) );
+	return $v;
+}
+
 /* ================================================================== *
  * Blocos de fábrica
  * ================================================================== */
@@ -5518,11 +5904,15 @@ registrar( {
 				document.createTextNode( atalaia.msg( 'blocos-conta-idade', data( info.registration ),
 					Math.max( 0, Math.floor( ( Date.now() - Date.parse( info.registration ) ) / DIA ) ) ) ) : document.createTextNode( '—' ) ) );
 			$c.append( campo( atalaia.msg( 'blocos-edicoes' ), document.createTextNode( ( info.editcount || 0 ).toLocaleString() ) ) );
-			$c.append( campo( atalaia.msg( 'blocos-grupos' ), el( 'span', '' ).append( ( info.groups || [] ).filter( function ( g ) {
-				return g !== '*' && g !== 'user';
-			} ).map( function ( g ) {
-				return pilula( g );
-			} ) ) ) );
+			$c.append( campo( atalaia.msg( 'blocos-grupos' ), ( function () {
+				var grupos = ( info.groups || [] ).filter( function ( g ) {
+					return g !== '*' && g !== 'user';
+				} );
+
+				return grupos.length ? el( 'span', '' ).append( grupos.map( function ( g ) {
+					return pilula( g );
+				} ) ) : document.createTextNode( atalaia.msg( 'blocos-nenhum-grupo' ) );
+			}() ) ) );
 		}
 		if ( !p ) {
 			$c.append( el( 'p', 'atalaia-carregando', atalaia.msg( 'core-carregando' ) ) );
@@ -5539,6 +5929,9 @@ registrar( {
 			el( 'span', '' ).append( pilula( String( p.bloqueios ), 'menos' ), document.createTextNode( ' ' + atalaia.msg( 'blocos-ultimo-bloqueio',
 				data( p.ultimoBloqueio.timestamp ), ( p.ultimoBloqueio.params && p.ultimoBloqueio.params.duration ) || '' ) ) ) :
 			document.createTextNode( atalaia.msg( 'blocos-nenhum-bloqueio' ) ) ) );
+
+		/* Fora desta wiki: trava, bloqueio global e bloqueios em outras wikis */
+		$c.append( campo( atalaia.msg( 'blocos-outras-wikis' ), foraDaqui( p, u ) ) );
 
 		/* Revertidas */
 		$c.append( campo( atalaia.msg( 'blocos-revertidas' ), p.contadas ?
@@ -5690,6 +6083,7 @@ var TIPOS = {
 	patrulha: [ 'patrulhar', 'blocos-sessao-patrulha' ],
 	agradecimento: [ 'agradecer', 'blocos-sessao-agradecimento' ],
 	'boas-vindas': [ 'boas-vindas', 'blocos-sessao-boas-vindas' ],
+	er: [ 'eliminacao', 'blocos-sessao-er' ],
 	desfeito: [ 'reverter', 'blocos-sessao-desfeito' ]
 };
 
@@ -5758,6 +6152,633 @@ atalaia.blocos = {
 
 }( window.atalaia ) );
 
+/* ===== Atalaia-demo.js ===== */
+/**
+ * Atalaia — modo de demonstração
+ *
+ * Uma wiki de mentira, em memória, para experimentar e treinar sem tocar na wiki de
+ * verdade: edições de exemplo chegam às filas aos poucos (vandalismo, testes,
+ * branqueamento, spam, página nova, boas edições), com usuários que já têm avisos,
+ * bloqueios, edições revertidas e bloqueios em outras wikis. As ações (reverter,
+ * avisar, bloquear, propor ER…) "gravam" nessa wiki de mentira: o nível dos avisos
+ * sobe, o histórico da página muda e a sessão registra tudo.
+ *
+ * Liga com ?atalaiademo=1 na página do Atalaia (também sem login) ou com
+ * window.atalaiaConfig = { demo: true }. Nada sai para a rede, nem as preferências.
+ */
+( function ( atalaia ) {
+'use strict';
+
+var MIN = 6e4,
+	HORA = 36e5,
+	DIA = 864e5,
+	EU = 'Patrulheiro (demonstração)',
+	inicio = Date.now(),
+	proximaRev = 50000,
+	proximoRc = 90000,
+	eventos = [],
+	paginas = {},
+	usuarios = {},
+	perfis = {},
+	geradas = 0;
+
+/* ================================================================== *
+ * Dados de exemplo
+ * ================================================================== */
+
+var TEXTOS = {
+	Brasil: [
+		'O \'\'\'Brasil\'\'\', oficialmente \'\'\'República Federativa do Brasil\'\'\', é o maior país da América do Sul e da América Latina.',
+		'',
+		'== Etimologia ==',
+		'O nome \'\'Brasil\'\' vem do pau-brasil, árvore abundante no litoral na época da chegada dos portugueses.',
+		'',
+		'== História ==',
+		'Os primeiros habitantes chegaram ao território há pelo menos 12 mil anos.<ref>{{citar livro|título=Pré-história do Brasil}}</ref>',
+		'Em 1500, a esquadra de Pedro Álvares Cabral chegou ao litoral da Bahia.'
+	],
+	'Fotossíntese': [
+		'A \'\'\'fotossíntese\'\'\' é o processo pelo qual plantas, algas e algumas bactérias convertem energia luminosa em energia química.',
+		'',
+		'== Etapas ==',
+		'A fase clara ocorre nos tilacoides e produz ATP e NADPH.',
+		'A fase escura, ou ciclo de Calvin, ocorre no estroma e fixa o carbono.'
+	],
+	'Pelé': [
+		'\'\'\'Edson Arantes do Nascimento\'\'\', conhecido como \'\'\'Pelé\'\'\', foi um futebolista brasileiro, considerado um dos maiores de todos os tempos.',
+		'',
+		'== Carreira ==',
+		'Estreou no Santos em 1956 e conquistou três Copas do Mundo pela seleção brasileira.'
+	],
+	'Machado de Assis': [
+		'\'\'\'Joaquim Maria Machado de Assis\'\'\' foi um escritor brasileiro, fundador da Academia Brasileira de Letras.',
+		'',
+		'== Obras ==',
+		'Entre os seus romances estão \'\'Memórias Póstumas de Brás Cubas\'\' e \'\'Dom Casmurro\'\'.'
+	],
+	Lisboa: [
+		'\'\'\'Lisboa\'\'\' é a capital e a maior cidade de Portugal.',
+		'',
+		'== Geografia ==',
+		'A cidade situa-se na margem norte do estuário do rio Tejo.',
+		'',
+		'== Clima ==',
+		'Tem clima mediterrânico, com verões quentes e secos e invernos amenos e chuvosos.'
+	],
+	Futebol: [
+		'O \'\'\'futebol\'\'\' é um esporte de equipe disputado entre dois times de onze jogadores.',
+		'',
+		'== Regras ==',
+		'As regras são definidas pela International Football Association Board.',
+		'',
+		'== Ligações externas ==',
+		'* [https://www.fifa.com Sítio oficial da FIFA]'
+	],
+	'Revolução Francesa': [
+		'A \'\'\'Revolução Francesa\'\'\' foi um período de mudanças políticas e sociais na França, entre 1789 e 1799.',
+		'',
+		'== Causas ==',
+		'A crise financeira do Estado e as desigualdades do Antigo Regime estão entre as principais causas.'
+	],
+	'Rio de Janeiro': [
+		'O \'\'\'Rio de Janeiro\'\'\' é um município brasileiro, capital do estado homônimo.',
+		'',
+		'== Turismo ==',
+		'Entre os pontos turísticos estão o Cristo Redentor e o Pão de Açucar.'
+	]
+};
+
+/* Usuários de exemplo: { editcount, registration (dias atrás), groups, talk (avisos), perfil } */
+var USUARIOS = {
+	'189.45.12.7': { ip: true, avisos: [ [ 'vandalismo', 1, 3 ], [ 'vandalismo', 2, 1 ] ],
+		perfil: { bloqueios: [ 40 ], revertidas: 0.6, filtros: 2 } },
+	'177.92.3.201': { ip: true, avisos: [ [ 'teste', 1, 6 ], [ 'vandalismo', 2, 2 ], [ 'vandalismo', 3, 0.2 ] ],
+		perfil: { revertidas: 0.8, filtros: 4 } },
+	'2804:14c:5b:8000::17': { ip: true, perfil: { revertidas: 0.1 } },
+	'~2026-50123-4': { temp: true, editcount: 2, dias: 0, perfil: {} },
+	NovatoBR: { editcount: 3, dias: 1, groups: [ '*', 'user' ], perfil: { revertidas: 0.34 } },
+	SpamLinks2026: { editcount: 6, dias: 2, groups: [ '*', 'user' ], avisos: [ [ 'spam', 1, 1 ] ],
+		perfil: { filtros: 3, outrasWikis: [ [ 'enwiki', 'https://en.wikipedia.org', 'Spam-only account' ], [ 'eswiki', 'https://es.wikipedia.org', 'Spam' ] ] } },
+	'Banda.oficial': { editcount: 1, dias: 0, groups: [ '*', 'user' ], perfil: {} },
+	Veterana: { editcount: 18432, dias: 4300, groups: [ '*', 'user', 'autoconfirmed', 'extendedconfirmed', 'autoreviewer' ], perfil: {} },
+	Corretor: { editcount: 950, dias: 900, groups: [ '*', 'user', 'autoconfirmed', 'extendedconfirmed' ], perfil: {} }
+};
+
+/*
+ * Cenários, na ordem em que chegam. mudar( linhas ) devolve o texto novo.
+ * ores: [ dano, boa-fé ]
+ */
+var CENARIOS = [
+	{ pagina: 'Brasil', usuario: '189.45.12.7', ores: [ 0.93, 0.12 ], comentario: '',
+		mudar: function ( l ) {
+			l[ 0 ] = l[ 0 ].replace( 'República Federativa do Brasil', 'LOL KKKKKKK' );
+			return l;
+		} },
+	{ pagina: 'Fotossíntese', usuario: '177.92.3.201', ores: [ 0.98, 0.04 ], tags: [ 'mw-replace' ], comentario: '',
+		mudar: function () {
+			return [ 'aaaaaaaaaaaaaaaaaaaaaaaaa' ];
+		} },
+	{ pagina: 'Pelé', usuario: 'NovatoBR', ores: [ 0.61, 0.72 ], comentario: 'teste',
+		mudar: function ( l ) {
+			return l.concat( [ '', 'oi teste teste 123' ] );
+		} },
+	{ pagina: 'Machado de Assis', usuario: 'Veterana', ores: [ 0.02, 0.99 ], comentario: 'Acrescentando fonte',
+		mudar: function ( l ) {
+			l[ 3 ] += ' O primeiro foi publicado em 1881.<ref>{{citar livro|título=Machado de Assis: vida e obra|ano=2008}}</ref>';
+			return l;
+		} },
+	{ pagina: 'Lisboa', usuario: '~2026-50123-4', ores: [ 0.71, 0.38 ], comentario: '',
+		mudar: function ( l ) {
+			return l.slice( 0, 4 );
+		} },
+	{ pagina: 'Futebol', usuario: 'SpamLinks2026', ores: [ 0.77, 0.31 ], comentario: 'link útil',
+		mudar: function ( l ) {
+			return l.concat( [ '* [https://apostas-faceis.example Ganhe dinheiro com apostas de futebol!!!]' ] );
+		} },
+	{ pagina: 'Banda Os Incríveis do Bairro', usuario: 'Banda.oficial', ores: [ 0.58, 0.55 ], nova: true, comentario: 'Criou a página',
+		mudar: function () {
+			return [ 'A banda \'\'\'Os Incríveis do Bairro\'\'\' é a MELHOR banda de rock do bairro!!!', '',
+				'Sigam a gente nas redes sociais e venham no show de sábado.' ];
+		} },
+	{ pagina: 'Revolução Francesa', usuario: '2804:14c:5b:8000::17', ores: [ 0.84, 0.22 ], comentario: '',
+		mudar: function ( l ) {
+			l[ 3 ] += ' O professor de história é muito chato.';
+			return l;
+		} },
+	{ pagina: 'Rio de Janeiro', usuario: 'Corretor', ores: [ 0.03, 0.98 ], comentario: 'Correção ortográfica', menor: true,
+		mudar: function ( l ) {
+			l[ 3 ] = l[ 3 ].replace( 'Açucar', 'Açúcar' );
+			return l;
+		} },
+	{ pagina: 'Brasil', usuario: '189.45.12.7', ores: [ 0.9, 0.15 ], comentario: '',
+		mudar: function ( l ) {
+			l.push( 'MEU AMIGO JOÃO É O MAIOR' );
+			return l;
+		} }
+];
+
+/* ================================================================== *
+ * Wiki em memória
+ * ================================================================== */
+
+function iso( t ) {
+	return new Date( t ).toISOString().replace( /\.\d{3}Z$/, 'Z' );
+}
+
+function texto( linhas ) {
+	return linhas.join( '\n' );
+}
+
+function bytes( s ) {
+	return unescape( encodeURIComponent( s ) ).length;
+}
+
+function nsDe( titulo ) {
+	var m = /^([^:]+):/.exec( titulo ),
+		nomes = mw.config.get( 'wgFormattedNamespaces' ) || {},
+		achado = 0;
+
+	if ( m ) {
+		Object.keys( nomes ).forEach( function ( n ) {
+			if ( nomes[ n ] === m[ 1 ] ) {
+				achado = Number( n );
+			}
+		} );
+	}
+	return achado;
+}
+
+/** Grava uma revisão nova (a mais nova fica no início da lista) */
+function gravar( titulo, conteudo, usuario, comentario, tags, horario ) {
+	var p = paginas[ titulo ] || ( paginas[ titulo ] = { titulo: titulo, revs: [] } ),
+		rev = {
+			revid: ++proximaRev,
+			parentid: p.revs[ 0 ] ? p.revs[ 0 ].revid : 0,
+			user: usuario,
+			timestamp: iso( horario || Date.now() ),
+			size: bytes( conteudo ),
+			comment: comentario || '',
+			tags: tags || [],
+			content: conteudo
+		};
+
+	p.revs.unshift( rev );
+	return rev;
+}
+
+function revisao( revid ) {
+	var achada = null;
+
+	Object.keys( paginas ).some( function ( t ) {
+		return paginas[ t ].revs.some( function ( r ) {
+			if ( r.revid === revid ) {
+				achada = { rev: r, titulo: t };
+				return true;
+			}
+			return false;
+		} );
+	} );
+	return achada;
+}
+
+function discussaoDe( u ) {
+	return ( mw.config.get( 'wgFormattedNamespaces' ) || {} )[ 3 ] + ':' + u;
+}
+
+function preparar() {
+	var t0 = inicio - 30 * DIA;
+
+	Object.keys( TEXTOS ).forEach( function ( titulo, i ) {
+		var l = TEXTOS[ titulo ];
+
+		gravar( titulo, texto( l.slice( 0, Math.max( 1, l.length - 2 ) ) ), 'Wikipedista', 'Criou a página', [], t0 + i * HORA );
+		gravar( titulo, texto( l ), 'Veterana', 'Expansão', [], t0 + 10 * DIA + i * HORA );
+	} );
+	// Uma reversão antiga no Brasil, para o bloco Página
+	gravar( 'Brasil', texto( TEXTOS.Brasil ).replace( 'maior país', 'pior país' ), '177.92.3.201', '', [], inicio - 2 * DIA );
+	gravar( 'Brasil', texto( TEXTOS.Brasil ), 'Veterana', 'Revertidas edições de 177.92.3.201', [ 'mw-rollback' ], inicio - 2 * DIA + 10 * MIN );
+
+	Object.keys( USUARIOS ).forEach( function ( nome ) {
+		var u = USUARIOS[ nome ],
+			corpo = [];
+
+		usuarios[ nome ] = u;
+		( u.avisos || [] ).forEach( function ( a ) {
+			var item = atalaia.avisos.item( a[ 0 ] ),
+				quando = inicio - a[ 2 ] * DIA,
+				d = iso( quando ).slice( 0, 10 );
+
+			corpo.push( '== ' + item.label + ' ==\n{{' + item.levels[ a[ 1 ] ].split( '|' )[ 0 ] + '}} ' +
+				atalaia.avisos.marca( item, a[ 1 ], d ) );
+			gravar( discussaoDe( nome ), corpo.join( '\n\n' ), 'Patrulheira', atalaia.avisos.resumo( item, a[ 1 ] ), [], quando );
+		} );
+		perfis[ nome ] = $.extend( { bloqueado: false }, u.perfil );
+	} );
+
+	gravar( 'Wikipédia:Pedidos/Notificações de vandalismo/Padrão',
+		'<includeonly>=== [[Special:Contributions/Nome ou IP|Nome ou IP]] ===\n* Razão ~~' + '~~</includeonly>', 'Wikipedista', '', [], t0 );
+}
+
+/** Edições que já deveriam ter chegado: 5 logo de início e mais uma a cada 6 segundos */
+function gerarAte( agora ) {
+	var devidas = 5 + Math.floor( Math.max( 0, agora - inicio ) / 6000 ),
+		c, p, antes, rev, u, depois;
+
+	while ( geradas < devidas ) {
+		c = CENARIOS[ geradas % CENARIOS.length ];
+		p = paginas[ c.pagina ];
+		antes = p && p.revs[ 0 ];
+		depois = texto( c.mudar( antes ? antes.content.split( '\n' ) : [] ) );
+		rev = gravar( c.pagina, depois, c.usuario, c.comentario, c.tags || [], Math.min( agora, inicio + geradas * 6000 ) );
+		u = usuarios[ c.usuario ] || {};
+		eventos.push( {
+			type: !antes ? 'new' : 'edit',
+			ns: nsDe( c.pagina ),
+			title: c.pagina,
+			pageid: 1,
+			rcid: ++proximoRc,
+			revid: rev.revid,
+			old_revid: antes ? antes.revid : 0,
+			user: c.usuario,
+			anon: !!( u.ip || u.temp ),
+			minor: !!c.menor,
+			oldlen: antes ? antes.size : 0,
+			newlen: rev.size,
+			timestamp: rev.timestamp,
+			comment: c.comentario,
+			parsedcomment: $( '<span>' ).text( c.comentario ).html(),
+			tags: c.tags || [],
+			unpatrolled: true,
+			oresscores: { damaging: { 'true': c.ores[ 0 ] }, goodfaith: { 'true': c.ores[ 1 ] } }
+		} );
+		geradas++;
+	}
+}
+
+/* ================================================================== *
+ * Diff (lado a lado e unificado)
+ * ================================================================== */
+
+function esc( s ) {
+	return $( '<span>' ).text( s ).html();
+}
+
+/** Destaca o trecho que mudou entre duas linhas (prefixo e sufixo comuns) */
+function realce( a, b ) {
+	var i = 0,
+		j = 0;
+
+	while ( i < a.length && i < b.length && a[ i ] === b[ i ] ) {
+		i++;
+	}
+	while ( j < a.length - i && j < b.length - i && a[ a.length - 1 - j ] === b[ b.length - 1 - j ] ) {
+		j++;
+	}
+	// Até o limite das palavras: realça "antigo" → "novo", não "antig" → "nov"
+	while ( i > 0 && !/\s/.test( a[ i - 1 ] ) ) {
+		i--;
+	}
+	while ( j > 0 && !/\s/.test( a[ a.length - j ] ) ) {
+		j--;
+	}
+	return [
+		esc( a.slice( 0, i ) ) + ( a.length - i - j > 0 ? '<del class="diffchange diffchange-inline">' + esc( a.slice( i, a.length - j ) ) + '</del>' : '' ) + esc( a.slice( a.length - j ) ),
+		esc( b.slice( 0, i ) ) + ( b.length - i - j > 0 ? '<ins class="diffchange diffchange-inline">' + esc( b.slice( i, b.length - j ) ) + '</ins>' : '' ) + esc( b.slice( b.length - j ) )
+	];
+}
+
+/** Diferença por linhas (maior subsequência comum): [ [ tipo, linhaA, linhaB, nA, nB ] ] */
+function difLinhas( a, b ) {
+	var n = a.length,
+		m = b.length,
+		t = [],
+		i, j, res = [];
+
+	for ( i = 0; i <= n; i++ ) {
+		t.push( new Array( m + 1 ).fill( 0 ) );
+	}
+	for ( i = n - 1; i >= 0; i-- ) {
+		for ( j = m - 1; j >= 0; j-- ) {
+			t[ i ][ j ] = a[ i ] === b[ j ] ? t[ i + 1 ][ j + 1 ] + 1 : Math.max( t[ i + 1 ][ j ], t[ i ][ j + 1 ] );
+		}
+	}
+	i = 0;
+	j = 0;
+	while ( i < n || j < m ) {
+		if ( i < n && j < m && a[ i ] === b[ j ] ) {
+			res.push( [ '=', a[ i ], b[ j ], i + 1, j + 1 ] );
+			i++;
+			j++;
+		} else if ( i < n && ( j >= m || t[ i + 1 ][ j ] >= t[ i ][ j + 1 ] ) ) {
+			// Remoções antes das inclusões: uma linha trocada fica como "- antiga / + nova"
+			res.push( [ '-', a[ i ], null, i + 1, j + 1 ] );
+			i++;
+		} else {
+			res.push( [ '+', null, b[ j ], i + 1, j + 1 ] );
+			j++;
+		}
+	}
+	return res;
+}
+
+function corpoDiff( de, para, unificado ) {
+	var ops = difLinhas( de.split( '\n' ), para.split( '\n' ) ),
+		html = [],
+		k = 0,
+		op, nxt, par;
+
+	function marca( s ) {
+		return '<td class="diff-marker" data-marker="' + s + '"></td>';
+	}
+	while ( k < ops.length ) {
+		op = ops[ k ];
+		nxt = ops[ k + 1 ];
+		if ( op[ 0 ] === '=' ) {
+			k++;
+			continue;
+		}
+		// Cabeçalho "Linha N" só no começo de cada trecho alterado
+		if ( !k || ops[ k - 1 ][ 0 ] === '=' ) {
+			html.push( unificado ? '<tr><td colspan="2" class="diff-lineno">Linha ' + op[ 3 ] + ':</td></tr>' :
+				'<tr><td colspan="2" class="diff-lineno">Linha ' + op[ 3 ] + ':</td><td colspan="2" class="diff-lineno">Linha ' + op[ 4 ] + ':</td></tr>' );
+		}
+		// Linha trocada (removida + acrescentada): realce do trecho
+		if ( op[ 0 ] === '-' && nxt && nxt[ 0 ] === '+' ) {
+			par = realce( op[ 1 ], nxt[ 2 ] );
+			html.push( unificado ?
+				'<tr>' + marca( '−' ) + '<td class="mw-diff-inline-deleted"><div>' + par[ 0 ] + '</div></td></tr><tr>' + marca( '+' ) +
+					'<td class="mw-diff-inline-added"><div>' + par[ 1 ] + '</div></td></tr>' :
+				'<tr>' + marca( '−' ) + '<td class="diff-deletedline diff-side-deleted"><div>' + par[ 0 ] + '</div></td>' + marca( '+' ) +
+					'<td class="diff-addedline diff-side-added"><div>' + par[ 1 ] + '</div></td></tr>' );
+			k += 2;
+			continue;
+		}
+		if ( op[ 0 ] === '-' ) {
+			html.push( unificado ? '<tr>' + marca( '−' ) + '<td class="mw-diff-inline-deleted"><div><del>' + esc( op[ 1 ] ) + '</del></div></td></tr>' :
+				'<tr>' + marca( '−' ) + '<td class="diff-deletedline diff-side-deleted"><div><del class="diffchange">' + esc( op[ 1 ] ) + '</del></div></td><td colspan="2" class="diff-empty"></td></tr>' );
+		} else {
+			html.push( unificado ? '<tr>' + marca( '+' ) + '<td class="mw-diff-inline-added"><div><ins>' + esc( op[ 2 ] ) + '</ins></div></td></tr>' :
+				'<tr><td colspan="2" class="diff-empty"></td>' + marca( '+' ) + '<td class="diff-addedline diff-side-added"><div><ins class="diffchange">' + esc( op[ 2 ] ) + '</ins></div></td></tr>' );
+		}
+		k++;
+	}
+	return html.join( '' );
+}
+
+/* ================================================================== *
+ * API de mentira
+ * ================================================================== */
+
+function paginaApi( titulo, params ) {
+	var p = paginas[ titulo ],
+		revs, limite, res;
+
+	if ( !p || !p.revs.length ) {
+		return { title: titulo, missing: true };
+	}
+	revs = p.revs.slice();
+	if ( params.rvdir === 'newer' ) {
+		revs.reverse();
+	}
+	limite = Number( params.rvlimit ) || 1;
+	res = { title: titulo, ns: nsDe( titulo ), pageid: 1, revisions: revs.slice( 0, limite ).map( function ( r ) {
+		var o = { revid: r.revid, parentid: r.parentid, user: r.user, timestamp: r.timestamp, size: r.size, comment: r.comment, tags: r.tags };
+
+		if ( /content/.test( params.rvprop || '' ) ) {
+			o.slots = { main: { content: r.content } };
+		}
+		return o;
+	} ) };
+	if ( /info/.test( params.prop || '' ) ) {
+		res.protection = [];
+		res.watchers = 40 + titulo.length * 7;
+		res.redirect = false;
+	}
+	return res;
+}
+
+function perfilApi( params ) {
+	var nome = params.bkusers || params.ucuser,
+		pf = perfis[ nome ] || {},
+		u = usuarios[ nome ] || {},
+		contribs = [],
+		n = 0,
+		q = {};
+
+	Object.keys( paginas ).forEach( function ( t ) {
+		paginas[ t ].revs.forEach( function ( r ) {
+			if ( r.user === nome ) {
+				contribs.push( { revid: r.revid, title: t, timestamp: r.timestamp, sizediff: 0, tags: r.tags } );
+			}
+		} );
+	} );
+	// Completa as contribuições antigas até a fração de revertidas do perfil
+	for ( n = contribs.length; n < 10; n++ ) {
+		contribs.push( { revid: 1000 + n, title: [ 'Futebol', 'Lisboa', 'Pelé', 'Brasil' ][ n % 4 ], timestamp: iso( inicio - ( n + 1 ) * DIA ),
+			sizediff: n % 2 ? -40 : 120, tags: n < Math.round( ( pf.revertidas || 0 ) * 10 ) ? [ 'mw-reverted' ] : [] } );
+	}
+	q.blocks = pf.bloqueado ? [ { id: 1, by: EU, timestamp: iso( Date.now() ), expiry: iso( Date.now() + DIA ), reason: 'Vandalismo' } ] : [];
+	q.logevents = ( pf.bloqueios || [] ).map( function ( d ) {
+		return { type: 'block', action: 'block', user: 'Administradora', timestamp: iso( inicio - d * DIA ), comment: 'Vandalismo', params: { duration: '31 hours' } };
+	} ).concat( pf.bloqueado ? [ { type: 'block', action: 'block', user: EU, timestamp: iso( Date.now() ), comment: 'Vandalismo', params: { duration: pf.duracao || '' } } ] : [] ).reverse();
+	q.usercontribs = contribs.sort( function ( a, b ) {
+		return b.timestamp.localeCompare( a.timestamp );
+	} );
+	if ( /users/.test( params.list ) ) {
+		q.users = [ { name: params.ususers, editcount: u.editcount || 0, registration: iso( inicio - ( u.dias || 0 ) * DIA - HORA ), groups: u.groups || [ '*' ] } ];
+	}
+	return { query: q };
+}
+
+function get( params ) {
+	var q = {},
+		agora = Date.now(),
+		desde, lista, titulos;
+
+	gerarAte( agora );
+
+	if ( params.list === 'recentchanges' || params.list === 'watchlist' ) {
+		desde = params.rcend || params.wlend || null;
+		lista = eventos.filter( function ( e ) {
+			return ( !desde || e.timestamp >= desde ) &&
+				( !/^new$/.test( params.rctype || params.wltype || '' ) || e.type === 'new' );
+		} ).slice().reverse();
+		q[ params.list ] = lista;
+		return { query: q };
+	}
+	if ( /blocks/.test( params.list || '' ) ) {
+		return perfilApi( params );
+	}
+	if ( params.list === 'users' ) {
+		return { query: { users: String( params.ususers ).split( '|' ).map( function ( n ) {
+			var u = usuarios[ n ] || {};
+
+			return { name: n, editcount: u.editcount || 0, registration: iso( inicio - ( u.dias || 0 ) * DIA - HORA ), groups: u.groups || [ '*', 'user' ] };
+		} ) } };
+	}
+	if ( params.list === 'abuselog' ) {
+		lista = [];
+		for ( var i = 0; i < ( ( perfis[ params.afluser ] || {} ).filtros || 0 ); i++ ) {
+			lista.push( { id: i, filter: 'Vandalismo comum', title: 'Brasil', timestamp: iso( agora - ( i + 1 ) * HORA ), result: 'tag' } );
+		}
+		return { query: { abuselog: lista } };
+	}
+	if ( params.meta === 'globaluserinfo' ) {
+		lista = ( ( perfis[ params.guiuser ] || {} ).outrasWikis || [] );
+		return { query: { globaluserinfo: { name: params.guiuser, merged: lista.map( function ( w ) {
+			return { wiki: w[ 0 ], url: w[ 1 ], blocked: { expiry: 'infinity', reason: w[ 2 ] } };
+		} ) } } };
+	}
+	if ( params.list === 'globalblocks' ) {
+		return { query: { globalblocks: [] } };
+	}
+	if ( params.action === 'compare' ) {
+		var a = revisao( Number( params.fromrev ) ),
+			b = revisao( Number( params.torev ) );
+
+		return { compare: { body: a && b ? corpoDiff( a.rev.content, b.rev.content, params.difftype === 'inline' ) : '' } };
+	}
+	if ( params.revids ) {
+		var r = revisao( Number( params.revids ) );
+
+		return { query: { pages: [ r ? { title: r.titulo, revisions: [ { revid: r.rev.revid, slots: { main: { content: r.rev.content } } } ] } : { missing: true } ] } };
+	}
+	if ( params.titles ) {
+		titulos = String( params.titles ).split( '|' );
+		return { query: { pages: titulos.map( function ( t ) {
+			return paginaApi( t, params );
+		} ) } };
+	}
+	return { query: {} };
+}
+
+/** Escritas: mudam a wiki de mentira e respondem como a API */
+function post( params ) {
+	var p = paginas[ params.title ],
+		atual = p && p.revs[ 0 ],
+		alvo, rev, i, u;
+
+	if ( params.action === 'edit' ) {
+		if ( params.undo ) {
+			alvo = revisao( Number( params.undoafter || 0 ) ) || ( atual && { rev: p.revs[ 1 ] } );
+			rev = gravar( params.title, alvo && alvo.rev ? alvo.rev.content : '', EU, params.summary, [ 'mw-undo' ] );
+		} else if ( params.appendtext !== undefined || params.prependtext !== undefined ) {
+			rev = gravar( params.title, ( params.prependtext || '' ) + ( atual ? atual.content : '' ) + ( params.appendtext || '' ),
+				EU, params.summary, [] );
+		} else {
+			rev = gravar( params.title, params.text || '', EU, params.summary, [] );
+		}
+		return { edit: { result: 'Success', title: params.title, newrevid: rev.revid } };
+	}
+	if ( params.action === 'rollback' ) {
+		for ( i = 0; p && i < p.revs.length && p.revs[ i ].user === params.user; i++ ) {
+			// até a última versão de outra pessoa
+		}
+		rev = gravar( params.title, p && p.revs[ i ] ? p.revs[ i ].content : '', EU, params.summary, [ 'mw-rollback' ] );
+		return { rollback: { title: params.title, revid: rev.revid } };
+	}
+	if ( params.action === 'block' ) {
+		u = perfis[ params.user ] || ( perfis[ params.user ] = {} );
+		u.bloqueado = true;
+		u.duracao = params.expiry;
+		return { block: { user: params.user, expiry: params.expiry } };
+	}
+	return { result: 'Success', patrol: {}, thank: {} };
+}
+
+/* ================================================================== *
+ * Ativação
+ * ================================================================== */
+
+atalaia.demo = {
+	ativo: false,
+	EU: EU,
+
+	/** A demonstração foi pedida (?atalaiademo=1 ou atalaiaConfig.demo)? */
+	pedida: function () {
+		return !!atalaia.config.demo || mw.util.getParamValue( 'atalaiademo' ) === '1';
+	},
+
+	/** Troca a API pela wiki de mentira. Nada mais sai para a rede, nem as preferências. */
+	ativar: function () {
+		var api = atalaia.api,
+			D = function ( v ) {
+				return $.Deferred().resolve( v, {} ).promise();
+			};
+
+		if ( atalaia.demo.ativo ) {
+			return;
+		}
+		atalaia.demo.ativo = true;
+		preparar();
+		api.get = function ( params ) {
+			return D( get( params ) );
+		};
+		api.postWithToken = function ( tipo, params ) {
+			// eslint-disable-next-line no-console
+			console.log( '[Atalaia] demonstração — ' + params.action + ( params.title ? ' em "' + params.title + '"' : '' ), params );
+			return D( post( params ) );
+		};
+		api.post = api.postWithToken;
+		atalaia.salvarPreferencias = function ( mudancas ) {
+			Object.keys( mudancas ).forEach( function ( c ) {
+				atalaia.definir( atalaia.config, c, mudancas[ c ] );
+			} );
+			return $.Deferred().resolve( {} ).promise();
+		};
+	},
+
+	/** Direitos na demonstração: tudo o que o Atalaia usa */
+	direitos: [ 'edit', 'createpage', 'rollback', 'patrol', 'block' ],
+
+	// Para os testes
+	_diff: corpoDiff,
+	_paginas: paginas,
+	_eventos: eventos
+};
+
+}( window.atalaia ) );
+
 /* ===== Atalaia-ronda.js ===== */
 /**
  * Atalaia — integração com o Ronda
@@ -5791,7 +6812,8 @@ function R() {
 
 /** O Ronda está instalado e a integração ligada */
 function ativo() {
-	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false;
+	// Na demonstração, o Ronda fica de fora: os módulos dele usariam a wiki de verdade
+	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false && !( atalaia.demo && atalaia.demo.ativo );
 }
 
 /** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.7.25 ou mais novo) */

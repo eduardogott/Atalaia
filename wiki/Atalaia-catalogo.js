@@ -13,6 +13,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -142,6 +143,33 @@ atalaia.catalogo.avisos = [
 		title: 'Nome de usuário impróprio, passível de bloqueio', summary: 'Aviso sobre nome de usuário impróprio' }
 ];
 
+atalaia.catalogo.er = [
+	{ rule: 'A2', title: 'Sem contexto', ns: [ 0 ] },
+	{ rule: 'A3', title: 'Sem conteúdo', ns: [ 0 ] },
+	{ rule: 'A4', title: 'Sem indicação de importância (pessoas, animais, organizações, conteúdo web, eventos)', ns: [ 0 ] },
+	{ rule: 'A5', title: 'Sem indicação de importância (gravações musicais e livros)', ns: [ 0 ] },
+	{ rule: 'A6', title: 'Artigo criado recentemente que duplica um tópico existente', ns: [ 0 ] },
+	{ rule: 'C1', title: 'Categoria vazia, desnecessária ou substituída', ns: [ 14 ], noWarn: true },
+	{ rule: 'D1', title: 'Discussão de página inexistente', talk: true, noWarn: true },
+	{ rule: 'D2', title: 'Discussão de página para eliminação ou com histórico irrelevante', talk: true, noWarn: true },
+	{ rule: 'U1', title: 'Uso impróprio da página de usuário', ns: [ 2, 3 ] },
+	{ rule: 'U2', title: 'Página de usuário criada por outro usuário', ns: [ 2 ] },
+	{ rule: 'P1', title: 'Predefinição vazia, desnecessária ou substituída', ns: [ 10 ], noWarn: true },
+	{ rule: 'P2', title: 'Predefinição que é uma deturpação das regras', ns: [ 10 ] },
+	{ rule: 'F1', title: 'Ficheiro duplicado ou que não cumpre a política de conteúdo restrito', ns: [ 6 ] },
+	{ rule: 'R1', title: 'Redirecionamento indevido, desnecessário, sem afluentes, para página inexistente ou eliminada', redirect: true, noWarn: true },
+	{ rule: 'R2', title: 'Redirecionamento sem histórico relevante (mover para cá a página redirecionada)', redirect: true, noWarn: true },
+	{ rule: 'G1', title: 'Eliminação técnica', noWarn: true },
+	{ rule: 'G2', title: 'Impróprio' },
+	{ rule: 'G3', title: 'Violação flagrante de direitos de autor, sem histórico relevante', ns: [ 0 ] },
+	{ rule: 'G4', title: 'Página criada por editor bloqueado ou banido', ns: [ 0 ] },
+	{ rule: 'G5', title: 'Aparecimento recorrente (conteúdo igual ao eliminado por consenso)' },
+	{ rule: 'G6', title: 'Título é spam', ns: [ 0 ] },
+	{ rule: 'G7', title: 'Eliminação a pedido do autor' }
+];
+
+atalaia.catalogo.erProibidos = [ 8, 828 ];
+
 atalaia.catalogo.barra = [
 	'reverter-vandalismo',
 	'reverter-avisar',
@@ -151,6 +179,7 @@ atalaia.catalogo.barra = [
 	'notificar',
 	'bloquear',
 	'aprovar',
+	'eliminar-rapida',
 	'patrulhar',
 	'agradecer',
 	'ignorar',
@@ -170,6 +199,7 @@ atalaia.catalogo.atalhos = {
 	notificar: 'v',
 	bloquear: 'k',
 	aprovar: 'a',
+	'eliminar-rapida': 'd',
 	patrulhar: 'p',
 	agradecer: 't',
 	ignorar: 'i',

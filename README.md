@@ -18,7 +18,7 @@ O Atalaia funciona sozinho e se **integra ao [Ronda](https://github.com/eduardog
 
 - **No computador:** o [aplicativo de desktop](desktop/README.md) (Tauri) abre a mesma tela numa janela própria, com notificações do sistema, e carrega o Atalaia (e, se quiser, o Ronda) sem precisar mexer no common.js.
 
-A documentação para usuários fica na wiki: **[Usuário:Hyperxzy/Atalaia](https://pt.wikipedia.org/wiki/Usuário:Hyperxzy/Atalaia)** (o texto-fonte está em [docs/documentacao.wiki](docs/documentacao.wiki)). Para experimentar sem gravar nada, ligue o **modo de simulação** nas preferências.
+A documentação para usuários fica na wiki: **[Usuário:Hyperxzy/Atalaia](https://pt.wikipedia.org/wiki/Usuário:Hyperxzy/Atalaia)** (o texto-fonte está em [docs/documentacao.wiki](docs/documentacao.wiki)). Para experimentar sem gravar nada, use o **modo de demonstração** (`?atalaiademo=1` na página do Atalaia: edições de exemplo, sem tocar na wiki) ou o **modo de simulação** nas preferências (dados reais, nenhuma escrita).
 
 ## Desenvolver
 

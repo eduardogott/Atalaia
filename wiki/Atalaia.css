@@ -13,6 +13,7 @@
 /* [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]] */
 /* [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]] */
 /* [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]] */
+/* [[Usuário:Hyperxzy/Scripts/Atalaia-demo.js]] */
 /* [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]] */
 /* [[Usuário:Hyperxzy/Scripts/Atalaia.css]] */
 /* <nowiki> */
@@ -1706,5 +1707,35 @@ html[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {
 		flex: 0 0 auto !important;
 		max-height: 50vh;
 	}
+}
+
+.atalaia-pilula-demo {
+	gap: 4px;
+}
+
+.atalaia-pilula-demo svg {
+	width: 13px;
+	height: 13px;
+}
+
+.atalaia-pilula-demo a {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.atalaia-bloco-global .atalaia-bloco-lista li {
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	padding: 4px 0;
+	border-top: 1px dashed var( --a-borda );
+}
+
+.atalaia-bloco-global .atalaia-bloco-lista a {
+	font-weight: 600;
+}
+
+.atalaia-bloco-global .atalaia-bloco-resumo {
+	flex-basis: 100%;
+	white-space: normal;
 }
 /* </nowiki> */

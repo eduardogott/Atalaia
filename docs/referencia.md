@@ -47,6 +47,8 @@ A consulta (`atalaia.fila.parametros`) pede só o que veio desde a anterior, com
 | Bloqueios anteriores | + 10 cada (até 3) |
 | Fração das últimas 50 edições revertidas (a partir de 20%) | × 40 |
 | Registros no filtro de abusos nos últimos 30 dias | + 3 cada (até 5) |
+| Conta travada globalmente ou bloqueio global | + 40 |
+| Bloqueada em outras wikis | + 10 por wiki (até 3) |
 | Remoção de mais de 500 bytes | + 15 |
 | Página nova | + 5 |
 | Etiquetas: `mw-blank` +40, `mw-replace` +25, `mw-removed-redirect` +10, `mw-rollback` −40, `mw-undo` −25, `mw-manual-revert` −20 | |
@@ -75,6 +77,7 @@ Registradas com `atalaia.registrarAcao( { id, grupo, label, title, icon, tipo, d
 | Avisar | W | Diálogo do Atalaia (avisos de WP:AU agrupados, nível sugerido, página) ou o Avisar do Ronda |
 | Notificar vandalismo | V | Pedido em WP:Pedidos/Notificações de vandalismo, com o modelo `/Padrão` da página |
 | Bloquear | K | Com o direito `block`: o Bloquear do Ronda, se instalado; senão, o diálogo do Atalaia |
+| Propor eliminação rápida | D | Diálogo com **só as regras de WP:ER que valem para a página**: as do domínio (A em artigos, U em páginas de usuário, P em predefinições, C em categorias, D em discussões), R1 e R2 em redirecionamentos e as gerais (G). Marca `{{ER|regra|3=observação|2=~~~~}}` no topo (em `<noinclude>` nas predefinições), avisa o criador com `Aviso-ER` ou `Aviso-ER-novato` (não avisa você, quem veio de uma moção nem IP que criou há mais de 24 h; nas regras técnicas, ninguém), marca como patrulhada e tem o atalho **Detectar VDA** (copyvios). Recusa se a página já tem marca de eliminação. Não aparece em MediaWiki e Módulo |
 | Boa edição | A | Patrulha positiva: marca como patrulhada, agradece (`aprovar.agradecer`) e, se ligado, dá boas-vindas a contas sem discussão (`aprovar.boasVindas`); depois, a próxima |
 | Marcar como patrulhada | P | `action=patrol` em cada versão da entrada (`revid`) |
 | Agradecer | T | `action=thank` |
@@ -106,7 +109,7 @@ A coluna da direita (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada 
 
 | Bloco | Conteúdo |
 |---|---|
-| Usuário | Conta (criação e idade), edições, grupos, bloqueio atual, bloqueios anteriores, edições revertidas entre as 50 últimas (com barra), registros no filtro de abusos (30 dias) e os avisos recebidos na janela, com o nível |
+| Usuário | Conta (criação e idade), edições, grupos, bloqueio atual, bloqueios anteriores, **outras wikis** (trava global, bloqueios globais e as wikis em que a conta está bloqueada, com o prazo e o motivo, por `meta=globaluserinfo&guiprop=merged` e `list=globalblocks`), edições revertidas entre as 50 últimas (com barra), registros no filtro de abusos (30 dias) e os avisos recebidos na janela, com o nível |
 | Pontuação | Cada parcela da pontuação da edição e o total |
 | Página | Proteção, vigilantes, criação e as últimas edições (as do usuário em destaque, reversões marcadas) |
 | Contribuições do usuário | As últimas 20, com as revertidas riscadas |
@@ -146,6 +149,7 @@ Tudo opcional. As preferências ficam na conta (opção `userjs-atalaia`); `wind
 ```js
 window.atalaiaConfig = {
 	dryRun: false,
+	demo: false,                              // modo de demonstração (também ?atalaiademo=1)
 	fila: { intervalo: 8, limite: 100, novato: 50, maximo: 300, alerta: 0, pularSuperadas: true },
 	filas: [ { id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], naoPatrulhadas: true, … } ],
 	filaAtiva: 'recentes',
@@ -163,6 +167,14 @@ window.atalaiaConfig = {
 	messages: { 'acao-reverter': 'Desfazer' }
 };
 ```
+
+## Modo de demonstração
+
+`src/Atalaia-demo.js`: uma wiki de mentira, em memória, para experimentar e treinar sem tocar na wiki. Liga com `?atalaiademo=1` na página do Atalaia (também sem login; há um atalho nas Preferências) ou com `window.atalaiaConfig = { demo: true }`. `atalaia.api.get`/`postWithToken` passam a responder dela, as preferências não são gravadas e a integração com o Ronda fica desligada (os módulos dele usariam a wiki de verdade).
+
+- Cinco edições de exemplo logo de início e mais uma a cada 6 segundos: vandalismo, branqueamento, testes, remoção, spam, página nova, boas edições.
+- Usuários com histórico: avisos anteriores (um IP já no nível 3, para ver a sugestão de bloqueio), bloqueios, edições revertidas, filtro de abusos e uma conta bloqueada em outras wikis.
+- As ações gravam nela: reverter cria a versão nova, avisar sobe o nível, bloquear aparece no bloco Usuário, a ER marca a página. O diff é gerado por linhas, com o trecho trocado realçado.
 
 ## Para desenvolvedores
 

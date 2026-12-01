@@ -138,6 +138,14 @@ function criar( opts ) {
 					( opts.usuarios || {} )[ params.ususers ] || {} ) ] : undefined
 			} };
 		}
+		if ( params.meta === 'globaluserinfo' ) {
+			const g = ( ( opts.perfis || {} )[ params.guiuser ] || {} ).global;
+
+			return { query: { globaluserinfo: g || { missing: true } } };
+		}
+		if ( params.list === 'globalblocks' ) {
+			return { query: { globalblocks: ( ( opts.perfis || {} )[ params.bgtargets || params.bgip ] || {} ).globalblocks || [] } };
+		}
 		if ( params.list === 'abuselog' ) {
 			return { query: { abuselog: ( ( opts.perfis || {} )[ params.afluser ] || {} ).abuselog || [] } };
 		}
