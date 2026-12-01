@@ -1,0 +1,101 @@
+# Aplicativo de desktop (Tauri 2): testa e gera os instaladores para Windows,
+# macOS e Linux. Em tags v*, anexa os instaladores a um rascunho de versão no
+# GitHub (revise e publique à mão). Pelo "Run workflow", os instaladores ficam
+# só na aba Actions.
+name: Desktop
+
+on:
+  push:
+    tags: [ 'v*' ]
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testar:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependências do Tauri (Linux)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Testar
+        working-directory: desktop/src-tauri
+        run: cargo test
+
+  construir:
+    needs: testar
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plataforma: ubuntu-22.04
+            args: ''
+          - plataforma: windows-latest
+            args: ''
+          - plataforma: macos-latest
+            args: '--target universal-apple-darwin'
+    runs-on: ${{ matrix.plataforma }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependências do Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Instalar o CLI do Tauri
+        working-directory: desktop
+        run: npm install
+
+      - name: Construir (e anexar à versão, nas tags)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          args: ${{ matrix.args }}
+          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+          releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('Atalaia {0}', github.ref_name) || '' }}
+          releaseDraft: true
+
+      - name: Disponibilizar para download (aba Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Atalaia-desktop-${{ matrix.plataforma }}
+          path: |
+            desktop/src-tauri/target/release/bundle/
+            desktop/src-tauri/target/universal-apple-darwin/release/bundle/
+          if-no-files-found: ignore

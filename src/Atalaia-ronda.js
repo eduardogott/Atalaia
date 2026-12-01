@@ -1,0 +1,194 @@
+/**
+ * Atalaia — integração com o Ronda
+ *
+ * Cada ferramenta funciona sozinha. Quando as duas estão instaladas:
+ * - na tela do Atalaia, os módulos do Ronda (Informações, Manutenção, Propor
+ *   eliminação, Bloquear…) viram ações da barra, como ícones, ao lado das do
+ *   Atalaia. Quais aparecem e em que ordem se escolhe em "Personalizar a barra";
+ * - a barra de ações pode ser a do próprio Ronda (modo 'ronda'), com o contexto da
+ *   edição em análise (página, versões e usuário), no lugar dos ícones;
+ * - o Avisar do Ronda (catálogo completo, prévia, pedidos) pode substituir o diálogo
+ *   de avisos do Atalaia (opção ronda.avisar);
+ * - nas demais páginas, a barra do Ronda ganha o botão Atalaia, que abre a fila numa
+ *   faixa logo abaixo da barra (registrado pelo carregador, que só baixa o resto
+ *   do Atalaia no primeiro clique).
+ *
+ * Do lado do Ronda, a integração usa (desde a versão 0.7.25):
+ *   ronda.mountToolbar( $container, ctx ) — monta a barra num contêiner, para um contexto;
+ *   ronda.contextFor( { page, ns, oldId, newId, user } ) — contexto de um diff;
+ *   ronda.useContext( ctx ) — troca o contexto usado pelos módulos;
+ *   ronda.refreshToolbar() — remonta a barra depois de um módulo registrado tarde;
+ *   ronda.HOST_PAGES — páginas em que a barra é montada por outra ferramenta.
+ * Com um Ronda mais antigo, só a reversão e o Avisar dele são usados.
+ */
+( function ( atalaia ) {
+'use strict';
+
+function R() {
+	return window.ronda || null;
+}
+
+/** O Ronda está instalado e a integração ligada */
+function ativo() {
+	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false;
+}
+
+/** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.7.25 ou mais novo) */
+function barraDisponivel() {
+	return ativo() && typeof R().mountToolbar === 'function';
+}
+
+function usarAvisar() {
+	return ativo() && atalaia.config.ronda.avisar !== false && !!R().getModule && !!R().getModule( 'avisar' );
+}
+
+/** Título sem o prefixo do domínio */
+function semPrefixo( pagina, ns ) {
+	return ns && pagina.indexOf( ':' ) > 0 ? pagina.slice( pagina.indexOf( ':' ) + 1 ) : pagina;
+}
+
+/** Contexto de diff do Ronda para a edição em análise */
+function contexto( item ) {
+	var r = R(),
+		base = r.ctx || {};
+
+	if ( typeof r.contextFor === 'function' ) {
+		return r.contextFor( {
+			page: item.pagina,
+			ns: item.ns,
+			oldId: item.oldRevid || null,
+			newId: item.revid,
+			user: item.usuario
+		} );
+	}
+	return {
+		type: 'diff',
+		isRevision: false,
+		ns: item.ns,
+		action: 'view',
+		special: false,
+		page: item.pagina,
+		title: semPrefixo( item.pagina, item.ns ),
+		exists: true,
+		isRedirect: false,
+		isMainPage: false,
+		oldId: item.oldRevid || null,
+		newId: item.revid,
+		targetUser: item.usuario,
+		rights: base.rights || atalaia.rights
+	};
+}
+
+function usarContexto( ctx ) {
+	var r = R();
+
+	if ( typeof r.useContext === 'function' ) {
+		r.useContext( ctx );
+	} else {
+		r.ctx = ctx;
+	}
+}
+
+/** Id da ação do Atalaia para um módulo do Ronda (há "eliminacao" comum e administrativa) */
+function chave( m ) {
+	return 'ronda-' + ( m.admin ? 'admin-' : '' ) + m.id;
+}
+
+/** Os módulos do Ronda como ações da barra do Atalaia */
+function acoes() {
+	if ( !ativo() ) {
+		return [];
+	}
+	return R().modules.filter( function ( m ) {
+		return !m.hidden && m.id !== 'atalaia';
+	} ).map( function ( m ) {
+		var id = chave( m );
+
+		return {
+			id: id,
+			label: m.label,
+			title: m.title || '',
+			icon: ( atalaia.icones || {} )[ id ] ? id : 'ronda',
+			tipo: m.admin ? 'perigo' : undefined,
+			origem: 'ronda',
+			disponivel: function ( item ) {
+				if ( !item ) {
+					return false;
+				}
+				try {
+					return !!m.isAvailable( contexto( item ) );
+				} catch ( e ) {
+					return false;
+				}
+			},
+			executar: function ( item ) {
+				var ctx = contexto( item );
+
+				usarContexto( ctx );
+				m.open( ctx );
+			}
+		};
+	} );
+}
+
+/**
+ * Monta a barra do Ronda no contêiner, para a edição em análise.
+ * @param {jQuery} $c
+ * @param {Object} item
+ * @param {boolean} oculta true = só os painéis aparecem (modo de ícones)
+ */
+function montarBarra( $c, item, oculta ) {
+	var ctx = contexto( item );
+
+	try {
+		R().mountToolbar( $c, ctx );
+	} catch ( e ) {
+		// eslint-disable-next-line no-console
+		console.error( '[Atalaia] não foi possível montar a barra do Ronda', e );
+		$c.empty();
+		return;
+	}
+	usarContexto( ctx );
+	$c.toggleClass( 'atalaia-ronda-oculta', !!oculta );
+}
+
+/** Abre o Avisar do Ronda para o usuário da edição, com um aviso já marcado */
+function abrirAvisar( item, pre ) {
+	var ctx = $.extend( contexto( item ), pre ? { preselect: pre } : {} );
+
+	usarContexto( ctx );
+	R().getModule( 'avisar' ).open( ctx );
+	if ( atalaia.app ) {
+		atalaia.app.status( item, '', atalaia.msg( 'ronda-avisar-aberto' ) );
+	}
+}
+
+/** Faixa do botão Atalaia na barra do Ronda (chamado pelo carregador) */
+function abrirFaixa( $painel ) {
+	return atalaia.iniciar().then( function () {
+		if ( atalaia.app && atalaia.app.modo === 'faixa' && $.contains( $painel[ 0 ], atalaia.app.$root[ 0 ] ) ) {
+			return atalaia.app;
+		}
+		return atalaia.montar( 'faixa', $painel );
+	} );
+}
+
+atalaia.ronda = {
+	ativo: ativo,
+	barraDisponivel: barraDisponivel,
+	usarAvisar: usarAvisar,
+	contexto: contexto,
+	acoes: acoes,
+	montarBarra: montarBarra,
+	abrirAvisar: abrirAvisar,
+	abrirFaixa: abrirFaixa
+};
+
+// O Ronda pode terminar de carregar depois do Atalaia: a barra ganha as ações dele
+mw.hook( 'ronda.ready' ).add( function () {
+	if ( atalaia.app ) {
+		atalaia.app.renderBarra();
+	}
+} );
+
+}( window.atalaia ) );

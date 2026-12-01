@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "wiki",
+  "description": "O que a página da Wikipédia aberta na janela pode pedir ao aplicativo: notificações do sistema e abrir ligações no navegador. Nada mais (sem arquivos, sem comandos).",
+  "windows": ["principal"],
+  "remote": {
+    "urls": ["https://pt.wikipedia.org/*"]
+  },
+  "permissions": [
+    "notification:default",
+    "opener:default"
+  ]
+}

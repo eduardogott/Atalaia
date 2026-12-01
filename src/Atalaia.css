@@ -1,0 +1,522 @@
+/**
+ * Atalaia — estilo
+ *
+ * Cores das variáveis do MediaWiki (Codex), com valores de reserva: valem também
+ * no modo escuro. Os diálogos usam o tema do jQuery UI do skin, como no Ronda.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Tela cheia (Especial:Página em branco/Atalaia): usa toda a largura
+ * ------------------------------------------------------------------ */
+html.atalaia-tela-cheia .mw-page-container,
+html.atalaia-tela-cheia .mw-content-container,
+html.atalaia-tela-cheia .vector-body {
+	max-width: none !important;
+}
+
+html.atalaia-tela-cheia #siteSub,
+html.atalaia-tela-cheia #contentSub {
+	display: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Estrutura
+ * ------------------------------------------------------------------ */
+.atalaia {
+	--atalaia-borda: var( --border-color-subtle, #c8ccd1 );
+	--atalaia-fundo: var( --background-color-base, #fff );
+	--atalaia-fundo-suave: var( --background-color-neutral-subtle, #f8f9fa );
+	--atalaia-texto-suave: var( --color-subtle, #54595d );
+	--atalaia-progressivo: var( --color-progressive, #36c );
+	--atalaia-perigo: var( --color-destructive, #d73333 );
+	--atalaia-aviso: var( --color-warning, #ab7f2a );
+	--atalaia-sucesso: var( --color-success, #177860 );
+	font-size: 0.875rem;
+	line-height: 1.4;
+	color: var( --color-base, #202122 );
+	background: var( --atalaia-fundo );
+	border: 1px solid var( --atalaia-borda );
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.atalaia-icone {
+	display: inline-flex;
+	vertical-align: middle;
+}
+
+.atalaia-icone svg {
+	width: 20px;
+	height: 20px;
+	fill: currentColor;
+}
+
+/* ---------------- Topo ---------------- */
+.atalaia-topo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.35em 0.6em;
+	background: var( --atalaia-fundo-suave );
+	border-bottom: 1px solid var( --atalaia-borda );
+}
+
+.atalaia-marca {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	font-weight: bold;
+	letter-spacing: 0.03em;
+}
+
+.atalaia-selo {
+	padding: 0 0.5em;
+	border-radius: 2px;
+	color: var( --color-inverted-fixed, #fff );
+	background: var( --atalaia-aviso );
+	font-size: 0.85em;
+}
+
+.atalaia-estado {
+	color: var( --atalaia-texto-suave );
+}
+
+.atalaia-estado::before {
+	content: '●';
+	margin-right: 0.3em;
+	color: var( --atalaia-sucesso );
+}
+
+.atalaia-estado-pausado::before {
+	color: var( --atalaia-texto-suave );
+}
+
+.atalaia-estado-erro,
+.atalaia-estado-erro::before {
+	color: var( --atalaia-perigo );
+}
+
+.atalaia-topo-acoes {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	margin-left: auto;
+}
+
+.atalaia-botao-topo {
+	display: inline-flex;
+	padding: 0.25em;
+	border-radius: 2px;
+	color: var( --color-base, #202122 );
+	cursor: pointer;
+}
+
+.atalaia-botao-topo:hover,
+.atalaia-botao-topo:focus {
+	background: var( --background-color-interactive, #eaecf0 );
+}
+
+.atalaia-login {
+	padding: 0.4em 0.8em;
+	background: var( --background-color-warning-subtle, #fdf2d5 );
+	border-bottom: 1px solid var( --atalaia-borda );
+}
+
+/* ---------------- Corpo: fila | painel ---------------- */
+.atalaia-corpo {
+	display: grid;
+	grid-template-columns: minmax( 220px, 300px ) 1fr;
+	height: calc( 100vh - 240px );
+	min-height: 420px;
+}
+
+.atalaia-modo-faixa .atalaia-corpo {
+	height: 460px;
+	min-height: 0;
+}
+
+.atalaia-lista {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	overflow-y: auto;
+	border-right: 1px solid var( --atalaia-borda );
+}
+
+.atalaia-entrada {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5em;
+	margin: 0;
+	padding: 0.4em 0.6em;
+	border-bottom: 1px solid var( --atalaia-borda );
+	cursor: pointer;
+}
+
+.atalaia-entrada:hover,
+.atalaia-entrada:focus {
+	background: var( --background-color-interactive-subtle, #f8f9fa );
+	outline: none;
+}
+
+.atalaia-entrada-texto {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.atalaia-entrada-titulo {
+	font-weight: bold;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.atalaia-entrada-titulo .atalaia-icone svg,
+.atalaia-entrada-sub .atalaia-icone svg {
+	width: 14px;
+	height: 14px;
+	margin-right: 0.2em;
+}
+
+.atalaia-entrada-sub {
+	color: var( --atalaia-texto-suave );
+	font-size: 0.9em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.atalaia-lista-vazia {
+	padding: 1em;
+	color: var( --atalaia-texto-suave );
+}
+
+.atalaia-pontos {
+	flex: 0 0 auto;
+	min-width: 2.2em;
+	padding: 0 0.3em;
+	border-radius: 2px;
+	text-align: center;
+	font-weight: bold;
+	color: var( --color-inverted-fixed, #fff );
+	background: var( --color-subtle, #72777d );
+}
+
+.atalaia-pontos-alto {
+	background: var( --atalaia-perigo );
+}
+
+.atalaia-pontos-medio {
+	background: var( --atalaia-aviso );
+}
+
+.atalaia-mais {
+	color: var( --atalaia-sucesso );
+}
+
+.atalaia-menos {
+	color: var( --atalaia-perigo );
+}
+
+/* ---------------- Painel ---------------- */
+.atalaia-painel {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow-y: auto;
+}
+
+.atalaia-vazio {
+	padding: 2em 1em;
+	color: var( --atalaia-texto-suave );
+	text-align: center;
+}
+
+.atalaia-cabecalho {
+	padding: 0.5em 0.8em;
+	border-bottom: 1px solid var( --atalaia-borda );
+}
+
+.atalaia-cabecalho > div {
+	margin: 0.15em 0;
+}
+
+.atalaia-cab-titulo {
+	font-size: 1.15em;
+	font-weight: bold;
+}
+
+.atalaia-cab-nome {
+	font-weight: bold;
+	margin-left: 0.2em;
+}
+
+.atalaia-cab-links,
+.atalaia-cab-dados {
+	color: var( --atalaia-texto-suave );
+}
+
+.atalaia-cab-resumo {
+	font-style: italic;
+}
+
+.atalaia-etiqueta {
+	display: inline-block;
+	margin-left: 0.4em;
+	padding: 0 0.4em;
+	border: 1px solid var( --atalaia-borda );
+	border-radius: 2px;
+	font-size: 0.85em;
+	color: var( --atalaia-texto-suave );
+	background: var( --atalaia-fundo-suave );
+}
+
+.atalaia-etiqueta-tag {
+	margin-left: 0;
+}
+
+.atalaia-etiqueta-nova {
+	border-color: var( --atalaia-progressivo );
+	color: var( --atalaia-progressivo );
+}
+
+.atalaia-etiqueta-aviso {
+	border-color: var( --atalaia-aviso );
+	color: var( --atalaia-aviso );
+}
+
+.atalaia-etiqueta-aviso.atalaia-nivel-3 {
+	border-color: var( --atalaia-perigo );
+	color: var( --atalaia-perigo );
+	font-weight: bold;
+}
+
+/* ---------------- Barra de ações ---------------- */
+.atalaia-barra {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3em;
+	padding: 0.4em 0.8em;
+	border-bottom: 1px solid var( --atalaia-borda );
+	background: var( --atalaia-fundo-suave );
+}
+
+.atalaia-barra:empty {
+	display: none;
+}
+
+.atalaia-botao {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	min-width: 34px;
+	height: 34px;
+	padding: 0 0.45em;
+	border: 1px solid var( --atalaia-borda );
+	border-radius: 2px;
+	color: var( --color-base, #202122 );
+	background: var( --background-color-interactive-subtle, #f8f9fa );
+	font: inherit;
+	cursor: pointer;
+}
+
+.atalaia-botao:hover:not( :disabled ),
+.atalaia-botao:focus-visible {
+	background: var( --background-color-interactive, #eaecf0 );
+	border-color: var( --border-color-interactive, #72777d );
+}
+
+.atalaia-botao:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+.atalaia-tipo-perigo {
+	color: var( --atalaia-perigo );
+}
+
+.atalaia-tipo-aviso {
+	color: var( --atalaia-aviso );
+}
+
+.atalaia-tipo-navegar {
+	color: var( --atalaia-progressivo );
+}
+
+/* Ações vindas do Ronda: um traço embaixo, como o botão marcado da barra dele */
+.atalaia-de-ronda {
+	box-shadow: inset 0 -2px 0 var( --atalaia-progressivo );
+}
+
+.atalaia-barra-nav {
+	border-bottom: 0;
+}
+
+/* ---------------- Barra do Ronda dentro do Atalaia ---------------- */
+.atalaia-ronda #ronda-toolbar {
+	margin: 0;
+	border-left: 0;
+	border-right: 0;
+	border-radius: 0;
+}
+
+.atalaia-ronda:empty {
+	display: none;
+}
+
+/* Modo de ícones: só os painéis do Ronda (Informações, Filas…) aparecem; a barra
+   em si não ocupa espaço (o estilo dela usa seletores fortes, por isso o !important) */
+.atalaia-ronda-oculta #ronda-toolbar {
+	display: contents !important;
+}
+
+.atalaia-ronda-oculta #ronda-toolbar > :not( .ronda-userpanel ) {
+	display: none !important;
+}
+
+/* ---------------- Estado e diff ---------------- */
+.atalaia-status {
+	padding: 0 0.8em;
+}
+
+.atalaia-status:empty {
+	display: none;
+}
+
+.atalaia-status-ok {
+	padding: 0.3em 0.8em;
+	color: var( --atalaia-sucesso );
+	background: var( --background-color-success-subtle, #dff2eb );
+}
+
+.atalaia-status-aviso {
+	padding: 0.3em 0.8em;
+	color: var( --color-base, #202122 );
+	background: var( --background-color-warning-subtle, #fdf2d5 );
+}
+
+.atalaia-status-erro {
+	padding: 0.3em 0.8em;
+	color: var( --atalaia-perigo );
+	background: var( --background-color-error-subtle, #ffe9e5 );
+}
+
+.atalaia-diff {
+	padding: 0.4em 0.6em;
+}
+
+.atalaia-diff col.diff-marker {
+	width: 1.5em;
+}
+
+.atalaia-diff col.diff-content {
+	width: calc( 50% - 1.5em );
+}
+
+.atalaia-diff table.diff {
+	width: 100%;
+	margin: 0;
+	table-layout: fixed;
+}
+
+.atalaia-novo {
+	max-height: none;
+	white-space: pre-wrap;
+	word-wrap: break-word;
+}
+
+.atalaia-dica,
+.atalaia-carregando {
+	color: var( --atalaia-texto-suave );
+}
+
+.atalaia-erro {
+	color: var( --atalaia-perigo );
+}
+
+/* ------------------------------------------------------------------ *
+ * Diálogos
+ * ------------------------------------------------------------------ */
+.atalaia-form .atalaia-linha {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2em;
+	margin: 0 0 0.6em;
+}
+
+.atalaia-form .atalaia-check {
+	display: block;
+	margin: 0 0 0.4em;
+}
+
+.atalaia-form .atalaia-campo {
+	box-sizing: border-box;
+	width: 100%;
+}
+
+.atalaia-form .atalaia-numero {
+	width: 8em;
+}
+
+.atalaia-form .atalaia-secao {
+	margin: 1em 0 0.4em;
+	padding-bottom: 0.2em;
+	font-size: 1em;
+	border-bottom: 1px solid var( --border-color-subtle, #c8ccd1 );
+}
+
+.atalaia-personalizar {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.atalaia-personalizar td,
+.atalaia-personalizar th {
+	padding: 0.2em 0.4em;
+	border-bottom: 1px solid var( --border-color-subtle, #c8ccd1 );
+	text-align: left;
+}
+
+.atalaia-personalizar .atalaia-tecla {
+	width: 6em;
+	text-align: center;
+}
+
+.atalaia-personalizar .atalaia-mover span {
+	cursor: pointer;
+}
+
+/* Faixa aberta pelo botão Atalaia na barra do Ronda */
+.atalaia-faixa-ronda {
+	padding: 0;
+}
+
+.atalaia-faixa-ronda > .atalaia {
+	border: 0;
+	border-radius: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * Telas estreitas (celular)
+ * ------------------------------------------------------------------ */
+@media ( max-width: 720px ) {
+	.atalaia-corpo,
+	.atalaia-modo-faixa .atalaia-corpo {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto 1fr;
+		height: auto;
+	}
+
+	.atalaia-lista {
+		max-height: 30vh;
+		border-right: 0;
+		border-bottom: 1px solid var( --atalaia-borda );
+	}
+
+	.atalaia-botao {
+		min-width: 40px;
+		height: 40px;
+	}
+}

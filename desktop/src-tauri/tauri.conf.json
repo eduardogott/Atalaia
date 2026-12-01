@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Atalaia",
+  "version": "0.1.0",
+  "identifier": "io.github.eduardogott.atalaia",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Utility",
+    "shortDescription": "Patrulha de mudanças recentes da Wikipédia em português",
+    "longDescription": "Abre a tela do Atalaia (Especial:Página em branco/Atalaia) numa janela própria, com notificações do sistema, e carrega o Atalaia e, se quiser, o Ronda, sem precisar mexer no common.js.",
+    "copyright": "MIT — Hyperxzy e colaboradores do Atalaia",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

@@ -1,0 +1,102 @@
+{{Info/Script de usuário
+|nome               = Atalaia
+|descrição          = Patrulha de mudanças recentes em tempo real,<br/>no estilo do Huggle e do RTRC
+|autor              = [[Usuário:Hyperxzy|Hyperxzy]]
+|estado             = beta
+|temas              = Todos
+|versão             = 0.1.0
+|código             = [[Usuário:Hyperxzy/Scripts/Atalaia-loader.js]]
+|github             = eduardogott/Atalaia
+}}
+O '''Atalaia''' é uma ferramenta de patrulha das mudanças recentes em tempo real. Ele mostra uma fila das edições que acabaram de ser feitas, das mais suspeitas para as menos, com o diff e uma barra de ícones para agir: reverter e avisar, reverter de boa-fé, avisar, notificar vandalismo, marcar como patrulhada, agradecer e ignorar o usuário. Tudo também pelo teclado.
+
+Ele se inspira no [[:mw:Huggle|Huggle]] (a fila por pontuação e a reversão com aviso numa tecla) e no [[:m:User:Krinkle/Tools/Real-Time Recent Changes|RTRC]] (a patrulha ao vivo dentro do próprio navegador), e funciona junto com o [[Usuário:Little Sunshine/Ronda|Ronda]].
+
+== Instalação ==
+Adicione a linha abaixo à sua [[Especial:Minha página/common.js|common.js]]:
+
+<syntaxhighlight lang="javascript" copy>
+importScript('Usuário:Hyperxzy/Scripts/Atalaia-loader.js') // Ligação: [[Usuário:Hyperxzy/Scripts/Atalaia-loader.js]]
+</syntaxhighlight>
+
+Depois, abra '''[[Especial:Página em branco/Atalaia]]''' (também pelo item '''Atalaia''' no menu Ferramentas). Nas outras páginas, o Atalaia não carrega nada além desse item.
+
+=== No computador ===
+O '''aplicativo de desktop''' abre a mesma tela numa janela própria, com notificações do sistema, e carrega o Atalaia (e, se você quiser, o Ronda) sem precisar mexer no common.js. Baixe o instalador para Windows, macOS ou Linux na [https://github.com/eduardogott/Atalaia/releases página de versões do GitHub]. Na primeira vez, entre na sua conta pela própria janela.
+
+== Como usar ==
+=== A tela ===
+* À esquerda, a '''fila''': cada edição tem uma '''pontuação''' (em vermelho, as mais suspeitas), a página, o usuário, quantos bytes mudaram e a hora. Clique numa para abri-la.
+* À direita, a '''ficha''' da edição aberta (página, usuário, tipo de conta, número de edições, nível do último aviso que ele recebeu, resumo, ORES e os motivos da pontuação), a '''barra de ações''' e o '''diff'''.
+* No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), a ordem (mais suspeitas ou mais recentes primeiro), '''Personalizar a barra''' e '''Preferências'''.
+
+A fila se atualiza sozinha a cada poucos segundos. A edição mais suspeita abre sozinha quando a tela está vazia; depois de agir, o Atalaia passa para a próxima.
+
+=== Pontuação ===
+A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é IP, conta temporária ou conta nova, os avisos que ele já recebeu, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. Passe o mouse sobre a pontuação para ver os motivos.
+
+Várias edições seguidas do mesmo usuário na mesma página viram uma entrada só, com o diff de todas. Se outra pessoa editar a página, a entrada sai da fila; se for a edição que está aberta, a ficha avisa.
+
+=== Ações e teclas ===
+{| class="wikitable"
+! Ação !! Tecla !! O que faz
+|-
+| Reverter vandalismo e avisar || Q || Reverte (com a reversão rápida, se você tiver o direito) e deixa o aviso de vandalismo no nível seguinte. Depois do terceiro aviso, abre a notificação de vandalismo.
+|-
+| Reverter || R || Desfaz as edições do usuário até a última versão de outra pessoa, sem avisar.
+|-
+| Reverter (boa-fé) || G || Pede o motivo e reverte com um resumo de boa-fé.
+|-
+| Avisar || W || Escolha o aviso; o nível sugerido já vem marcado.
+|-
+| Notificar vandalismo || V || Faz o pedido em [[WP:Pedidos/Notificações de vandalismo]].
+|-
+| Marcar como patrulhada || P || Para quem pode patrulhar.
+|-
+| Agradecer || T || Envia um agradecimento pela edição.
+|-
+| Ignorar usuário || I || Põe o usuário na lista branca: as edições dele não entram mais na fila.
+|-
+| Anterior / Próxima || ← / → || Anda pelo que você já viu e pela fila.
+|-
+| Página, histórico, contribuições || O, H, C || Abrem em outra aba.
+|-
+| Pausar || Espaço || Para e retoma a fila.
+|}
+
+O Atalaia não reverte se outra pessoa editou a página depois da edição em análise, e não repete um aviso deixado nas últimas 24 horas.
+
+=== Personalizar a barra ===
+Em '''Personalizar a barra''' você escolhe quais ícones aparecem, a ordem (com as setas), se o nome de cada ação aparece junto do ícone e as teclas de atalho (clique no campo e aperte a tecla). '''Restaurar o padrão''' volta tudo ao início.
+
+== Com o Ronda ==
+O Atalaia e o [[Usuário:Little Sunshine/Ronda|Ronda]] funcionam sozinhos, mas se completam quando os dois estão instalados:
+* '''Botão Atalaia na barra do Ronda''': em qualquer página, abre a fila logo abaixo da barra, numa versão compacta da tela. O ícone de tela cheia leva à página do Atalaia.
+* '''Ícones do Ronda no Atalaia''': em ''Personalizar a barra'', os botões do Ronda (Informações, Manutenção, Propor eliminação, Bloquear…) aparecem junto das ações do Atalaia, como ícones, e valem para a edição em análise, como num diff. Marque os que quiser.
+* '''Barra do Ronda no Atalaia''': em ''Personalizar a barra'', escolha ''Barra do Ronda'' para usar a barra dele no lugar dos ícones.
+* '''Avisar do Ronda''': por padrão, o Atalaia usa o Avisar do Ronda (catálogo completo, prévia e pedidos) quando ele está instalado.
+* '''Avisos reconhecidos''': as duas ferramentas usam os mesmos resumos e a mesma marca oculta, então cada uma sabe o nível dos avisos deixados pela outra.
+
+A barra do Ronda dentro do Atalaia precisa do Ronda 0.7.25 ou mais novo.
+
+== Preferências ==
+Ficam salvas na sua conta e valem em qualquer navegador:
+* '''Fila''': intervalo entre as consultas, domínios, de quem são as edições (todos, só IPs, só contas, ou IPs e contas novas), só não patrulhadas, páginas novas, robôs, as suas edições, pontuação mínima e notificação do sistema a partir de uma pontuação.
+* '''Ações''': ir para a próxima depois de agir, patrulhar ao reverter, o que fazer depois de reverter vandalismo (avisar sozinho, abrir o diálogo ou nada) e as confirmações dos avisos.
+* '''Ronda''': integrar, usar o Avisar do Ronda e o botão na barra dele.
+* '''Geral''': modo de simulação e a lista branca.
+
+O '''modo de simulação''' não grava nada na wiki: as escritas aparecem só no console do navegador. Use-o para experimentar.
+
+== Cuidados ==
+* O Atalaia ajuda a decidir, mas a decisão é sua: confira o diff antes de reverter e consulte [[Wikipédia:Vandalismo]].
+* Sem login, dá para acompanhar a fila, mas não para agir.
+* As edições feitas pelo Atalaia levam <code><nowiki>(via [[Usuário:Hyperxzy/Atalaia|Atalaia]] #Atalaia)</nowiki></code> no resumo.
+
+== Relatar problemas ==
+Deixe uma mensagem em [[Usuário Discussão:Hyperxzy/Atalaia]] ou abra uma ''issue'' no [https://github.com/eduardogott/Atalaia/issues GitHub].
+
+== Créditos ==
+Inspirado no '''Huggle''' e no '''RTRC''' (Krinkle). A organização do código, o catálogo de avisos e a reversão seguem o '''[[Usuário:Little Sunshine/Ronda|Ronda]]''', de Little Sunshine. Ícones do Codex (Wikimedia Foundation, licença MIT).
+
+Código no [https://github.com/eduardogott/Atalaia GitHub], sob a licença MIT. O histórico de versões está em [[/Changelog]].
