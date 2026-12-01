@@ -98,6 +98,7 @@ function acoes() {
 			title: m.title || '',
 			icon: ( atalaia.icones || {} )[ id ] ? id : 'ronda',
 			tipo: m.admin ? 'perigo' : undefined,
+			grupo: 'ronda',
 			origem: 'ronda',
 			disponivel: function ( item ) {
 				if ( !item ) {

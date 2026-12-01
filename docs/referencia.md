@@ -54,6 +54,10 @@ Registradas com `atalaia.registrarAcao( { id, label, title, icon, tipo, disponiv
 
 As reversões usam o mesmo plano da reversão rápida do Ronda: a última edição tem de ser do usuário; se não for, nada é gravado. Desfazer (sem rollback) marca a edição como patrulhada depois (`revert.patrol`).
 
+## Tela
+
+Em `Especial:Página em branco/Atalaia`, a tela ocupa a janela inteira (posição fixa por cima da página da wiki; os diálogos do jQuery UI ficam por cima dela). Visual próprio, inspirado no awb-rs: as cores ficam em variáveis `--a-*` em `src/Atalaia.css`, com um tema claro e um escuro. O tema vale para a tela e para os diálogos (classe `atalaia-dialogo`) pelo atributo `data-atalaia-tema` em `<html>`: em "automático", segue o modo escuro do skin (`skin-theme-clientpref-night`, ou `-os` com o sistema escuro); o botão de tema guarda a escolha no navegador (`localStorage`, chave `atalaia-tema`). O diff vem do próprio MediaWiki (`action=compare`, `difftype=table` ou `inline`, conforme `config.diff.estilo`), com as cores do Atalaia por cima das do skin.
+
 ## Barra de ações
 
 `config.barra.modo`:
@@ -95,6 +99,7 @@ window.atalaiaConfig = {
 	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…' },
 	avisos: { janela: 30, marca: true, confirmar: true, aposVandalismo: 'automatico' },
 	barra: { modo: 'icones', rotulos: false, itens: null },
+	diff: { estilo: 'lado' },                // 'lado' | 'unificado'
 	atalhos: { reverter: 'x' },
 	ronda: { usar: true, avisar: true, botao: true },
 	listaBranca: [],

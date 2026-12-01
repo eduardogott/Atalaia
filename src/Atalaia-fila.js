@@ -454,6 +454,10 @@ Consulta.prototype.ciclo = function () {
 	this.ocupada = true;
 	this.buscar().then( function ( itens ) {
 		self.falhas = 0;
+		self.ultima = Date.now();
+		if ( self.opts.ok ) {
+			self.opts.ok();
+		}
 		if ( itens.length && !self.parada ) {
 			self.aoChegar( itens );
 		}

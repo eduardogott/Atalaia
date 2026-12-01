@@ -85,6 +85,9 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				itens: null
 			},
 			atalhos: {},
+			diff: {
+				estilo: 'lado'
+			},
 			ronda: {
 				usar: true,
 				avisar: true,

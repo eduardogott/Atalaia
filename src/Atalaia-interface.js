@@ -161,21 +161,34 @@ function App( modo, $alvo ) {
 	}, {
 		erro: function ( msg ) {
 			self.estado( atalaia.msg( 'interface-erro-consulta', msg ), true );
+		},
+		ok: function () {
+			if ( self.ultimoErro ) {
+				self.estado();
+			}
 		}
 	} );
 }
 
 App.prototype.iniciar = function () {
+	var self = this;
+
 	this.construir();
 	this.renderBarra();
+	this.renderLista();
 	this.estado();
 	this.ligarTeclado();
 	this.consulta.iniciar();
+	// "Atualizado há N s" no rodapé
+	this.relogio = setInterval( function () {
+		self.rodape();
+	}, 1000 );
 	mw.hook( 'atalaia.app' ).fire( this );
 };
 
 App.prototype.destruir = function () {
 	this.consulta.parar();
+	clearInterval( this.relogio );
 	$( document ).off( '.atalaia' );
 	if ( this.$root ) {
 		this.$root.remove();
@@ -185,72 +198,160 @@ App.prototype.destruir = function () {
 	}
 };
 
+/* ---------------- Tema (claro/escuro) ---------------- */
+
+/**
+ * Tema da tela e dos diálogos: o escolhido no botão ◐ (guardado no navegador) ou,
+ * em "automático", o da wiki (modo escuro do skin ou do sistema).
+ */
+atalaia.TEMAS = [ 'auto', 'claro', 'escuro' ];
+
+atalaia.temaEscolhido = function () {
+	var t = null;
+
+	try {
+		t = window.localStorage.getItem( 'atalaia-tema' );
+	} catch ( e ) {}
+	return atalaia.TEMAS.indexOf( t ) === -1 ? 'auto' : t;
+};
+
+atalaia.aplicarTema = function ( escolhido ) {
+	var html = document.documentElement,
+		escuro;
+
+	if ( escolhido === 'auto' || !escolhido ) {
+		escuro = html.classList.contains( 'skin-theme-clientpref-night' ) ||
+			( html.classList.contains( 'skin-theme-clientpref-os' ) && !!window.matchMedia &&
+				window.matchMedia( '(prefers-color-scheme: dark)' ).matches );
+	} else {
+		escuro = escolhido === 'escuro';
+	}
+	html.setAttribute( 'data-atalaia-tema', escuro ? 'escuro' : 'claro' );
+	return escuro ? 'escuro' : 'claro';
+};
+
 /* ---------------- Estrutura ---------------- */
 
 App.prototype.construir = function () {
 	var self = this,
-		$topo, $botoes, $ordem;
+		eu = mw.config.get( 'wgUserName' ),
+		$topo, $direita, $filaCab, $diffCab;
 
+	atalaia.aplicarTema( atalaia.temaEscolhido() );
+	this.contas = { analisadas: 0, revertidas: 0, avisos: 0 };
 	this.$root = el( 'div', 'atalaia atalaia-modo-' + this.modo ).attr( 'id', this.modo === 'tela' ? 'atalaia' : null );
-	$topo = el( 'div', 'atalaia-topo' ).appendTo( this.$root );
-	el( 'span', 'atalaia-marca' ).append( atalaia.icone( 'marca' ), document.createTextNode( atalaia.msg( 'core-nome' ) ) )
-		.attr( 'title', atalaia.msg( 'core-nome-versao', atalaia.version ) ).appendTo( $topo );
-	if ( cfg().dryRun ) {
-		el( 'span', 'atalaia-selo', atalaia.msg( 'core-simulacao' ) ).attr( 'title', atalaia.msg( 'core-simulacao-dica' ) ).appendTo( $topo );
-	}
-	this.$estado = el( 'span', 'atalaia-estado' ).attr( 'aria-live', 'polite' ).appendTo( $topo );
-	$botoes = el( 'span', 'atalaia-topo-acoes' ).appendTo( $topo );
 
-	$ordem = $( '<select class="atalaia-ordem"></select>' ).attr( 'title', atalaia.msg( 'interface-ordem' ) )
-		.append( $( '<option value="pontuacao"></option>' ).text( atalaia.msg( 'interface-ordem-pontuacao' ) ),
-			$( '<option value="tempo"></option>' ).text( atalaia.msg( 'interface-ordem-tempo' ) ) )
-		.val( cfg().fila.ordem )
-		.on( 'change', function () {
-			self.fila.opts.ordem = this.value;
-			self.fila.ordenar();
-			self.renderLista();
-			atalaia.salvarPreferencias( { 'fila.ordem': this.value } );
-		} ).appendTo( $botoes );
-
+	/* Topo: marca, estado ao vivo, conta, botões */
+	$topo = el( 'header', 'atalaia-topo' ).appendTo( this.$root );
+	el( 'span', 'atalaia-marca' ).append(
+		el( 'span', 'atalaia-logo' ).append( atalaia.icone( 'marca' ) ),
+		el( 'span', 'atalaia-marca-nome', atalaia.msg( 'core-nome' ) )
+	).attr( 'title', atalaia.msg( 'core-nome-versao', atalaia.version ) ).appendTo( $topo );
+	this.$estado = el( 'span', 'atalaia-vivo' ).attr( 'aria-live', 'polite' ).appendTo( $topo );
 	this.$pausa = this.botaoTopo( 'pausar', atalaia.msg( 'acao-pausar' ), function () {
 		self.pausar();
-	} ).appendTo( $botoes );
+	} ).appendTo( $topo );
+	if ( cfg().dryRun ) {
+		el( 'span', 'atalaia-pilula atalaia-pilula-aviso', atalaia.msg( 'core-simulacao' ) )
+			.attr( 'title', atalaia.msg( 'core-simulacao-dica' ) ).appendTo( $topo );
+	}
+
+	$direita = el( 'span', 'atalaia-topo-direita' ).appendTo( $topo );
+	if ( mw.user.isAnon() ) {
+		// Sem login, dá para olhar a fila, mas não para agir
+		$( '<a class="atalaia-botao-texto atalaia-primario"></a>' )
+			.attr( { href: mw.util.getUrl( 'Special:UserLogin', { returnto: atalaia.paginaApp() } ), title: atalaia.msg( 'interface-sem-login' ) } )
+			.text( atalaia.msg( 'interface-entrar' ) ).appendTo( $direita );
+	} else if ( this.modo === 'tela' ) {
+		el( 'span', 'atalaia-conta' ).append( el( 'b', '', eu ) ).appendTo( $direita );
+	}
 	this.botaoTopo( 'personalizar', atalaia.msg( 'interface-personalizar' ), function () {
 		self.personalizar();
-	} ).appendTo( $botoes );
+	} ).appendTo( $direita );
 	this.botaoTopo( 'preferencias', atalaia.msg( 'interface-preferencias' ), function () {
 		self.preferencias();
-	} ).appendTo( $botoes );
+	} ).appendTo( $direita );
+	this.$tema = this.botaoTopo( 'tema', '', function () {
+		var t = atalaia.TEMAS[ ( atalaia.TEMAS.indexOf( atalaia.temaEscolhido() ) + 1 ) % atalaia.TEMAS.length ];
+
+		try {
+			window.localStorage.setItem( 'atalaia-tema', t );
+		} catch ( e ) {}
+		atalaia.aplicarTema( t );
+		self.dicaTema();
+	} ).appendTo( $direita );
+	this.dicaTema();
 	if ( this.modo === 'faixa' ) {
 		$( '<a class="atalaia-botao-topo"></a>' ).attr( { href: mw.util.getUrl( atalaia.paginaApp() ), title: atalaia.msg( 'interface-abrir-tela-cheia' ) } )
-			.append( atalaia.icone( 'tela' ) ).appendTo( $botoes );
+			.append( atalaia.icone( 'tela' ) ).appendTo( $direita );
+	} else {
+		$( '<a class="atalaia-botao-texto"></a>' ).attr( { href: mw.util.getUrl( mw.config.get( 'wgMainPageTitle' ) || '' ), title: atalaia.msg( 'interface-voltar-dica' ) } )
+			.append( atalaia.icone( 'voltar' ), el( 'span', '', atalaia.msg( 'interface-voltar' ) ) ).appendTo( $direita );
 	}
 
-	// Sem login, dá para olhar a fila, mas não para agir
-	if ( mw.user.isAnon() ) {
-		el( 'div', 'atalaia-login' ).append(
-			document.createTextNode( atalaia.msg( 'interface-sem-login' ) + ' ' ),
-			$( '<a></a>' ).attr( 'href', mw.util.getUrl( 'Special:UserLogin', { returnto: atalaia.paginaApp() } ) ).text( atalaia.msg( 'interface-entrar' ) )
-		).appendTo( this.$root );
-	}
-
+	/* Fila */
 	this.$lista = el( 'ol', 'atalaia-lista' ).attr( { role: 'listbox', 'aria-label': atalaia.msg( 'interface-fila' ) } );
-	this.$painel = el( 'div', 'atalaia-painel' );
-	this.$vazio = el( 'div', 'atalaia-vazio', atalaia.msg( 'interface-aguardando' ) ).appendTo( this.$painel );
+	this.$contagem = el( 'span', 'atalaia-contagem' );
+	$filaCab = el( 'div', 'atalaia-cartao-cab' ).append(
+		el( 'span', 'atalaia-rotulo', atalaia.msg( 'interface-fila-titulo' ) ),
+		this.$contagem,
+		$( '<select class="atalaia-ordem"></select>' ).attr( { title: atalaia.msg( 'interface-ordem' ), 'aria-label': atalaia.msg( 'interface-ordem' ) } )
+			.append( $( '<option value="pontuacao"></option>' ).text( atalaia.msg( 'interface-ordem-pontuacao' ) ),
+				$( '<option value="tempo"></option>' ).text( atalaia.msg( 'interface-ordem-tempo' ) ) )
+			.val( cfg().fila.ordem )
+			.on( 'change', function () {
+				self.fila.opts.ordem = this.value;
+				self.fila.ordenar();
+				self.renderLista();
+				atalaia.salvarPreferencias( { 'fila.ordem': this.value } );
+			} )
+	);
+
+	/* Painel da edição */
+	this.$painel = el( 'section', 'atalaia-cartao atalaia-painel' );
+	this.$vazio = el( 'div', 'atalaia-vazio' ).append(
+		el( 'span', 'atalaia-vazio-icone' ).append( atalaia.icone( 'marca' ) ),
+		el( 'p', '', atalaia.msg( 'interface-aguardando' ) )
+	).appendTo( this.$painel );
 	this.$cab = el( 'div', 'atalaia-cabecalho' ).appendTo( this.$painel );
-	this.$barra = el( 'div', 'atalaia-barra' ).attr( { role: 'toolbar', 'aria-label': atalaia.msg( 'interface-barra' ) } ).appendTo( this.$painel );
-	this.$ronda = el( 'div', 'atalaia-ronda' ).appendTo( this.$painel );
+	this.$barra = el( 'div', 'atalaia-barra' ).attr( { role: 'toolbar', 'aria-label': atalaia.msg( 'interface-barra' ) } );
+	this.$ronda = el( 'div', 'atalaia-ronda' );
+	this.$acoes = el( 'div', 'atalaia-acoes' ).append( this.$barra, this.$ronda ).appendTo( this.$painel );
 	this.$status = el( 'div', 'atalaia-status' ).attr( 'aria-live', 'polite' ).appendTo( this.$painel );
+	this.$estilo = el( 'span', 'atalaia-segmentos' ).attr( { role: 'group', 'aria-label': atalaia.msg( 'interface-estilo-diff' ) } );
+	[ [ 'lado', 'interface-diff-lado' ], [ 'unificado', 'interface-diff-unificado' ] ].forEach( function ( o ) {
+		$( '<button type="button"></button>' ).attr( 'data-estilo', o[ 0 ] ).text( atalaia.msg( o[ 1 ] ) ).on( 'click', function () {
+			if ( cfg().diff.estilo !== o[ 0 ] ) {
+				atalaia.salvarPreferencias( { 'diff.estilo': o[ 0 ] } );
+				self.marcarEstilo();
+				if ( self.atual ) {
+					self.carregarDiff( self.atual );
+				}
+			}
+		} ).appendTo( self.$estilo );
+	} );
+	this.marcarEstilo();
+	$diffCab = el( 'div', 'atalaia-diff-cab' ).append( el( 'span', 'atalaia-rotulo', atalaia.msg( 'interface-alteracoes' ) ), this.$estilo ).appendTo( this.$painel );
 	this.$diff = el( 'div', 'atalaia-diff' ).appendTo( this.$painel );
-	el( 'div', 'atalaia-corpo' ).append( this.$lista, this.$painel ).appendTo( this.$root );
+	this.$diffCab = $diffCab;
+
+	el( 'div', 'atalaia-corpo' ).append(
+		el( 'section', 'atalaia-cartao atalaia-fila' ).append( $filaCab, this.$lista ),
+		this.$painel
+	).appendTo( this.$root );
+
+	/* Rodapé */
+	this.$rodape = el( 'footer', 'atalaia-rodape' ).appendTo( this.$root );
 
 	this.$cab.hide();
+	this.$diffCab.hide();
 
 	if ( this.modo === 'tela' ) {
+		// Aplicativo de tela inteira: cobre a página da wiki (o título e o menu continuam lá embaixo)
 		document.documentElement.classList.add( 'atalaia-tela-cheia' );
 		document.title = atalaia.msg( 'core-nome' ) + ' — ' + ( mw.config.get( 'wgSiteName' ) || '' );
 		$( '#firstHeading, .mw-first-heading' ).first().text( atalaia.msg( 'interface-titulo' ) );
-		( $( '#mw-content-text' ).length ? $( '#mw-content-text' ) : mw.util.$content ).empty().append( this.$root );
+		$( document.body ).append( this.$root );
 	} else {
 		this.$alvo.empty().append( this.$root );
 	}
@@ -261,14 +362,57 @@ App.prototype.botaoTopo = function ( icone, rotulo, fn ) {
 		.append( atalaia.icone( icone ) ), fn );
 };
 
-App.prototype.estado = function ( texto, erro ) {
-	var n = this.fila.tamanho(),
-		pausado = this.consulta.pausada;
+App.prototype.dicaTema = function () {
+	var t = atalaia.temaEscolhido(),
+		texto = atalaia.msg( 'interface-tema', atalaia.msg( 'interface-tema-' + t ) );
 
-	this.$estado.toggleClass( 'atalaia-estado-erro', !!erro ).toggleClass( 'atalaia-estado-pausado', pausado ).text(
-		texto || ( pausado ? atalaia.msg( 'interface-pausado', n ) : atalaia.msg( 'interface-ao-vivo', n ) ) );
+	this.$tema.attr( { title: texto, 'aria-label': texto } );
+};
+
+App.prototype.marcarEstilo = function () {
+	var estilo = cfg().diff.estilo === 'unificado' ? 'unificado' : 'lado';
+
+	this.$estilo.children().each( function () {
+		$( this ).toggleClass( 'atalaia-ativo', this.getAttribute( 'data-estilo' ) === estilo )
+			.attr( 'aria-pressed', String( this.getAttribute( 'data-estilo' ) === estilo ) );
+	} );
+};
+
+App.prototype.estado = function ( texto, erro ) {
+	var pausado = this.consulta.pausada;
+
+	this.$estado.toggleClass( 'atalaia-vivo-erro', !!erro ).toggleClass( 'atalaia-vivo-pausado', pausado )
+		.attr( 'title', texto || '' )
+		.text( erro ? atalaia.msg( 'interface-falha' ) : pausado ? atalaia.msg( 'interface-pausado' ) : atalaia.msg( 'interface-ao-vivo' ) );
+	if ( erro && texto ) {
+		this.ultimoErro = texto;
+	} else if ( !erro ) {
+		this.ultimoErro = null;
+	}
 	this.$pausa.attr( { title: atalaia.msg( pausado ? 'acao-continuar' : 'acao-pausar' ) } )
 		.empty().append( atalaia.icone( pausado ? 'continuar' : 'pausar' ) );
+	this.$contagem.text( String( this.fila.tamanho() ) );
+	this.rodape();
+};
+
+/** Rodapé: totais da sessão e a hora da última consulta */
+App.prototype.rodape = function () {
+	var c = this.contas,
+		ultima = this.consulta.ultima,
+		seg = ultima ? Math.max( 0, Math.round( ( Date.now() - ultima ) / 1000 ) ) : null;
+
+	if ( !this.$rodape ) {
+		return;
+	}
+	this.$rodape.empty().append(
+		el( 'span', '' ).append( el( 'b', '', String( this.fila.tamanho() ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-na-fila' ) ) ),
+		el( 'span', '' ).append( el( 'b', '', String( c.analisadas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-analisadas' ) ) ),
+		el( 'span', 'atalaia-rodape-revertidas' ).append( el( 'b', '', String( c.revertidas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-revertidas' ) ) ),
+		el( 'span', 'atalaia-rodape-avisos' ).append( el( 'b', '', String( c.avisos ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-avisos' ) ) ),
+		el( 'span', 'atalaia-rodape-direita', this.ultimoErro ? this.ultimoErro :
+			seg === null ? atalaia.msg( 'interface-consultando' ) : atalaia.msg( 'interface-atualizado', seg ) )
+			.toggleClass( 'atalaia-erro', !!this.ultimoErro )
+	);
 };
 
 /* ---------------- Chegada de edições ---------------- */
@@ -315,30 +459,49 @@ App.prototype.chegaram = function ( itens ) {
 
 /* ---------------- Lista ---------------- */
 
+/** Uma entrada da fila: duas linhas (página; usuário · bytes · hora) e a faixa de risco à esquerda */
+App.prototype.entrada = function ( it, atual ) {
+	var self = this,
+		$li = el( 'li', 'atalaia-entrada atalaia-risco-' + faixaPontos( it.pontos || 0 ) + ( atual ? ' atalaia-entrada-atual' : '' ) )
+			.attr( {
+				role: 'option',
+				'aria-selected': String( !!atual ),
+				title: atalaia.msg( 'interface-risco', it.pontos || 0 ) + ( ( it.motivos || [] ).length ? ' — ' + it.motivos.join( ' · ' ) : '' )
+			} ),
+		$titulo = el( 'span', 'atalaia-entrada-titulo' ).append( el( 'span', 'atalaia-entrada-pagina', it.pagina ) ),
+		$sub = el( 'span', 'atalaia-entrada-sub' );
+
+	if ( it.novo ) {
+		el( 'span', 'atalaia-pilula atalaia-pilula-acento', atalaia.msg( 'interface-nova' ) ).appendTo( $titulo );
+	}
+	$sub.append(
+		el( 'span', 'atalaia-entrada-usuario', it.usuario ),
+		el( 'span', 'atalaia-sep', '·' ),
+		el( 'span', it.delta < 0 ? 'atalaia-menos' : 'atalaia-mais', delta( it.delta ) ),
+		el( 'span', 'atalaia-sep', '·' ),
+		document.createTextNode( hora( it.horario ) + ( it.contagem > 1 ? ' · ×' + it.contagem : '' ) )
+	);
+	$li.append( $titulo, $sub );
+	if ( !atual ) {
+		atalaia.pressionavel( $li, function () {
+			self.abrir( it );
+		} );
+	}
+	return $li;
+};
+
 App.prototype.renderLista = function () {
 	var self = this;
 
 	this.$lista.empty();
+	// A edição em análise fica no topo, marcada; as demais são a fila
+	if ( this.atual ) {
+		this.entrada( this.atual, true ).appendTo( this.$lista );
+	}
 	this.fila.itens.forEach( function ( it ) {
-		var $li = el( 'li', 'atalaia-entrada' ).attr( { role: 'option', title: ( it.motivos || [] ).join( ' · ' ) } ),
-			$sub = el( 'span', 'atalaia-entrada-sub' );
-
-		el( 'span', 'atalaia-pontos atalaia-pontos-' + faixaPontos( it.pontos ), String( it.pontos ) ).appendTo( $li );
-		if ( it.anonimo || it.temporario ) {
-			atalaia.icone( it.anonimo ? 'ip' : 'temporario' ).appendTo( $sub );
-		}
-		$sub.append( document.createTextNode( it.usuario + ' · ' ),
-			el( 'span', it.delta < 0 ? 'atalaia-menos' : 'atalaia-mais', delta( it.delta ) ),
-			document.createTextNode( ' · ' + hora( it.horario ) + ( it.contagem > 1 ? ' · ×' + it.contagem : '' ) ) );
-		el( 'span', 'atalaia-entrada-texto' ).append(
-			el( 'span', 'atalaia-entrada-titulo' ).append( it.novo ? atalaia.icone( 'nova' ) : null, document.createTextNode( it.pagina ) ),
-			$sub
-		).appendTo( $li );
-		atalaia.pressionavel( $li, function () {
-			self.abrir( it );
-		} ).appendTo( self.$lista );
+		self.entrada( it, false ).appendTo( self.$lista );
 	} );
-	if ( !this.fila.tamanho() ) {
+	if ( !this.fila.tamanho() && !this.atual ) {
 		el( 'li', 'atalaia-lista-vazia', atalaia.msg( 'interface-fila-vazia' ) ).appendTo( this.$lista );
 	}
 };
@@ -354,8 +517,8 @@ App.prototype.abrir = function ( item ) {
 		this.hist.shift();
 	}
 	this.pos = this.hist.length - 1;
+	this.contas.analisadas++;
 	this.mostrar( item );
-	this.renderLista();
 	this.estado();
 };
 
@@ -409,10 +572,12 @@ App.prototype.mostrar = function ( item ) {
 	var self = this;
 
 	this.atual = item;
-	this.$status.empty().removeAttr( 'class' ).addClass( 'atalaia-status' );
+	this.$status.empty().attr( 'class', 'atalaia-status' );
 	this.$vazio.toggle( !item );
 	this.$cab.toggle( !!item );
+	this.$diffCab.toggle( !!item );
 	this.$diff.empty();
+	this.renderLista();
 	if ( !item ) {
 		this.$cab.empty();
 		this.renderBarra();
@@ -424,16 +589,7 @@ App.prototype.mostrar = function ( item ) {
 	if ( item.ultimoStatus ) {
 		this.status( item, item.ultimoStatus[ 0 ], item.ultimoStatus[ 1 ] );
 	}
-	el( 'p', 'atalaia-carregando', atalaia.msg( 'core-carregando' ) ).appendTo( this.$diff );
-	this.diff( item ).then( function ( d ) {
-		if ( self.atual === item ) {
-			self.renderDiff( d );
-		}
-	}, function ( c, dados ) {
-		if ( self.atual === item ) {
-			self.$diff.empty().append( el( 'p', 'atalaia-erro', atalaia.msg( 'interface-erro-diff', atalaia.erro( c, dados ) ) ) );
-		}
-	} );
+	this.carregarDiff( item );
 	// Nível de aviso do usuário (para a ficha e para a pontuação das próximas)
 	atalaia.operacoes.discussao( item.usuario ).then( function () {
 		if ( self.atual === item ) {
@@ -447,8 +603,24 @@ App.prototype.mostrar = function ( item ) {
 	mw.hook( 'atalaia.item' ).fire( item, this );
 };
 
+App.prototype.carregarDiff = function ( item ) {
+	var self = this;
+
+	this.$diff.empty().append( el( 'p', 'atalaia-carregando', atalaia.msg( 'core-carregando' ) ) );
+	this.diff( item ).then( function ( d ) {
+		if ( self.atual === item ) {
+			self.renderDiff( d );
+		}
+	}, function ( c, dados ) {
+		if ( self.atual === item ) {
+			self.$diff.empty().append( el( 'p', 'atalaia-erro', atalaia.msg( 'interface-erro-diff', atalaia.erro( c, dados ) ) ) );
+		}
+	} );
+};
+
 App.prototype.diff = function ( item ) {
-	var chave = 'diff:' + item.oldRevid + '-' + item.revid;
+	var unificado = cfg().diff.estilo === 'unificado',
+		chave = 'diff:' + ( unificado ? 'u:' : '' ) + item.oldRevid + '-' + item.revid;
 
 	return atalaia.memo( chave, function () {
 		if ( !item.oldRevid ) {
@@ -470,9 +642,9 @@ App.prototype.diff = function ( item ) {
 			fromrev: item.oldRevid,
 			torev: item.revid,
 			prop: 'diff',
-			difftype: 'table'
+			difftype: unificado ? 'inline' : 'table'
 		} ).then( function ( d ) {
-			return { corpo: ( d.compare && d.compare.body ) || '' };
+			return { corpo: ( d.compare && d.compare.body ) || '', unificado: unificado };
 		} );
 	} );
 };
@@ -489,11 +661,19 @@ App.prototype.renderDiff = function ( d ) {
 		return;
 	}
 	// O corpo vem pronto (e sanitizado) do próprio MediaWiki, como em Especial:Diff
-	$( '<table class="diff diff-type-table diff-editfont-monospace"></table>' ).append(
+	if ( d.unificado ) {
+		$( '<table class="diff diff-type-inline"></table>' ).append( $( '<tbody></tbody>' ).html( d.corpo ) ).appendTo( this.$diff );
+		return;
+	}
+	$( '<table class="diff diff-type-table"></table>' ).append(
 		'<colgroup><col class="diff-marker"><col class="diff-content"><col class="diff-marker"><col class="diff-content"></colgroup>',
 		$( '<tbody></tbody>' ).html( d.corpo )
 	).appendTo( this.$diff );
 };
+
+function pilula( texto, tipo, dica ) {
+	return el( 'span', 'atalaia-pilula' + ( tipo ? ' atalaia-pilula-' + tipo : '' ), texto ).attr( 'title', dica || null );
+}
 
 App.prototype.renderCabecalho = function ( item ) {
 	var info = item.info,
@@ -501,65 +681,67 @@ App.prototype.renderCabecalho = function ( item ) {
 		$l1 = el( 'div', 'atalaia-cab-pagina' ),
 		$l2 = el( 'div', 'atalaia-cab-usuario' ),
 		$l3 = el( 'div', 'atalaia-cab-resumo' ),
-		$l4 = el( 'div', 'atalaia-cab-dados' ),
+		risco = faixaPontos( item.pontos || 0 ),
 		dados = [];
 
-	$l1.append( link( item.pagina, item.pagina, null, 'atalaia-cab-titulo' ), ' ',
-		el( 'span', 'atalaia-cab-links' ).append( '(',
-			link( atalaia.msg( 'interface-diff' ), 'Special:Diff/' + ( item.oldRevid ? item.oldRevid + '/' : '' ) + item.revid ), ' · ',
-			link( atalaia.msg( 'interface-historico' ), item.pagina, { action: 'history' } ), ')' ) );
-	if ( item.novo ) {
-		el( 'span', 'atalaia-etiqueta atalaia-etiqueta-nova', atalaia.msg( 'interface-nova' ) ).appendTo( $l1 );
-	}
+	/* Linha 1: página, ligações e pílulas */
+	$l1.append(
+		link( item.pagina, item.pagina, null, 'atalaia-cab-titulo' ),
+		link( '', 'Special:Diff/' + ( item.oldRevid ? item.oldRevid + '/' : '' ) + item.revid, null, 'atalaia-cab-externo' )
+			.attr( { title: atalaia.msg( 'interface-abrir-diff' ), 'aria-label': atalaia.msg( 'interface-abrir-diff' ) } ).append( atalaia.icone( 'externo' ) ),
+		pilula( delta( item.delta ) + ' B', item.delta < 0 ? 'menos' : 'mais' ),
+		item.contagem > 1 ? pilula( atalaia.msg( 'interface-contagem', item.contagem ) ) : null,
+		item.novo ? pilula( atalaia.msg( 'interface-nova' ), 'acento' ) : null,
+		item.ores.dano !== null ? pilula( atalaia.msg( 'interface-ores', Math.round( item.ores.dano * 100 ) ), item.ores.dano >= 0.5 ? 'menos' : '',
+			item.ores.boaFe === null ? null : atalaia.msg( 'interface-ores-dica', Math.round( item.ores.dano * 100 ), Math.round( ( 1 - item.ores.boaFe ) * 100 ) ) ) : null,
+		el( 'span', 'atalaia-espaco' ),
+		pilula( atalaia.msg( 'interface-risco', item.pontos || 0 ), 'risco-' + risco,
+			( item.motivos || [] ).join( ' · ' ) || atalaia.msg( 'interface-sem-motivos' ) )
+	);
 
-	$l2.append( atalaia.icone( item.anonimo ? 'ip' : item.temporario ? 'temporario' : 'avisar' ),
-		link( item.usuario, 'Special:Contributions/' + item.usuario, null, 'atalaia-cab-nome' ), ' ',
-		el( 'span', 'atalaia-cab-links' ).append( '(', link( atalaia.msg( 'interface-discussao' ), atalaia.discussao( item.usuario ) ), ')' ) );
+	/* Linha 2: usuário */
+	$l2.append(
+		atalaia.icone( item.anonimo ? 'ip' : item.temporario ? 'temporario' : 'usuario' ),
+		link( item.usuario, 'Special:Contributions/' + item.usuario, null, 'atalaia-cab-nome' )
+	);
 	if ( item.anonimo ) {
-		el( 'span', 'atalaia-etiqueta', atalaia.msg( 'interface-ip' ) ).appendTo( $l2 );
+		dados.push( atalaia.msg( 'interface-ip' ) );
 	} else if ( item.temporario ) {
-		el( 'span', 'atalaia-etiqueta', atalaia.msg( 'interface-temporario' ) ).appendTo( $l2 );
+		dados.push( atalaia.msg( 'interface-temporario' ) );
 	} else if ( info ) {
-		el( 'span', 'atalaia-etiqueta', atalaia.msg( 'interface-edicoes', ( info.editcount || 0 ).toLocaleString(), info.editcount || 0 ) ).appendTo( $l2 );
+		dados.push( atalaia.msg( 'interface-edicoes', ( info.editcount || 0 ).toLocaleString(), info.editcount || 0 ) );
 		if ( info.registration ) {
-			el( 'span', 'atalaia-etiqueta', atalaia.msg( 'interface-desde', new Date( info.registration ).toLocaleDateString() ) ).appendTo( $l2 );
+			dados.push( atalaia.msg( 'interface-desde', new Date( info.registration ).toLocaleDateString() ) );
 		}
+	}
+	dados.forEach( function ( d ) {
+		$l2.append( el( 'span', 'atalaia-sep', '·' ), el( 'span', 'atalaia-suave', d ) );
+	} );
+	if ( info ) {
 		( info.groups || [] ).filter( function ( g ) {
 			return [ 'sysop', 'eliminator', 'rollbacker', 'autoreviewer', 'bot' ].indexOf( g ) !== -1;
 		} ).forEach( function ( g ) {
-			el( 'span', 'atalaia-etiqueta atalaia-etiqueta-grupo', g ).appendTo( $l2 );
+			$l2.append( pilula( g ) );
 		} );
 	}
 	if ( nivel && nivel.nivel ) {
-		el( 'span', 'atalaia-etiqueta atalaia-etiqueta-aviso atalaia-nivel-' + nivel.nivel,
-			atalaia.msg( 'interface-nivel-aviso', nivel.nivel, nivel.aviso ? nivel.aviso.label : '' ) ).appendTo( $l2 );
+		$l2.append( pilula( atalaia.msg( 'interface-nivel-aviso', nivel.nivel, nivel.aviso ? nivel.aviso.label : '' ), nivel.nivel >= 3 ? 'menos' : 'aviso' ) );
 	}
+	$l2.append( el( 'span', 'atalaia-espaco' ),
+		link( atalaia.msg( 'interface-discussao' ), atalaia.discussao( item.usuario ), null, 'atalaia-ligacao-suave' ),
+		link( atalaia.msg( 'interface-historico' ), item.pagina, { action: 'history' }, 'atalaia-ligacao-suave' ) );
 
-	// parsedcomment: HTML gerado e sanitizado pelo MediaWiki (como nas mudanças recentes)
+	/* Linha 3: resumo (parsedcomment: HTML gerado e sanitizado pelo MediaWiki) e etiquetas */
 	if ( item.resumoHtml ) {
-		$l3.html( item.resumoHtml ).find( 'a' ).attr( { target: '_blank', rel: 'noopener' } );
+		$l3.append( el( 'span', 'atalaia-resumo-texto' ).html( item.resumoHtml ) ).find( 'a' ).attr( { target: '_blank', rel: 'noopener' } );
 	} else {
-		$l3.append( el( 'i', '', atalaia.msg( 'interface-sem-resumo' ) ) );
+		$l3.append( el( 'span', 'atalaia-resumo-texto atalaia-suave', atalaia.msg( 'interface-sem-resumo' ) ) );
 	}
-
-	dados.push( el( 'span', item.delta < 0 ? 'atalaia-menos' : 'atalaia-mais', delta( item.delta ) ) );
-	if ( item.contagem > 1 ) {
-		dados.push( document.createTextNode( atalaia.msg( 'interface-contagem', item.contagem ) ) );
-	}
-	if ( item.ores.dano !== null ) {
-		dados.push( document.createTextNode( atalaia.msg( 'interface-ores', Math.round( item.ores.dano * 100 ),
-			item.ores.boaFe === null ? '?' : Math.round( ( 1 - item.ores.boaFe ) * 100 ) ) ) );
-	}
-	dados.push( el( 'span', 'atalaia-pontos atalaia-pontos-' + faixaPontos( item.pontos || 0 ), String( item.pontos || 0 ) )
-		.attr( 'title', ( item.motivos || [] ).join( ' · ' ) || atalaia.msg( 'interface-sem-motivos' ) ) );
 	item.etiquetas.forEach( function ( t ) {
-		dados.push( el( 'span', 'atalaia-etiqueta atalaia-etiqueta-tag', t ) );
-	} );
-	dados.forEach( function ( d, i ) {
-		$l4.append( i ? ' · ' : '', d );
+		$l3.append( pilula( t, 'etiqueta' ) );
 	} );
 
-	this.$cab.empty().append( $l1, $l2, $l3, $l4 );
+	this.$cab.empty().append( $l1, $l2, $l3 );
 };
 
 /* ---------------- Barra de ações ---------------- */
@@ -577,6 +759,7 @@ App.prototype.renderBarra = function () {
 	var self = this,
 		item = this.atual,
 		modoRonda = this.modoRonda(),
+		grupoAnterior = null,
 		itens = modoRonda ?
 			[ 'anterior', 'proxima' ].map( function ( id ) {
 				return { acao: atalaia.acao( id ), ativo: true };
@@ -584,6 +767,7 @@ App.prototype.renderBarra = function () {
 			itensBarra( this.modo );
 
 	this.$barra.empty().toggleClass( 'atalaia-barra-rotulos', !!cfg().barra.rotulos ).toggleClass( 'atalaia-barra-nav', modoRonda );
+	this.$acoes.toggleClass( 'atalaia-acoes-ronda', modoRonda && !!item );
 	itens.forEach( function ( it ) {
 		var a = it.acao,
 			ok = !!item || a.id === 'proxima',
@@ -598,11 +782,17 @@ App.prototype.renderBarra = function () {
 		} catch ( e ) {
 			ok = false;
 		}
+		// Separador entre grupos (reverter | usuário | página | navegar | ligações | Ronda)
+		if ( grupoAnterior !== null && a.grupo !== grupoAnterior ) {
+			el( 'span', 'atalaia-barra-sep' ).attr( 'aria-hidden', 'true' ).appendTo( self.$barra );
+		}
+		grupoAnterior = a.grupo || '';
 		$b = $( '<button type="button" class="atalaia-botao"></button>' )
 			.addClass( 'atalaia-botao-' + a.id + ( a.tipo ? ' atalaia-tipo-' + a.tipo : '' ) + ( a.origem === 'ronda' ? ' atalaia-de-ronda' : '' ) )
 			.attr( {
 				title: a.label + ( tecla ? ' (' + nomeTecla( tecla ) + ')' : '' ) + ( a.title ? ' — ' + a.title : '' ),
-				'aria-label': a.label
+				'aria-label': a.label,
+				'aria-keyshortcuts': tecla ? nomeTecla( tecla ) : null
 			} )
 			.prop( 'disabled', !ok )
 			.append( atalaia.icone( a.icon ) )
@@ -612,6 +802,11 @@ App.prototype.renderBarra = function () {
 		if ( cfg().barra.rotulos ) {
 			el( 'span', 'atalaia-botao-rotulo', a.label ).appendTo( $b );
 		}
+		// Dica com a tecla (no lugar da dica nativa, que demora a aparecer)
+		$b.append( el( 'span', 'atalaia-dica-flutuante' ).append(
+			document.createTextNode( a.label ),
+			tecla ? el( 'kbd', '', nomeTecla( tecla ) ) : null
+		) );
 		$b.appendTo( self.$barra );
 	} );
 
@@ -656,9 +851,16 @@ App.prototype.status = function ( item, tipo, texto ) {
 	}
 };
 
-/** Depois de uma ação concluída: vai para a próxima, se a opção estiver ligada */
+/** Depois de uma ação concluída: conta na sessão e vai para a próxima, se a opção estiver ligada */
 App.prototype.depois = function ( item, acao ) {
+	if ( /^reverter/.test( acao ) && !/^reverter/.test( item.tratado || '' ) ) {
+		this.contas.revertidas++;
+	}
+	if ( acao === 'avisar' || acao === 'reverter-avisar' ) {
+		this.contas.avisos++;
+	}
 	item.tratado = acao;
+	this.rodape();
 	if ( cfg().revert.proxima && item === this.atual ) {
 		this.proxima();
 	}

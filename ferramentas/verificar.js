@@ -105,6 +105,10 @@ fs.readdirSync( src ).filter( ( f ) => f.endsWith( '.js' ) && f !== 'Atalaia-men
 		}
 	}
 	while ( ( m = reMsg.exec( texto ) ) ) {
+		// Prefixo de chave montada (ex.: 'interface-tema-' + tema): as chaves ficam conferidas à mão
+		if ( m[ 1 ].endsWith( '-' ) ) {
+			continue;
+		}
 		usos++;
 		if ( !Object.prototype.hasOwnProperty.call( mensagens, m[ 1 ] ) ) {
 			erro( 'mensagem inexistente em src/' + f + ': ' + m[ 1 ] );

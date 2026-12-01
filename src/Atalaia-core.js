@@ -99,6 +99,9 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				itens: null             // [ { id, ativo } ] na ordem; null = padrão do catálogo
 			},
 			atalhos: {},                // { idDaAcao: 'tecla' } por cima dos padrões do catálogo
+			diff: {
+				estilo: 'lado'          // 'lado' (lado a lado) | 'unificado' (uma coluna)
+			},
 			ronda: {
 				usar: true,             // integrar quando o Ronda estiver instalado
 				avisar: true,           // usar o Avisar do Ronda no lugar do diálogo do Atalaia
@@ -450,6 +453,8 @@ atalaia.esquecer = function ( chave ) {
  * @param {string} [acao.title] Descrição mais longa
  * @param {string} acao.icon Nome em atalaia.icones
  * @param {string} [acao.tipo] 'perigo' | 'aviso' | 'navegar' (cor do ícone)
+ * @param {string} [acao.grupo] Grupo na barra ('reverter', 'usuario', 'pagina', 'navegar', 'links', 'ronda'):
+ *   um separador aparece entre grupos
  * @param {string} [acao.origem] 'atalaia' | 'ronda'
  * @param {Function} [acao.disponivel] function ( item ) → boolean
  * @param {Function} acao.executar function ( item, app )

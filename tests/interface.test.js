@@ -45,13 +45,27 @@ test( 'fila ordenada pela pontuação; a mais suspeita abre sozinha, com o diff'
 	const app = amb.A.app;
 
 	assert.strictEqual( app.atual.pagina, 'Brasil' );
-	// As outras duas ficam na lista, da mais suspeita para a menos
-	assert.deepStrictEqual( JSON.parse( JSON.stringify( $( '.atalaia-entrada-titulo' ).map( function () {
+	// A edição aberta fica no topo, marcada; as outras duas vêm da mais suspeita para a menos
+	assert.deepStrictEqual( JSON.parse( JSON.stringify( $( '.atalaia-entrada-pagina' ).map( function () {
 		return $( this ).text();
-	} ).get() ) ), [ '<b>Página nova</b>', 'Portugal' ] );
+	} ).get() ) ), [ 'Brasil', '<b>Página nova</b>', 'Portugal' ] );
+	assert.ok( $( '.atalaia-entrada' ).first().hasClass( 'atalaia-entrada-atual' ) );
+	assert.ok( $( '.atalaia-entrada' ).first().hasClass( 'atalaia-risco-alto' ) );
+	// Duas linhas: a página; o usuário · bytes · hora
+	assert.match( $( '.atalaia-entrada-sub' ).eq( 2 ).text(), /^Novato·−100·\d\d:\d\d$/ );
 	assert.strictEqual( $( '.atalaia-diff td.diff-addedline' ).text(), 'depois' );
 	assert.match( $( '.atalaia-cabecalho' ).text(), /200\.1\.2\.3/ );
-	assert.match( $( '.atalaia-estado' ).text(), /Ao vivo · 2 na fila/ );
+	assert.strictEqual( $( '.atalaia-vivo' ).text(), 'Ao vivo' );
+	assert.strictEqual( $( '.atalaia-contagem' ).text(), '2' );
+	assert.match( $( '.atalaia-rodape' ).text(), /2 na fila.*1 analisadas.*0 revertidas.*0 avisos/ );
+	// Diff lado a lado por padrão; "Unificado" pede o diff inline e fica salvo
+	assert.strictEqual( $( '.atalaia-diff table.diff-type-table' ).length, 1 );
+	$( '.atalaia-segmentos button[data-estilo=unificado]' ).trigger( 'click' );
+	await amb.ate( () => $( '.atalaia-diff table.diff-type-inline' ).length > 0 );
+	assert.strictEqual( amb.consultas.filter( ( q ) => q.action === 'compare' ).pop().difftype, 'inline' );
+	assert.strictEqual( JSON.parse( amb.salvas.pop()[ 1 ] ).diff.estilo, 'unificado' );
+	$( '.atalaia-segmentos button[data-estilo=lado]' ).trigger( 'click' );
+	await amb.ate( () => $( '.atalaia-diff table.diff-type-table' ).length > 0 );
 
 	// Títulos e nomes entram como texto, nunca como HTML
 	assert.strictEqual( $( '.atalaia-lista b' ).length, 0 );
@@ -102,7 +116,7 @@ test( 'atalhos de teclado (fora de campos de texto) e ações da barra', async (
 	// Espaço pausa a fila
 	amb.tecla( ' ' );
 	assert.strictEqual( amb.A.app.consulta.pausada, true );
-	assert.match( $( '.atalaia-estado' ).text(), /^Pausado/ );
+	assert.strictEqual( $( '.atalaia-vivo' ).text(), 'Pausado' );
 	amb.tecla( ' ' );
 	assert.strictEqual( amb.A.app.consulta.pausada, false );
 
@@ -189,4 +203,21 @@ test( 'preferências: salvar aplica filtros na hora', async () => {
 	assert.strictEqual( amb.A.config.fila.minimo, 80 );
 	assert.strictEqual( amb.A.app.fila.tamanho(), 0 );
 	assert.strictEqual( JSON.parse( amb.salvas.pop()[ 1 ] ).fila.minimo, 80 );
+} );
+
+test( 'tema: automático segue o modo escuro da wiki; o botão alterna e fica guardado', async () => {
+	const amb = criar( { pagina: APP, rc: [ rc() ] } );
+	const html = amb.w.document.documentElement;
+
+	html.classList.add( 'skin-theme-clientpref-night' );
+	await amb.iniciar();
+	assert.strictEqual( html.getAttribute( 'data-atalaia-tema' ), 'escuro' );
+	const $tema = amb.$( '.atalaia-botao-topo' ).filter( ( i, e ) => /^Tema:/.test( e.getAttribute( 'title' ) ) );
+
+	$tema.trigger( 'click' ); // auto → claro
+	assert.strictEqual( html.getAttribute( 'data-atalaia-tema' ), 'claro' );
+	assert.strictEqual( amb.w.localStorage.getItem( 'atalaia-tema' ), 'claro' );
+	$tema.trigger( 'click' ); // claro → escuro
+	assert.strictEqual( html.getAttribute( 'data-atalaia-tema' ), 'escuro' );
+	assert.match( $tema.attr( 'title' ), /escuro/ );
 } );

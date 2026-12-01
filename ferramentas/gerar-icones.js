@@ -55,6 +55,9 @@ const ICONES = {
 	alerta: 'Alert',
 	nova: 'ArticleAdd',
 	robo: 'Robot',
+	usuario: 'UserAvatar',
+	tema: 'HalfBright',
+	voltar: 'ArrowPrevious',
 	// Módulos do Ronda (ronda-<id>; ronda-admin-<id> para as ações administrativas)
 	'ronda-reverter': 'Undo',
 	'ronda-avisar': 'UserTalk',

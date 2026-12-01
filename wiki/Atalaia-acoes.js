@@ -537,7 +537,7 @@ function avisarVandalismo( item, app ) {
 		}
 		return enviarAviso( item.usuario, a, s.nivel, item.pagina, disc ).then( function () {
 			app.status( item, 'ok', atalaia.msg( 'acoes-revertido-e-avisado', s.nivel ) );
-			app.depois( item, 'reverter' );
+			app.depois( item, 'reverter-avisar' );
 		} );
 	} ).then( null, function ( c, d ) {
 		app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
@@ -586,6 +586,7 @@ function abrir( titulo, params ) {
 
 atalaia.registrarAcao( {
 	id: 'reverter-vandalismo',
+	grupo: 'reverter',
 	label: atalaia.msg( 'acao-reverter-vandalismo' ),
 	title: atalaia.msg( 'acao-reverter-vandalismo-dica' ),
 	icon: 'vandalismo',
@@ -598,6 +599,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'reverter',
+	grupo: 'reverter',
 	label: atalaia.msg( 'acao-reverter' ),
 	title: atalaia.msg( 'acao-reverter-dica' ),
 	icon: 'reverter',
@@ -610,6 +612,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'reverter-bf',
+	grupo: 'reverter',
 	label: atalaia.msg( 'acao-reverter-bf' ),
 	title: atalaia.msg( 'acao-reverter-bf-dica' ),
 	icon: 'boafe',
@@ -622,6 +625,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'avisar',
+	grupo: 'usuario',
 	label: atalaia.msg( 'acao-avisar' ),
 	title: atalaia.msg( 'acao-avisar-dica' ),
 	icon: 'avisar',
@@ -636,6 +640,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'notificar',
+	grupo: 'usuario',
 	label: atalaia.msg( 'acao-notificar' ),
 	title: atalaia.msg( 'acao-notificar-dica' ),
 	icon: 'notificar',
@@ -648,6 +653,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'patrulhar',
+	grupo: 'pagina',
 	label: atalaia.msg( 'acao-patrulhar' ),
 	title: atalaia.msg( 'acao-patrulhar-dica' ),
 	icon: 'patrulhar',
@@ -666,6 +672,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'agradecer',
+	grupo: 'usuario',
 	label: atalaia.msg( 'acao-agradecer' ),
 	title: atalaia.msg( 'acao-agradecer-dica' ),
 	icon: 'agradecer',
@@ -683,6 +690,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'ignorar',
+	grupo: 'usuario',
 	label: atalaia.msg( 'acao-ignorar' ),
 	title: atalaia.msg( 'acao-ignorar-dica' ),
 	icon: 'ignorar',
@@ -694,6 +702,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'anterior',
+	grupo: 'navegar',
 	label: atalaia.msg( 'acao-anterior' ),
 	icon: 'anterior',
 	tipo: 'navegar',
@@ -704,6 +713,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'proxima',
+	grupo: 'navegar',
 	label: atalaia.msg( 'acao-proxima' ),
 	icon: 'proxima',
 	tipo: 'navegar',
@@ -714,6 +724,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'pagina',
+	grupo: 'links',
 	label: atalaia.msg( 'acao-pagina' ),
 	icon: 'pagina',
 	tipo: 'navegar',
@@ -724,6 +735,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'historico',
+	grupo: 'links',
 	label: atalaia.msg( 'acao-historico' ),
 	icon: 'historico',
 	tipo: 'navegar',
@@ -734,6 +746,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'contribuicoes',
+	grupo: 'links',
 	label: atalaia.msg( 'acao-contribuicoes' ),
 	icon: 'contribuicoes',
 	tipo: 'navegar',
@@ -747,6 +760,7 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'pausar',
+	grupo: 'navegar',
 	label: atalaia.msg( 'acao-pausar' ),
 	icon: 'pausar',
 	tipo: 'navegar',
