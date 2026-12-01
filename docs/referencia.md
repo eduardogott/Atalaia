@@ -11,13 +11,30 @@ Como o Atalaia funciona por dentro. Para gerar, testar e publicar, veja [desenvo
 - **Interface nativa**, como no Ronda: jQuery UI 1.9.2 do MediaWiki, controles do HTML, variáveis de cor do Codex (modo escuro) e ícones do Codex.
 - **Rastreável.** Toda edição leva `(via [[Usuário:Hyperxzy/Atalaia|Atalaia]] #Atalaia)` no fim do resumo; o texto é fixo.
 
-## Fila e pontuação
+## Filas
 
-A cada `fila.intervalo` segundos (8 por padrão), o Atalaia pede as mudanças recentes desde a última consulta (`rcend`), com `rcprop=…|oresscores|patrolled` e os filtros da configuração (`rcnamespace`, `rcshow=!bot|!patrolled|anon…`, `rctype`, `rcexcludeuser`). Depois:
+As filas ficam em abas (`config.filas`, ativa em `config.filaAtiva`). Cada uma tem a sua consulta e os seus filtros; a ativa consulta a cada `fila.intervalo` segundos (8 por padrão) e as outras, 4 vezes mais devagar, só para a contagem das abas. Uma versão vista numa fila não volta em outra.
 
-1. busca os dados das contas registradas novas (`list=users`: edições, registro, grupos), em lotes de 50, com cache;
-2. aplica os filtros que a API não faz (lista branca, "novatos");
-3. calcula a **pontuação** (`atalaia.fila.pontuar`), com os pesos de `config.pontuacao`:
+Filas de fábrica: **Mudanças recentes**, **IPs e novatos**, **Páginas novas** e **Páginas vigiadas**. O botão de funil (ou um clique duplo na aba) abre o editor; o **+** cria uma fila nova.
+
+| Campo | Filtro |
+|---|---|
+| `fonte` | `'recentes'` (`list=recentchanges`), `'novas'` (`rctype=new`) ou `'vigiadas'` (`list=watchlist`) |
+| `dominios`, `novas`, `robos`, `proprias` | Domínios, criação de páginas, robôs e as suas edições |
+| `naoPatrulhadas`, `excluirAutopatrulhadas` | `!patrolled` e `!autopatrolled` (só para quem pode patrulhar) |
+| `usuarios` | `'todos'`, `'anonimos'`, `'temporarios'`, `'registrados'` ou `'novatos'` (IPs, temporárias e contas com até `fila.novato` edições) |
+| `gruposIncluir`, `gruposExcluir` | Só (ou nunca) usuários destes grupos, por exemplo `extendedconfirmed`; IPs e contas temporárias contam como `*` |
+| `edicoesMin`, `edicoesMax`, `idadeMax` | Número de edições e idade da conta, em dias |
+| `oresMin`, `deltaMin`, `deltaMax` | Dano provável mínimo (%) e bytes mudados |
+| `etiquetasIncluir`, `etiquetasExcluir` | Etiquetas (`mw-blank`, `mw-replace`…) |
+| `tituloIncluir`, `tituloExcluir` | Expressões regulares sobre o título |
+| `minimo`, `ordem` | Pontuação mínima e ordem (`'pontuacao'` ou `'tempo'`) |
+
+A consulta (`atalaia.fila.parametros`) pede só o que veio desde a anterior, com `oresscores` e o estado de patrulha; o resto (`atalaia.fila.passa`) é filtrado no navegador, depois de buscar os dados das contas (`list=users`, em lotes de 50, com cache).
+
+## Pontuação
+
+`atalaia.fila.pontuar` soma as parcelas abaixo (pesos em `config.pontuacao`) e guarda o detalhe de cada uma, mostrado no bloco Pontuação:
 
 | Sinal | Peso padrão |
 |---|---|
@@ -25,44 +42,83 @@ A cada `fila.intervalo` segundos (8 por padrão), o Atalaia pede as mudanças re
 | Probabilidade de má-fé (1 − ORES *goodfaith*) | × 30 |
 | IP / conta temporária | + 15 |
 | Conta com até `fila.novato` edições (50) | + 10 |
-| Nível do último aviso recebido (já conhecido) | + 15 por nível |
+| Nível do último aviso recebido | + 15 por nível |
+| Bloqueado agora | + 40 |
+| Bloqueios anteriores | + 10 cada (até 3) |
+| Fração das últimas 50 edições revertidas (a partir de 20%) | × 40 |
+| Registros no filtro de abusos nos últimos 30 dias | + 3 cada (até 5) |
 | Remoção de mais de 500 bytes | + 15 |
 | Página nova | + 5 |
 | Etiquetas: `mw-blank` +40, `mw-replace` +25, `mw-removed-redirect` +10, `mw-rollback` −40, `mw-undo` −25, `mw-manual-revert` −20 | |
 
-4. põe na **fila** (`atalaia.fila.Fila`): edições seguidas do mesmo usuário na mesma página viram uma entrada só (diff acumulado, `contagem`, todas as `rcids` para patrulhar); uma edição de outra pessoa na mesma página tira a anterior (ela deixou de ser a atual) e só entra se passar da pontuação mínima. Versões já vistas não voltam. A fila é ordenada pela pontuação (Huggle) ou pelo horário (RTRC) e tem no máximo `fila.maximo` entradas.
+O nível de aviso e o histórico do usuário (bloqueios, revertidas, filtro de abusos) são carregados quando uma edição dele é aberta (`atalaia.operacoes.discussao` e `perfil`); a partir daí, as edições dele em todas as filas são pontuadas de novo.
 
-Se a edição aberta na tela receber uma edição nova de outra pessoa, a ficha avisa ("X editou a página depois desta edição").
+## Conferência e edições compactadas
+
+Na fila, edições seguidas do mesmo usuário na mesma página viram uma entrada só; uma edição de outra pessoa na mesma página tira a anterior. Ao **abrir** uma edição, o Atalaia lê o histórico atual da página (`atalaia.fila.conferir`):
+- se outra pessoa editou depois (por exemplo, já reverteu), a edição é **pulada** com um aviso (`fila.pularSuperadas`) e conta como "pulada" no rodapé;
+- se a página não existe mais, também é pulada;
+- senão, a entrada passa a cobrir **todas** as edições seguidas do usuário, inclusive as anteriores à fila e as mais novas: o diff vai da última versão de outra pessoa até a atual, como a reversão faria.
+
+As duas próximas da fila já são conferidas e têm o diff baixado antes.
 
 ## Ações
 
-Registradas com `atalaia.registrarAcao( { id, label, title, icon, tipo, disponivel( item ), executar( item, app ) } )`.
+Registradas com `atalaia.registrarAcao( { id, grupo, label, title, icon, tipo, disponivel( item ), executar( item, app, $botao ) } )`.
 
 | Ação | Tecla | O que faz |
 |---|---|---|
-| Reverter vandalismo e avisar | Q | Com o direito `rollback`, reversão rápida; sem ele, desfaz até a última versão de outra pessoa. Depois, conforme `avisos.aposVandalismo`: avisa sozinho no nível seguinte (`automatico`), abre o diálogo (`perguntar`) ou nada (`nunca`). Se o usuário já tem o terceiro aviso, abre a notificação de vandalismo. Não avisa de novo se o mesmo aviso foi deixado nas últimas 24 h ou se a discussão foi editada há menos de um minuto |
+| Reverter vandalismo e avisar | Q | Com o direito `rollback`, reversão rápida; sem ele, desfaz até a última versão de outra pessoa. Depois, conforme `avisos.aposVandalismo`: avisa sozinho no nível seguinte (`automatico`), abre o diálogo (`perguntar`) ou nada (`nunca`) |
+| Reverter e avisar… | E | Menu com os avisos de WP:AU marcados com `reverter` no catálogo; as teclas 1–9 escolhem. Reverte (com a reversão rápida nos de má-fé evidente: vandalismo, testes, remoção, spam, BPV, ataques) e avisa no nível seguinte da série escolhida |
 | Reverter | R | Desfaz, sem avisar |
 | Reverter (boa-fé) | G | Pede o motivo e desfaz com o resumo de boa-fé |
-| Avisar | W | Diálogo do Atalaia (aviso, nível sugerido, página) ou o Avisar do Ronda |
+| Avisar | W | Diálogo do Atalaia (avisos de WP:AU agrupados, nível sugerido, página) ou o Avisar do Ronda |
 | Notificar vandalismo | V | Pedido em WP:Pedidos/Notificações de vandalismo, com o modelo `/Padrão` da página |
-| Marcar como patrulhada | P | `action=patrol` em todas as mudanças da entrada |
+| Bloquear | K | Com o direito `block`: o Bloquear do Ronda, se instalado; senão, o diálogo do Atalaia |
+| Boa edição | A | Patrulha positiva: marca como patrulhada, agradece (`aprovar.agradecer`) e, se ligado, dá boas-vindas a contas sem discussão (`aprovar.boasVindas`); depois, a próxima |
+| Marcar como patrulhada | P | `action=patrol` em cada versão da entrada (`revid`) |
 | Agradecer | T | `action=thank` |
-| Ignorar usuário | I | Lista branca (salva nas preferências); as edições dele saem da fila |
+| Dar boas-vindas | — | `{{subst:bv}}` numa discussão que ainda não existe |
+| Ignorar usuário | I | Lista branca (salva nas preferências); as edições dele saem de todas as filas |
 | Anterior / Próxima | ← / → | Histórico do que já foi visto; a próxima é a primeira da fila |
 | Página, histórico, contribuições | O, H, C | Abrem em outra aba (no desktop, no navegador padrão) |
-| Pausar / continuar | Espaço | Para de consultar |
+| Pausar / continuar | Espaço | Para de consultar (todas as filas) |
 
-As reversões usam o mesmo plano da reversão rápida do Ronda: a última edição tem de ser do usuário; se não for, nada é gravado. Desfazer (sem rollback) marca a edição como patrulhada depois (`revert.patrol`).
+As reversões usam o mesmo plano da reversão rápida do Ronda: a última edição tem de ser do usuário; se não for, nada é gravado. Desfazer (sem rollback) marca as versões como patrulhadas depois (`revert.patrol`).
+
+## Avisos
+
+O catálogo (`atalaia.catalogo.avisos`) segue [WP:AU](https://pt.wikipedia.org/wiki/Wikipédia:Lista_de_predefinições/Mensagens_para_usuários): os avisos por níveis (`{{subst:Aviso-vandalismo|2|Página}}`; em `Aviso-cite fonte`, a página vem antes do nível) e os de nível único usados na patrulha, agrupados como na página. Os ids, os resumos ("Segundo aviso sobre vandalismo") e a marca oculta são os do Ronda.
+
+- **Nível sugerido**: o maior nível da série nos últimos `avisos.janela` dias (marcas ocultas e resumos), mais um.
+- **Primeiro aviso**: com `avisos.boasVindas`, um aviso de nível 1 numa discussão que ainda não existe leva `{{subst:bv}}` junto (resumo "Bem-vindo + Aviso sobre…"), como pede WP:AU.
+- **Confirmações**: o mesmo aviso nas últimas 24 h, ou a discussão editada há menos de um minuto.
+- **Sugestão de bloqueio** (`avisos.sugerirBloqueio`): ao avisar quem já recebeu o nível 3 de qualquer série na janela, o Atalaia não avisa de novo; mostra a sugestão com **Bloquear** (com o direito), **Notificar vandalismo** e **Avisar mesmo assim**.
+- **Bloqueio** (sem o Ronda): duração, motivo, impedir criação de contas, autobloqueio (contas) e notificação na discussão com a mesma série do aviso e `b` (`{{subst:Aviso-vandalismo|b|Página|tempo=31 horas}}`). Para quem tem `block` sem ser administrador (reversores), os limites do Ronda: só IPs e contas não confirmadas, até 24 horas, motivo fixo de vandalismo.
 
 ## Tela
 
-Em `Especial:Página em branco/Atalaia`, a tela ocupa a janela inteira (posição fixa por cima da página da wiki; os diálogos do jQuery UI ficam por cima dela). Visual próprio, inspirado no awb-rs: as cores ficam em variáveis `--a-*` em `src/Atalaia.css`, com um tema claro e um escuro. O tema vale para a tela e para os diálogos (classe `atalaia-dialogo`) pelo atributo `data-atalaia-tema` em `<html>`: em "automático", segue o modo escuro do skin (`skin-theme-clientpref-night`, ou `-os` com o sistema escuro); o botão de tema guarda a escolha no navegador (`localStorage`, chave `atalaia-tema`). O diff vem do próprio MediaWiki (`action=compare`, `difftype=table` ou `inline`, conforme `config.diff.estilo`), com as cores do Atalaia por cima das do skin.
+Em `Especial:Página em branco/Atalaia`, a tela ocupa a janela inteira (posição fixa por cima da página da wiki; os diálogos do jQuery UI ficam por cima dela): filas em abas à esquerda, a edição no centro e os blocos à direita. Visual próprio, inspirado no awb-rs: as cores ficam em variáveis `--a-*` em `src/Atalaia.css`, com um tema claro e um escuro. O tema vale para a tela e para os diálogos (classe `atalaia-dialogo`) pelo atributo `data-atalaia-tema` em `<html>`: em "automático", segue o modo escuro do skin (`skin-theme-clientpref-night`, ou `-os` com o sistema escuro); o botão de tema guarda a escolha no navegador (`localStorage`, chave `atalaia-tema`). O diff vem do próprio MediaWiki (`action=compare`, `difftype=table` ou `inline`, conforme `config.diff.estilo`), com as cores do Atalaia por cima das do skin.
+
+## Blocos
+
+A coluna da direita (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada bloco abre e fecha (o × e o botão **Blocos** do topo), recolhe, muda de altura (arrastando a divisória), de ordem (arrastando o título) e a coluna muda de largura (arrastando a borda esquerda). O arranjo fica em `config.blocos` (`[ { id, aberto, recolhido, altura } ]`) e `config.blocosLargura`. Em telas médias, os blocos vão para baixo do painel, lado a lado; no celular, um embaixo do outro.
+
+| Bloco | Conteúdo |
+|---|---|
+| Usuário | Conta (criação e idade), edições, grupos, bloqueio atual, bloqueios anteriores, edições revertidas entre as 50 últimas (com barra), registros no filtro de abusos (30 dias) e os avisos recebidos na janela, com o nível |
+| Pontuação | Cada parcela da pontuação da edição e o total |
+| Página | Proteção, vigilantes, criação e as últimas edições (as do usuário em destaque, reversões marcadas) |
+| Contribuições do usuário | As últimas 20, com as revertidas riscadas |
+| Sessão | O que você fez (reversões, avisos, pedidos, bloqueios, patrulhas, agradecimentos, boas-vindas), com **desfazer** para as edições gravadas e **desbloquear** para os bloqueios |
+
+O Usuário lê, numa consulta só, `list=blocks|logevents|usercontribs|users`, e o filtro de abusos à parte (`list=abuselog`; sem permissão, fica vazio). As operações gravadas avisam o hook `atalaia.feito`, que alimenta a Sessão. Outros blocos: `atalaia.blocos.registrar( { id, titulo, render( $corpo, app, item ) } )`.
 
 ## Barra de ações
 
 `config.barra.modo`:
 - `'icones'` (padrão): os ícones das ações, na ordem de `config.barra.itens` (`[ { id, ativo } ]`; sem ela, a ordem de `atalaia.catalogo.barra`). Com o Ronda instalado, os módulos dele entram na lista (`ronda-<id>`, `ronda-admin-<id>`), desligados até o usuário escolher. `barra.rotulos` mostra o nome junto do ícone. As teclas ficam em `config.atalhos` (por cima de `atalaia.catalogo.atalhos`).
-- `'ronda'`: a barra do próprio Ronda, com o contexto da edição, no lugar dos ícones (ficam só Anterior e Próxima do Atalaia).
+- `'ronda'`: a barra do próprio Ronda, com o contexto da edição, no lugar dos ícones (ficam só Anterior e Próxima do Atalaia). A barra do Ronda aparece como numa página comum, com o skin da wiki: o Atalaia não muda as cores nem os botões dela.
 
 Tudo isso se escolhe em **Personalizar a barra**.
 
@@ -90,14 +146,15 @@ Tudo opcional. As preferências ficam na conta (opção `userjs-atalaia`); `wind
 ```js
 window.atalaiaConfig = {
 	dryRun: false,
-	fila: {
-		intervalo: 8, limite: 100, dominios: [ 0 ], usuarios: 'todos', // 'anonimos' | 'registrados' | 'novatos'
-		novato: 50, naoPatrulhadas: true, robos: false, proprias: false, novas: true,
-		minimo: 0, ordem: 'pontuacao', maximo: 300, alerta: 0
-	},
-	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, aviso: 15, remocao: 15, nova: 5, etiquetas: { 'mw-blank': 40 } },
-	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…' },
-	avisos: { janela: 30, marca: true, confirmar: true, aposVandalismo: 'automatico' },
+	fila: { intervalo: 8, limite: 100, novato: 50, maximo: 300, alerta: 0, pularSuperadas: true },
+	filas: [ { id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], naoPatrulhadas: true, … } ],
+	filaAtiva: 'recentes',
+	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, aviso: 15, remocao: 15, nova: 5,
+		bloqueado: 40, bloqueio: 10, revertidas: 40, filtro: 3, etiquetas: { 'mw-blank': 40 } },
+	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…', warnSummary: '…' },
+	avisos: { janela: 30, marca: true, confirmar: true, aposVandalismo: 'automatico', boasVindas: true, sugerirBloqueio: true },
+	aprovar: { agradecer: true, boasVindas: false },
+	blocos: null, blocosLargura: 340,
 	barra: { modo: 'icones', rotulos: false, itens: null },
 	diff: { estilo: 'lado' },                // 'lado' | 'unificado'
 	atalhos: { reverter: 'x' },
@@ -109,16 +166,18 @@ window.atalaiaConfig = {
 
 ## Para desenvolvedores
 
-O Atalaia expõe `window.atalaia` e dispara os hooks `atalaia.ready` (depois de iniciar), `atalaia.app` (tela montada) e `atalaia.item` (edição mostrada, ou `null`).
+O Atalaia expõe `window.atalaia` e dispara os hooks `atalaia.ready` (depois de iniciar), `atalaia.app` (tela montada), `atalaia.item` (edição mostrada, ou `null`) e `atalaia.feito` (algo foi gravado: `{ tipo, titulo, usuario, revid, detalhe, horario }`).
 
 | Função | Uso |
 |---|---|
 | `atalaia.iniciar()` | Busca os direitos e, na página certa, monta a tela (idempotente) |
 | `atalaia.montar( 'tela' \| 'faixa', [$alvo] )` / `atalaia.desmontar()` | Monta/desmonta a tela |
 | `atalaia.registrarAcao( acao )` / `atalaia.acao( id )` | Ações da barra |
-| `atalaia.fila.parametros / normalizar / pontuar / passa / Fila / Consulta` | Fila |
+| `atalaia.fila.parametros / normalizar / pontuar / passa / conferir / Fila / Consulta` | Filas |
+| `atalaia.perfil.calcular / avisos` | Perfil do usuário (bloqueios, revertidas, filtro de abusos) e avisos recebidos |
+| `atalaia.blocos.registrar / arranjo / menu` | Blocos da direita |
 | `atalaia.reversao.plano / resumo` | Plano e resumo da reversão |
 | `atalaia.avisos.anterior / maior / sugerir / montar / resumo / confirmacoes` | Avisos |
-| `atalaia.operacoes.reverter / enviarAviso / notificarVandalismo / patrulhar / agradecer / discussao` | Operações na wiki |
+| `atalaia.operacoes.reverter / enviarAviso / notificarVandalismo / bloquear / patrulhar / agradecer / boasVindas / desfazer / discussao / perfil / historicoPagina` | Operações na wiki |
 | `atalaia.salvarPreferencias( { 'caminho.com.pontos': valor } )` | Grava preferências na conta |
 | `atalaia.app.status / depois / proxima / anterior / ignorar / pausar` | O que as ações usam da tela |

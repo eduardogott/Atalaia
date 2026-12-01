@@ -13,7 +13,8 @@ Como o repositório está organizado e como gerar, testar e publicar o Atalaia. 
 | `src/Atalaia-catalogo.js` | Avisos (compatíveis com os do Ronda), ordem padrão da barra e teclas de atalho |
 | `src/Atalaia-fila.js` | Consulta às mudanças recentes, normalização, pontuação, filtros e a fila |
 | `src/Atalaia-acoes.js` | Reverter, avisar (com o nível sugerido), notificar vandalismo, patrulhar, agradecer, ignorar e navegar; os diálogos dessas ações |
-| `src/Atalaia-interface.js` | A tela (cheia ou em faixa): lista, ficha da edição, barra de ações, diff, teclado, "Personalizar a barra" e preferências |
+| `src/Atalaia-interface.js` | A tela (cheia ou em faixa): filas em abas e o editor de filas, ficha da edição, barra de ações, diff, teclado, "Personalizar a barra" e preferências |
+| `src/Atalaia-blocos.js` | Os blocos da direita (Usuário, Pontuação, Página, Contribuições, Sessão) e o arranjo deles |
 | `src/Atalaia-ronda.js` | Integração com o Ronda (só age quando ele está instalado) |
 | `src/Atalaia.css` | Estilo, com as variáveis de cor do Codex (modo escuro) |
 | `ferramentas/` | Lista dos arquivos (`arquivos.js`), verificação, geração das páginas da wiki, pacote de console, carregamento pelo console, publicação e geração dos ícones |
@@ -45,6 +46,7 @@ Precisa do [Node.js](https://nodejs.org/) 18 ou mais novo: `npm install`.
 | `tests/acoes.test.js` | Plano de reversão, nível de aviso (marcas do Ronda e resumos), texto do aviso igual ao do Ronda, pedido de notificação, rollback × desfazer, reverter e avisar no nível seguinte, notificar depois do terceiro aviso, simulação, preferências |
 | `tests/interface.test.js` | Tela só na página certa, fila e diff, navegação, atalhos, ignorar, "Personalizar a barra", aviso de edição desatualizada, preferências |
 | `tests/ronda.test.js` | Sem o Ronda; com um Ronda falso (ícones, modo "barra do Ronda", Avisar do Ronda, botão no carregador, faixa); com o código real do Ronda, se ele estiver em `../ronda/src` ou em `RONDA_SRC` |
+| `tests/recursos.test.js` | Conferência ao abrir e edições compactadas, filtros finos, "Reverter e avisar" com WP:AU e boas-vindas, sugestão de bloqueio e bloqueio (também com os limites de reversor), boa edição, várias filas e o editor, blocos (perfil na pontuação, sessão com desfazer, fechar, reabrir e reordenar) |
 | `tests/desktop.test.js` | Script injetado pelo aplicativo de desktop |
 
 O aplicativo de desktop tem também um teste em Rust (`cd desktop/src-tauri && cargo test`).
@@ -90,7 +92,7 @@ No computador: `WIKI_BOT_USER=… WIKI_BOT_PASSWORD=… npm run publicar` (com `
 2. Em `MediaWiki:Gadgets-definition`, nesta ordem:
 
    ```
-   * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-ronda.js|Atalaia.css
+   * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-ronda.js|Atalaia.css
    ```
 
 3. Crie `MediaWiki:Gadget-Atalaia` com a descrição exibida nas preferências. O Atalaia inicia sozinho quando o documento fica pronto; na página Especial:Página em branco/Atalaia, monta a tela.

@@ -27,46 +27,68 @@ O '''aplicativo de desktop''' abre a mesma tela numa janela própria, com notifi
 == Como usar ==
 === A tela ===
 O Atalaia ocupa a janela inteira, como um aplicativo (o botão '''Wikipédia''', no canto, volta para a wiki).
-* À esquerda, a '''fila''': cada edição em duas linhas (a página; o usuário, os bytes e a hora), com uma faixa de cor pelo risco: vermelha, amarela ou cinza. A edição aberta fica no topo, marcada. Passe o mouse para ver a pontuação e os motivos.
-* À direita, a '''ficha''' da edição aberta (página, bytes, ORES, risco, usuário, tipo de conta, número de edições, nível do último aviso, resumo e etiquetas), a '''barra de ícones''' e o '''diff''', lado a lado ou unificado (escolha acima do diff).
-* No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), '''Personalizar a barra''', '''Preferências''' e o '''tema''' (automático, como na wiki, claro ou escuro).
-* No rodapé: quantas edições estão na fila e quantas você analisou, reverteu e avisou nesta sessão.
+* À esquerda, as '''filas''', em abas: cada edição em duas linhas (a página; o usuário, os bytes e a hora), com uma faixa de cor pelo risco: vermelha, amarela ou cinza. A edição aberta fica no topo, marcada.
+* No centro, a '''ficha''' da edição aberta (página, bytes, ORES, risco, usuário, nível do último aviso, resumo e etiquetas), a '''barra de ícones''' e o '''diff''', lado a lado ou unificado.
+* À direita, os '''blocos''': Usuário, Pontuação, Página, Contribuições e Sessão (veja abaixo).
+* No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), '''Blocos''', '''Personalizar a barra''', '''Preferências''' e o '''tema''' (automático, como na wiki, claro ou escuro).
+* No rodapé: quantas edições estão na fila e quantas você analisou, reverteu, avisou e pulou nesta sessão.
 
-A fila se atualiza sozinha a cada poucos segundos. A edição mais suspeita abre sozinha quando a tela está vazia; depois de agir, o Atalaia passa para a próxima.
+Ao abrir uma edição, o Atalaia confere o histórico da página: se alguém já editou depois (por exemplo, já reverteu), ela é pulada. Várias edições seguidas do mesmo usuário viram uma só, com o diff de todas, inclusive as que ele fez antes de a fila começar.
+
+=== Filas ===
+De fábrica há quatro filas: '''Mudanças recentes''', '''IPs e novatos''', '''Páginas novas''' e '''Páginas vigiadas'''. Clique numa aba para trocar; o número é quantas edições estão nela. O '''+''' cria uma fila nova; o funil (ou um clique duplo na aba) edita a fila:
+* '''Fonte''': mudanças recentes, páginas novas ou as suas páginas vigiadas; domínios; só não patrulhadas; excluir as autopatrulhadas; páginas novas, robôs e as suas edições.
+* '''De quem''': todos, só IPs, só contas temporárias, só contas registradas ou novatos; só (ou nunca) usuários de certos grupos, como ''extendedconfirmed'' ou ''autoreviewer''; número de edições; idade da conta.
+* '''O quê''': dano provável mínimo pelo ORES, bytes mudados, etiquetas (com ou sem ''mw-blank'', ''mw-replace''…) e títulos (expressões regulares).
+* '''Ordem''': pontuação mínima e ordem (mais suspeitas ou mais recentes primeiro).
 
 === Pontuação ===
-A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é IP, conta temporária ou conta nova, os avisos que ele já recebeu, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. Passe o mouse sobre a pontuação para ver os motivos.
-
-Várias edições seguidas do mesmo usuário na mesma página viram uma entrada só, com o diff de todas. Se outra pessoa editar a página, a entrada sai da fila; se for a edição que está aberta, a ficha avisa.
+A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é IP, conta temporária ou conta nova, os avisos que ele já recebeu, se está ou já foi bloqueado, quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
 
 === Ações e teclas ===
 {| class="wikitable"
 ! Ação !! Tecla !! O que faz
 |-
-| Reverter vandalismo e avisar || Q || Reverte (com a reversão rápida, se você tiver o direito) e deixa o aviso de vandalismo no nível seguinte. Depois do terceiro aviso, abre a notificação de vandalismo.
+| Reverter vandalismo e avisar || Q || Reverte (com a reversão rápida, se você tiver o direito) e deixa o aviso de vandalismo no nível seguinte.
+|-
+| Reverter e avisar… || E || Abre a lista de avisos de [[WP:AU]] (testes, remoção de conteúdo, spam, sem fontes, BPV…): escolha com o mouse ou com as teclas 1 a 9. Reverte e avisa no nível seguinte daquela série.
 |-
 | Reverter || R || Desfaz as edições do usuário até a última versão de outra pessoa, sem avisar.
 |-
 | Reverter (boa-fé) || G || Pede o motivo e reverte com um resumo de boa-fé.
 |-
-| Avisar || W || Escolha o aviso; o nível sugerido já vem marcado.
+| Avisar || W || Escolha o aviso (agrupado como em [[WP:AU]]); o nível sugerido já vem marcado.
 |-
 | Notificar vandalismo || V || Faz o pedido em [[WP:Pedidos/Notificações de vandalismo]].
+|-
+| Bloquear || K || Para quem pode bloquear.
+|-
+| Boa edição || A || Marca como patrulhada, agradece e vai para a próxima.
 |-
 | Marcar como patrulhada || P || Para quem pode patrulhar.
 |-
 | Agradecer || T || Envia um agradecimento pela edição.
 |-
-| Ignorar usuário || I || Põe o usuário na lista branca: as edições dele não entram mais na fila.
+| Ignorar usuário || I || Põe o usuário na lista branca: as edições dele não entram mais nas filas.
 |-
 | Anterior / Próxima || ← / → || Anda pelo que você já viu e pela fila.
 |-
 | Página, histórico, contribuições || O, H, C || Abrem em outra aba.
 |-
-| Pausar || Espaço || Para e retoma a fila.
+| Pausar || Espaço || Para e retoma as filas.
 |}
 
-O Atalaia não reverte se outra pessoa editou a página depois da edição em análise, e não repete um aviso deixado nas últimas 24 horas.
+* No '''primeiro aviso''' a um usuário (nível 1, sem página de discussão), as boas-vindas ({{tl|bv}}) vão junto, como pede [[WP:AU]].
+* Se o usuário '''já recebeu o último aviso''' (nível 3), o Atalaia não avisa de novo: sugere o '''bloqueio''' (para quem pode bloquear) ou a '''notificação de vandalismo'''. O bloqueio pode notificar o usuário na discussão, com a predefinição da mesma série.
+* O Atalaia não reverte se outra pessoa editou a página depois da edição em análise, e não repete um aviso deixado nas últimas 24 horas.
+
+=== Blocos ===
+Os blocos da direita podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título) e '''redimensionados''' (arraste a divisória entre eles, ou a borda esquerda da coluna). O arranjo fica salvo.
+* '''Usuário''': conta, edições, grupos, bloqueio atual e anteriores, quantas das últimas edições foram revertidas, registros no filtro de abusos e os avisos recentes.
+* '''Pontuação''': por que a edição tem aquela pontuação.
+* '''Página''': proteção, vigilantes, criação e as últimas edições.
+* '''Contribuições do usuário''': as últimas, com as revertidas riscadas.
+* '''Sessão''': o que você fez, com '''desfazer''' para as edições e '''desbloquear''' para os bloqueios.
 
 === Personalizar a barra ===
 Em '''Personalizar a barra''' você escolhe quais ícones aparecem, a ordem (com as setas), se o nome de cada ação aparece junto do ícone e as teclas de atalho (clique no campo e aperte a tecla). '''Restaurar o padrão''' volta tudo ao início.
@@ -75,7 +97,8 @@ Em '''Personalizar a barra''' você escolhe quais ícones aparecem, a ordem (com
 O Atalaia e o [[Usuário:Little Sunshine/Ronda|Ronda]] funcionam sozinhos, mas se completam quando os dois estão instalados:
 * '''Botão Atalaia na barra do Ronda''': em qualquer página, abre a fila logo abaixo da barra, numa versão compacta da tela. O ícone de tela cheia leva à página do Atalaia.
 * '''Ícones do Ronda no Atalaia''': em ''Personalizar a barra'', os botões do Ronda (Informações, Manutenção, Propor eliminação, Bloquear…) aparecem junto das ações do Atalaia, como ícones, e valem para a edição em análise, como num diff. Marque os que quiser.
-* '''Barra do Ronda no Atalaia''': em ''Personalizar a barra'', escolha ''Barra do Ronda'' para usar a barra dele no lugar dos ícones.
+* '''Barra do Ronda no Atalaia''': em ''Personalizar a barra'', escolha ''Barra do Ronda'' para usar a barra dele no lugar dos ícones. Ela aparece como em qualquer página, com o visual normal da wiki.
+* '''Bloquear''': quem pode bloquear usa o Bloquear do Ronda, com todas as opções dele.
 * '''Avisar do Ronda''': por padrão, o Atalaia usa o Avisar do Ronda (catálogo completo, prévia e pedidos) quando ele está instalado.
 * '''Avisos reconhecidos''': as duas ferramentas usam os mesmos resumos e a mesma marca oculta, então cada uma sabe o nível dos avisos deixados pela outra.
 
@@ -83,8 +106,8 @@ A barra do Ronda dentro do Atalaia precisa do Ronda 0.7.25 ou mais novo.
 
 == Preferências ==
 Ficam salvas na sua conta e valem em qualquer navegador:
-* '''Fila''': intervalo entre as consultas, domínios, de quem são as edições (todos, só IPs, só contas, ou IPs e contas novas), só não patrulhadas, páginas novas, robôs, as suas edições, pontuação mínima e notificação do sistema a partir de uma pontuação.
-* '''Ações''': ir para a próxima depois de agir, patrulhar ao reverter, o que fazer depois de reverter vandalismo (avisar sozinho, abrir o diálogo ou nada) e as confirmações dos avisos.
+* '''Fila''': intervalo entre as consultas, edições por consulta, até quantas edições uma conta é "nova", pular edições já superadas e notificação do sistema a partir de uma pontuação. Os filtros de cada fila ficam no editor da fila.
+* '''Ações''': ir para a próxima depois de agir, patrulhar ao reverter, o que fazer depois de reverter vandalismo (avisar sozinho, abrir o diálogo ou nada), boas-vindas no primeiro aviso, sugerir o bloqueio, as confirmações dos avisos e o que a "Boa edição" faz.
 * '''Ronda''': integrar, usar o Avisar do Ronda e o botão na barra dele.
 * '''Geral''': modo de simulação e a lista branca.
 

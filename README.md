@@ -2,7 +2,7 @@
 
 Versão **0.1.0** — veja o [histórico de versões](CHANGELOG.md).
 
-Patrulha de **mudanças recentes em tempo real** para a **Wikipédia em português**, no estilo do [Huggle](https://www.mediawiki.org/wiki/Huggle) e do [RTRC](https://meta.wikimedia.org/wiki/User:Krinkle/Tools/Real-Time_Recent_Changes). Uma fila ao vivo, ordenada pela pontuação de cada edição (ORES, tipo de conta, avisos já recebidos, remoções grandes, etiquetas), com o diff e uma barra de ações em ícones: reverter e avisar, reverter de boa-fé, avisar com o nível sugerido, notificar vandalismo, patrulhar, agradecer e ignorar, tudo com teclas de atalho.
+Patrulha de **mudanças recentes em tempo real** para a **Wikipédia em português**, no estilo do [Huggle](https://www.mediawiki.org/wiki/Huggle) e do [RTRC](https://meta.wikimedia.org/wiki/User:Krinkle/Tools/Real-Time_Recent_Changes). Filas ao vivo, em abas e com filtros próprios, ordenadas pela pontuação de cada edição (ORES, tipo de conta, avisos e bloqueios anteriores, edições revertidas, filtro de abusos, etiquetas), com o diff, uma barra de ações em ícones (reverter e avisar com os avisos de WP:AU, avisar no nível sugerido, notificar ou bloquear, boa edição, patrulhar, agradecer, ignorar), teclas de atalho e blocos à direita, como os do Huggle: usuário, pontuação, página, contribuições e a sessão, com desfazer.
 
 O Atalaia funciona sozinho e se **integra ao [Ronda](https://github.com/eduardogott/Ronda)**: com os dois instalados, os módulos do Ronda viram ícones na barra do Atalaia (ou a própria barra do Ronda fica no lugar dos ícones), o Avisar do Ronda pode substituir o do Atalaia, e a barra do Ronda ganha o botão **Atalaia**, que abre a fila logo abaixo dela, em qualquer página.
 

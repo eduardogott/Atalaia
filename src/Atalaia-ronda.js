@@ -153,6 +153,30 @@ function montarBarra( $c, item, oculta ) {
 	$c.toggleClass( 'atalaia-ronda-oculta', !!oculta );
 }
 
+/**
+ * Abre um módulo do Ronda (ex.: 'bloqueio') para a edição em análise.
+ * @return {boolean} false se o Ronda não estiver ativo ou o módulo não valer para a edição
+ */
+function abrirModulo( item, id ) {
+	var m = ativo() && R().getModule ? R().getModule( id ) : null,
+		ctx;
+
+	if ( !m ) {
+		return false;
+	}
+	ctx = contexto( item );
+	try {
+		if ( !m.isAvailable( ctx ) ) {
+			return false;
+		}
+	} catch ( e ) {
+		return false;
+	}
+	usarContexto( ctx );
+	m.open( ctx );
+	return true;
+}
+
 /** Abre o Avisar do Ronda para o usuário da edição, com um aviso já marcado */
 function abrirAvisar( item, pre ) {
 	var ctx = $.extend( contexto( item ), pre ? { preselect: pre } : {} );
@@ -182,6 +206,7 @@ atalaia.ronda = {
 	acoes: acoes,
 	montarBarra: montarBarra,
 	abrirAvisar: abrirAvisar,
+	abrirModulo: abrirModulo,
 	abrirFaixa: abrirFaixa
 };
 

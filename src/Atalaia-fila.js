@@ -24,48 +24,57 @@
  * ================================================================== */
 
 /**
- * Parâmetros de list=recentchanges para a configuração da fila.
- * @param {Object} cfg atalaia.config.fila
- * @param {Object} opts { patrol: boolean, eu: string, desde: timestamp|null, ores: boolean }
+ * Parâmetros da consulta de uma fila.
+ * Fontes: 'recentes' (list=recentchanges), 'novas' (só criação de páginas) e
+ * 'vigiadas' (list=watchlist, as páginas vigiadas de quem usa).
+ * @param {Object} def Definição da fila (atalaia.config.filas[ n ]): fonte, dominios,
+ *   usuarios, naoPatrulhadas, excluirAutopatrulhadas, robos, proprias, novas
+ * @param {Object} opts { patrol: boolean, eu: string, desde: timestamp|null, ores: boolean, limite: número }
  */
-function parametros( cfg, opts ) {
-	var show = [],
+function parametros( def, opts ) {
+	var vigiadas = def.fonte === 'vigiadas',
+		x = vigiadas ? 'wl' : 'rc',
+		show = [],
 		p = {
 			action: 'query',
-			list: 'recentchanges',
-			rcprop: 'title|ids|sizes|flags|user|timestamp|comment|parsedcomment|tags' +
-				( opts.ores !== false ? '|oresscores' : '' ) + ( opts.patrol ? '|patrolled' : '' ),
-			rctype: cfg.novas ? 'edit|new' : 'edit',
-			rclimit: Math.max( 1, Math.min( 500, Number( cfg.limite ) || 100 ) ),
-			rcdir: 'older'
+			list: vigiadas ? 'watchlist' : 'recentchanges'
 		},
-		dominios = [].concat( cfg.dominios === undefined ? [] : cfg.dominios )
+		dominios = [].concat( def.dominios === undefined || def.dominios === null ? [] : def.dominios )
 			.join( '|' ).split( '|' ).filter( function ( d ) {
 				return String( d ).trim() !== '';
 			} );
 
+	p[ x + 'prop' ] = ( vigiadas ? 'ids|title|flags|user|timestamp|comment|parsedcomment|sizes|tags' :
+		'title|ids|sizes|flags|user|timestamp|comment|parsedcomment|tags' ) +
+		( opts.ores !== false ? '|oresscores' : '' ) + ( opts.patrol ? ( vigiadas ? '|patrol' : '|patrolled' ) : '' );
+	p[ x + 'type' ] = def.fonte === 'novas' ? 'new' : def.novas === false ? 'edit' : 'edit|new';
+	p[ x + 'limit' ] = Math.max( 1, Math.min( 500, Number( opts.limite || def.limite ) || 100 ) );
+	p[ x + 'dir' ] = 'older';
 	if ( dominios.length ) {
-		p.rcnamespace = dominios.join( '|' );
+		p[ x + 'namespace' ] = dominios.join( '|' );
 	}
-	if ( !cfg.robos ) {
+	if ( !def.robos ) {
 		show.push( '!bot' );
 	}
-	if ( cfg.naoPatrulhadas && opts.patrol ) {
+	if ( def.naoPatrulhadas && opts.patrol ) {
 		show.push( '!patrolled' );
 	}
-	if ( cfg.usuarios === 'anonimos' ) {
+	if ( def.excluirAutopatrulhadas && opts.patrol ) {
+		show.push( '!autopatrolled' );
+	}
+	if ( def.usuarios === 'anonimos' ) {
 		show.push( 'anon' );
-	} else if ( cfg.usuarios === 'registrados' ) {
+	} else if ( def.usuarios === 'registrados' ) {
 		show.push( '!anon' );
 	}
 	if ( show.length ) {
-		p.rcshow = show.join( '|' );
+		p[ x + 'show' ] = show.join( '|' );
 	}
-	if ( !cfg.proprias && opts.eu ) {
-		p.rcexcludeuser = opts.eu;
+	if ( !def.proprias && opts.eu ) {
+		p[ x + 'excludeuser' ] = opts.eu;
 	}
 	if ( opts.desde ) {
-		p.rcend = opts.desde;
+		p[ x + 'end' ] = opts.desde;
 	}
 	return p;
 }
@@ -112,7 +121,7 @@ function normalizar( rc ) {
 		ores: { dano: prob( rc.oresscores, 'damaging' ), boaFe: prob( rc.oresscores, 'goodfaith' ) },
 		contagem: 1,
 		revids: [ rc.revid ],
-		rcids: [ rc.rcid ]
+		rcids: rc.rcid ? [ rc.rcid ] : []
 	};
 }
 
@@ -121,88 +130,232 @@ function pct( p ) {
 }
 
 /**
- * Pontuação de uma edição (maior = mais suspeita) e os motivos, para mostrar.
+ * Pontuação de uma edição (maior = mais suspeita), com o detalhe de cada parcela.
  * @param {Object} item
  * @param {Object|null} info { editcount, registration, groups } da conta, se conhecida
  * @param {Object} pesos atalaia.config.pontuacao
  * @param {number} [nivel] Maior nível de aviso já recebido (0 = nenhum)
  * @param {number} [novato] Limite de edições de uma conta novata
- * @return {Object} { pontos, motivos: [ texto ] }
+ * @param {Object} [perfil] Histórico do usuário (atalaia.perfis): { bloqueios, bloqueado, revertidas, filtros }
+ * @return {Object} { pontos, motivos: [ texto ], detalhes: [ { texto, pontos } ] }
  */
-function pontuar( item, info, pesos, nivel, novato ) {
+function pontuar( item, info, pesos, nivel, novato, perfil ) {
 	var p = 0,
 		motivos = [],
+		detalhes = [],
 		etq = pesos.etiquetas || {};
 
-	if ( item.ores.dano !== null ) {
-		p += item.ores.dano * pesos.dano;
-		if ( item.ores.dano >= 0.5 ) {
-			motivos.push( atalaia.msg( 'fila-motivo-dano', pct( item.ores.dano ) ) );
+	function soma( valor, texto, motivo ) {
+		valor = Math.round( valor );
+		if ( !valor ) {
+			return;
 		}
+		p += valor;
+		detalhes.push( { texto: texto, pontos: valor } );
+		if ( motivo ) {
+			motivos.push( texto );
+		}
+	}
+
+	if ( item.ores.dano !== null ) {
+		soma( item.ores.dano * pesos.dano, atalaia.msg( 'fila-motivo-dano', pct( item.ores.dano ) ), item.ores.dano >= 0.5 );
 	}
 	if ( item.ores.boaFe !== null ) {
-		p += ( 1 - item.ores.boaFe ) * pesos.maFe;
-		if ( item.ores.boaFe < 0.5 ) {
-			motivos.push( atalaia.msg( 'fila-motivo-ma-fe', pct( 1 - item.ores.boaFe ) ) );
-		}
+		soma( ( 1 - item.ores.boaFe ) * pesos.maFe, atalaia.msg( 'fila-motivo-ma-fe', pct( 1 - item.ores.boaFe ) ), item.ores.boaFe < 0.5 );
 	}
 	if ( item.anonimo ) {
-		p += pesos.anonimo;
-		motivos.push( atalaia.msg( 'fila-motivo-ip' ) );
+		soma( pesos.anonimo, atalaia.msg( 'fila-motivo-ip' ), true );
 	} else if ( item.temporario ) {
-		p += pesos.temporario;
-		motivos.push( atalaia.msg( 'fila-motivo-temporario' ) );
+		soma( pesos.temporario, atalaia.msg( 'fila-motivo-temporario' ), true );
 	} else if ( info && typeof info.editcount === 'number' && info.editcount <= ( novato === undefined ? 50 : novato ) ) {
-		p += pesos.novato;
-		motivos.push( atalaia.msg( 'fila-motivo-novato', info.editcount ) );
+		soma( pesos.novato, atalaia.msg( 'fila-motivo-novato', info.editcount ), true );
 	}
 	if ( nivel > 0 ) {
-		p += nivel * pesos.aviso;
-		motivos.push( atalaia.msg( 'fila-motivo-avisado', nivel ) );
+		soma( nivel * pesos.aviso, atalaia.msg( 'fila-motivo-avisado', nivel ), true );
+	}
+	if ( perfil ) {
+		if ( perfil.bloqueado ) {
+			soma( pesos.bloqueado || 0, atalaia.msg( 'fila-motivo-bloqueado' ), true );
+		}
+		if ( perfil.bloqueios ) {
+			soma( Math.min( perfil.bloqueios, 3 ) * ( pesos.bloqueio || 0 ), atalaia.msg( 'fila-motivo-bloqueios', perfil.bloqueios ), true );
+		}
+		if ( perfil.revertidas >= 0.2 ) {
+			soma( perfil.revertidas * ( pesos.revertidas || 0 ), atalaia.msg( 'fila-motivo-revertidas', pct( perfil.revertidas ) ), true );
+		}
+		if ( perfil.filtros ) {
+			soma( Math.min( perfil.filtros, 5 ) * ( pesos.filtro || 0 ), atalaia.msg( 'fila-motivo-filtros', perfil.filtros ), true );
+		}
 	}
 	if ( item.delta <= -500 ) {
-		p += pesos.remocao;
-		motivos.push( atalaia.msg( 'fila-motivo-remocao', -item.delta ) );
+		soma( pesos.remocao, atalaia.msg( 'fila-motivo-remocao', -item.delta ), true );
 	}
 	if ( item.novo ) {
-		p += pesos.nova;
+		soma( pesos.nova, atalaia.msg( 'fila-motivo-nova' ), false );
 	}
 	item.etiquetas.forEach( function ( t ) {
 		if ( typeof etq[ t ] === 'number' ) {
-			p += etq[ t ];
-			if ( etq[ t ] >= 10 ) {
-				motivos.push( atalaia.msg( 'fila-motivo-etiqueta', t ) );
-			}
+			soma( etq[ t ], atalaia.msg( 'fila-motivo-etiqueta', t ), etq[ t ] >= 10 );
 		}
 	} );
 
-	return { pontos: Math.max( 0, Math.round( p ) ), motivos: motivos };
+	return { pontos: Math.max( 0, Math.round( p ) ), motivos: motivos, detalhes: detalhes };
+}
+
+/** Lista de textos (vírgulas, quebras de linha ou |) normalizada, em minúsculas */
+function lista( v ) {
+	return ( Array.isArray( v ) ? v : String( v || '' ).split( /[\n,|]/ ) ).map( function ( x ) {
+		return String( x ).trim().toLowerCase();
+	} ).filter( Boolean );
+}
+
+function regex( texto ) {
+	if ( !texto ) {
+		return null;
+	}
+	try {
+		return new RegExp( texto, 'i' );
+	} catch ( e ) {
+		return null;
+	}
 }
 
 /**
  * A edição entra na fila? (filtros que a API não faz sozinha)
  * @param {Object} item
- * @param {Object|null} info
- * @param {Object} cfg atalaia.config.fila
- * @param {Object} opts { eu, listaBranca: [] }
+ * @param {Object|null} info Dados da conta (null para IPs e contas temporárias)
+ * @param {Object} def Definição da fila. Além dos filtros da consulta: novato (limite de
+ *   edições de "novatos"), gruposIncluir / gruposExcluir, edicoesMin / edicoesMax,
+ *   idadeMax (dias), oresMin (%), deltaMin / deltaMax (bytes), etiquetasIncluir /
+ *   etiquetasExcluir, tituloIncluir / tituloExcluir (expressões regulares)
+ * @param {Object} opts { eu, listaBranca: [], agora }
  */
-function passa( item, info, cfg, opts ) {
+function passa( item, info, def, opts ) {
+	var grupos = info ? ( info.groups || [] ).map( function ( g ) {
+			return g.toLowerCase();
+		} ) : [ '*' ],
+		edicoes = info && typeof info.editcount === 'number' ? info.editcount : 0,
+		incluir = lista( def.gruposIncluir ),
+		excluir = lista( def.gruposExcluir ),
+		etqIn = lista( def.etiquetasIncluir ),
+		etqOut = lista( def.etiquetasExcluir ),
+		etiquetas = item.etiquetas.map( function ( t ) {
+			return t.toLowerCase();
+		} ),
+		reIn = regex( def.tituloIncluir ),
+		reOut = regex( def.tituloExcluir ),
+		temInfo = !!info && typeof info.editcount === 'number',
+		idade;
+
 	if ( !item.revid || item.oculto ) {
 		return false;
 	}
-	if ( !cfg.proprias && item.usuario === opts.eu ) {
+	if ( !def.proprias && item.usuario === opts.eu ) {
 		return false;
 	}
-	if ( !cfg.robos && item.robo ) {
+	if ( !def.robos && item.robo ) {
 		return false;
 	}
 	if ( ( opts.listaBranca || [] ).indexOf( item.usuario ) !== -1 ) {
 		return false;
 	}
-	if ( cfg.usuarios === 'novatos' && !item.anonimo && !item.temporario ) {
-		return !!info && typeof info.editcount === 'number' && info.editcount <= cfg.novato;
+	if ( def.usuarios === 'novatos' && !item.anonimo && !item.temporario &&
+		!( temInfo && info.editcount <= ( def.novato === undefined ? 50 : def.novato ) ) ) {
+		return false;
+	}
+	if ( def.usuarios === 'temporarios' && !item.temporario ) {
+		return false;
+	}
+	// Grupos (IPs e contas temporárias contam como "*")
+	if ( incluir.length && !incluir.some( function ( g ) {
+		return grupos.indexOf( g ) !== -1;
+	} ) ) {
+		return false;
+	}
+	if ( excluir.length && excluir.some( function ( g ) {
+		return grupos.indexOf( g ) !== -1;
+	} ) ) {
+		return false;
+	}
+	if ( typeof def.edicoesMin === 'number' && edicoes < def.edicoesMin ) {
+		return false;
+	}
+	if ( typeof def.edicoesMax === 'number' && def.edicoesMax >= 0 && edicoes > def.edicoesMax && ( temInfo || !item.anonimo ) ) {
+		return false;
+	}
+	if ( typeof def.idadeMax === 'number' && def.idadeMax > 0 && info && info.registration ) {
+		idade = ( ( opts.agora || Date.now() ) - Date.parse( info.registration ) ) / 864e5;
+		if ( idade > def.idadeMax ) {
+			return false;
+		}
+	}
+	if ( typeof def.oresMin === 'number' && def.oresMin > 0 && ( item.ores.dano === null || item.ores.dano * 100 < def.oresMin ) ) {
+		return false;
+	}
+	if ( typeof def.deltaMin === 'number' && item.delta < def.deltaMin ) {
+		return false;
+	}
+	if ( typeof def.deltaMax === 'number' && item.delta > def.deltaMax ) {
+		return false;
+	}
+	if ( etqIn.length && !etqIn.some( function ( t ) {
+		return etiquetas.indexOf( t ) !== -1;
+	} ) ) {
+		return false;
+	}
+	if ( etqOut.length && etqOut.some( function ( t ) {
+		return etiquetas.indexOf( t ) !== -1;
+	} ) ) {
+		return false;
+	}
+	if ( reIn && !reIn.test( item.pagina ) ) {
+		return false;
+	}
+	if ( reOut && reOut.test( item.pagina ) ) {
+		return false;
 	}
 	return true;
+}
+
+/**
+ * Confere a edição contra o histórico atual da página, logo antes de mostrá-la.
+ * @param {Object} item
+ * @param {Array} revs Revisões da página, da mais nova para a mais antiga ({ revid, user, size })
+ * @return {Object} { estado: 'atual' | 'superada' | 'apagada', por, item }
+ *   'atual': o item volta compactado, cobrindo todas as edições seguidas do usuário
+ *   (da primeira, que pode ser anterior à fila, até a mais nova), como na reversão;
+ *   'superada': alguém editou depois (por = quem); 'apagada': a página não existe mais.
+ */
+function conferir( item, revs ) {
+	var n = 0,
+		base, novo;
+
+	if ( !revs || !revs.length ) {
+		return { estado: 'apagada', item: item };
+	}
+	if ( revs[ 0 ].user !== item.usuario || revs[ 0 ].revid < item.revid ) {
+		return { estado: 'superada', por: revs[ 0 ].user || '?', item: item };
+	}
+	while ( n < revs.length && revs[ n ].user === item.usuario ) {
+		n++;
+	}
+	base = revs[ n ] || null;
+	novo = $.extend( {}, item, {
+		revid: revs[ 0 ].revid,
+		oldRevid: base ? base.revid : ( n >= revs.length && revs.length < 50 ? 0 : item.oldRevid ),
+		novo: !base && revs.length < 50 ? true : item.novo,
+		contagem: Math.max( n, item.contagem || 1 ),
+		revids: revs.slice( 0, n ).map( function ( r ) {
+			return r.revid;
+		} ).reverse()
+	} );
+	if ( typeof revs[ 0 ].size === 'number' && base && typeof base.size === 'number' ) {
+		novo.delta = revs[ 0 ].size - base.size;
+	} else if ( typeof revs[ 0 ].size === 'number' && novo.novo ) {
+		novo.delta = revs[ 0 ].size;
+	}
+	novo.edicoes = revs.slice( 0, n );
+	return { estado: 'atual', item: novo };
 }
 
 /** Junta duas edições seguidas do mesmo usuário na mesma página (b é a mais nova) */
@@ -250,7 +403,8 @@ function corrigirOres( item ) {
 function Fila( opts ) {
 	this.opts = $.extend( { ordem: 'pontuacao', maximo: 300, minimo: 0 }, opts );
 	this.itens = [];
-	this.vistos = {};
+	// Versões já vistas; várias filas podem dividir o mesmo objeto (opts.vistos)
+	this.vistos = this.opts.vistos || {};
 }
 
 Fila.prototype.posicao = function ( pagina ) {
@@ -394,9 +548,11 @@ function usuarios( nomes ) {
 }
 
 /**
- * Consulta periódica às mudanças recentes.
+ * Consulta periódica às mudanças recentes (ou às páginas vigiadas) de uma fila.
  * @param {Function} aoChegar function ( itens normalizados, com .info )
- * @param {Object} [opts] { erro: function ( mensagem ) }
+ * @param {Object} [opts] { def: definição da fila (padrão: atalaia.config.fila),
+ *   fator: function () → multiplicador do intervalo (filas em segundo plano consultam
+ *   mais devagar), erro: function ( mensagem ), ok: function () }
  */
 function Consulta( aoChegar, opts ) {
 	this.aoChegar = aoChegar;
@@ -423,6 +579,14 @@ Consulta.prototype.parar = function () {
 	clearTimeout( this.timer );
 };
 
+/** Consulta já (ex.: ao trocar de aba), em vez de esperar o intervalo */
+Consulta.prototype.agora = function () {
+	clearTimeout( this.timer );
+	if ( !this.parada && !this.pausada ) {
+		this.ciclo();
+	}
+};
+
 Consulta.prototype.pausar = function ( valor ) {
 	this.pausada = valor === undefined ? !this.pausada : !!valor;
 	if ( !this.pausada && !this.parada ) {
@@ -435,7 +599,8 @@ Consulta.prototype.pausar = function ( valor ) {
 Consulta.prototype.agendar = function () {
 	var self = this,
 		espera = Math.max( 3, Number( atalaia.config.fila.intervalo ) || 8 ) * 1000 *
-			( this.falhas ? Math.min( Math.pow( 2, this.falhas ), 8 ) : 1 );
+			( this.falhas ? Math.min( Math.pow( 2, this.falhas ), 8 ) : 1 ) *
+			( this.opts.fator ? this.opts.fator() : 1 );
 
 	clearTimeout( this.timer );
 	if ( !this.parada ) {
@@ -475,21 +640,23 @@ Consulta.prototype.ciclo = function () {
 /** Uma consulta: as edições novas desde a última, normalizadas e com os dados das contas */
 Consulta.prototype.buscar = function () {
 	var self = this,
-		cfg = atalaia.config.fila,
-		params = parametros( cfg, {
+		params = parametros( this.opts.def || atalaia.config.fila, {
 			patrol: atalaia.can( 'patrol' ),
 			eu: mw.config.get( 'wgUserName' ),
 			desde: this.desde,
-			ores: this.ores
+			ores: this.ores,
+			limite: atalaia.config.fila.limite
 		} );
 
 	return atalaia.api.get( params ).then( function ( d ) {
-		var lista = ( d.query && d.query.recentchanges ) || [],
+		var lista = ( d.query && ( d.query.recentchanges || d.query.watchlist ) ) || [],
 			itens = [];
 
 		lista.forEach( function ( rc ) {
-			if ( !self.rcids[ rc.rcid ] ) {
-				self.rcids[ rc.rcid ] = true;
+			var chave = rc.rcid || ( 'r' + rc.revid );
+
+			if ( !self.rcids[ chave ] ) {
+				self.rcids[ chave ] = true;
 				itens.push( normalizar( rc ) );
 			}
 			if ( !self.desde || rc.timestamp > self.desde ) {
@@ -521,6 +688,7 @@ atalaia.fila = {
 	normalizar: normalizar,
 	pontuar: pontuar,
 	passa: passa,
+	conferir: conferir,
 	juntar: function ( a, b ) {
 		return corrigirOres( juntar( a, b ) );
 	},

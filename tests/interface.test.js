@@ -72,7 +72,7 @@ test( 'fila ordenada pela pontuação; a mais suspeita abre sozinha, com o diff'
 
 	// Próxima: a página nova mostra o texto da primeira versão
 	app.proxima();
-	await amb.esperar( 20 );
+	await amb.ate( () => $( '.atalaia-novo' ).length > 0 );
 	assert.strictEqual( app.atual.pagina, '<b>Página nova</b>' );
 	assert.strictEqual( $( '.atalaia-cab-titulo' ).text(), '<b>Página nova</b>' );
 	assert.strictEqual( $( '.atalaia-novo' ).length, 1 );
@@ -102,7 +102,7 @@ test( 'atalhos de teclado (fora de campos de texto) e ações da barra', async (
 	assert.strictEqual( amb.calls[ 0 ].action, 'edit' );
 	assert.strictEqual( amb.calls[ 0 ].undo, 101 );
 	// Depois de reverter, vai para a próxima e marca como patrulhada (undo não patrulha sozinho)
-	assert.ok( amb.calls.some( ( c ) => c.action === 'patrol' && c.rcid === 1 ) );
+	assert.ok( amb.calls.some( ( c ) => c.action === 'patrol' && c.revid === 101 ) );
 	assert.strictEqual( amb.A.app.atual.pagina, '<b>Página nova</b>' );
 
 	// Numa caixa de texto, a tecla não vale
@@ -157,7 +157,7 @@ test( 'personalizar: ordem, itens escondidos, rótulos e teclas ficam salvos', a
 
 	assert.strictEqual( salvo.barra.rotulos, true );
 	assert.strictEqual( salvo.atalhos.reverter, 'x' );
-	assert.deepStrictEqual( salvo.barra.itens.slice( 0, 4 ).map( ( i ) => i.id ), [ 'reverter-vandalismo', 'reverter', 'avisar', 'reverter-bf' ] );
+	assert.deepStrictEqual( salvo.barra.itens.slice( 0, 5 ).map( ( i ) => i.id ), [ 'reverter-vandalismo', 'reverter-avisar', 'reverter', 'avisar', 'reverter-bf' ] );
 	assert.strictEqual( salvo.barra.itens.find( ( i ) => i.id === 'agradecer' ).ativo, false );
 	assert.strictEqual( $( '.atalaia-botao-agradecer' ).length, 0 );
 	assert.strictEqual( $( '.atalaia-botao-rotulo' ).first().text(), 'Reverter vandalismo e avisar' );
@@ -187,22 +187,29 @@ test( 'edição de outra pessoa na página aberta: aviso de desatualizada', asyn
 	assert.match( amb.$( '.atalaia-status' ).text(), /Reversor editou a página depois desta edição/ );
 } );
 
-test( 'preferências: salvar aplica filtros na hora', async () => {
+test( 'preferências gerais e editor de fila (pontuação mínima por fila)', async () => {
 	const amb = criar( { pagina: APP, rc: varias() } );
 
 	await amb.iniciar();
 	assert.strictEqual( amb.A.app.fila.tamanho(), 2 );
 	amb.A.app.preferencias();
-	const $num = amb.dialogo().find( '.atalaia-linha' ).filter( function () {
-		return /Pontuação mínima/.test( amb.$( this ).text() );
-	} ).find( 'input' );
-
-	$num.val( '80' );
+	amb.dialogo().find( '.atalaia-linha' ).filter( function () {
+		return /Segundos entre as consultas/.test( amb.$( this ).text() );
+	} ).find( 'input' ).val( '20' );
 	amb.botao( 'Salvar' ).trigger( 'click' );
-	await amb.esperar( 10 );
-	assert.strictEqual( amb.A.config.fila.minimo, 80 );
-	assert.strictEqual( amb.A.app.fila.tamanho(), 0 );
-	assert.strictEqual( JSON.parse( amb.salvas.pop()[ 1 ] ).fila.minimo, 80 );
+	assert.strictEqual( amb.A.config.fila.intervalo, 20 );
+
+	amb.A.app.editarFila( 'recentes' );
+	amb.dialogo().find( '[data-campo=minimo]' ).val( '80' );
+	amb.dialogo().find( '[data-campo=gruposExcluir]' ).val( 'autoreviewer, sysop' );
+	amb.botao( 'Salvar' ).trigger( 'click' );
+	const salvo = JSON.parse( amb.salvas.pop()[ 1 ] );
+	const recentes = salvo.filas.find( ( f ) => f.id === 'recentes' );
+
+	assert.strictEqual( recentes.minimo, 80 );
+	assert.deepStrictEqual( recentes.gruposExcluir, [ 'autoreviewer', 'sysop' ] );
+	assert.strictEqual( amb.A.app.filaAtual().def.minimo, 80 );
+	assert.strictEqual( amb.A.app.fila.opts.minimo, 80 );
 } );
 
 test( 'tema: automático segue o modo escuro da wiki; o botão alterna e fica guardado', async () => {

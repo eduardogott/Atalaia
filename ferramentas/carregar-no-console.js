@@ -22,6 +22,7 @@
 			'Atalaia-fila.js',
 			'Atalaia-acoes.js',
 			'Atalaia-interface.js',
+			'Atalaia-blocos.js',
 			'Atalaia-ronda.js'
 		];
 

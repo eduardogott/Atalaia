@@ -3,16 +3,20 @@
  *
  * Operações sobre a edição em análise e o registro das ações da barra:
  * - reverter (rollback para vandalismo, com o direito; senão desfaz até a última
- *   versão de outra pessoa), reverter de boa-fé (pede o motivo);
- * - avisar, com o nível sugerido pelos avisos anteriores. As marcas ocultas e os
- *   resumos são os mesmos do Ronda, e o nível é reconhecido entre as duas
- *   ferramentas; com o Ronda instalado, o Avisar dele pode ser usado no lugar;
- * - notificar vandalismo (WP:Pedidos/Notificações de vandalismo, com o modelo /Padrão);
- * - marcar como patrulhada, agradecer, ignorar o usuário e navegar.
+ *   versão de outra pessoa), reverter de boa-fé (pede o motivo) e "Reverter e avisar"
+ *   com um aviso escolhido da lista de WP:AU (menu, teclas 1–9);
+ * - avisar, com o nível sugerido pelos avisos anteriores e as boas-vindas no
+ *   primeiro aviso. As marcas ocultas e os resumos são os mesmos do Ronda; com o
+ *   Ronda instalado, o Avisar dele pode ser usado no lugar;
+ * - sugestão de bloqueio para quem já recebeu o último aviso; bloquear (diálogo
+ *   próprio, com os limites de reversor, ou o Bloquear do Ronda) e notificar vandalismo;
+ * - boa edição (patrulha positiva), patrulhar, agradecer, boas-vindas, ignorar e navegar;
+ * - perfil do usuário (bloqueios, revertidas, filtro de abusos) para o bloco Usuário
+ *   e a pontuação; tudo o que é gravado avisa o hook atalaia.feito (bloco Sessão).
  *
- * Funções puras (tests/acoes.test.js): atalaia.reversao.plano / resumo,
+ * Funções puras (tests/acoes.test.js, tests/recursos.test.js): atalaia.reversao.plano / resumo,
  * atalaia.avisos.anterior / maior / sugerir / montar / resumo / confirmacoes,
- * atalaia.pedido.montar.
+ * atalaia.pedido.montar, atalaia.perfil.calcular / avisos.
  */
 ( function ( atalaia ) {
 'use strict';
@@ -249,11 +253,102 @@ atalaia.avisos = {
 atalaia.pedido = { montar: montarPedido };
 
 /* ================================================================== *
+ * Perfil do usuário (bloco Usuário e pontuação)
+ * ================================================================== */
+
+/**
+ * Resume os dados de um usuário para o bloco Usuário e para a pontuação.
+ * @param {Object} d { blocks, logevents, usercontribs, abuselog, users }
+ * @param {number} agora
+ * @return {Object} { bloqueado, bloqueioAtual, bloqueios, ultimoBloqueio, revertidas,
+ *   contribuicoes, contadas, filtros, filtrosLista, info }
+ */
+function calcularPerfil( d, agora ) {
+	var log = ( d.logevents || [] ).filter( function ( e ) {
+			return e.type === 'block';
+		} ),
+		bloqueiosFeitos = log.filter( function ( e ) {
+			return e.action === 'block';
+		} ),
+		contribs = d.usercontribs || [],
+		revertidas = contribs.filter( function ( c ) {
+			return ( c.tags || [] ).indexOf( 'mw-reverted' ) !== -1;
+		} ).length,
+		desde = agora - 30 * DIA,
+		filtros = ( d.abuselog || [] ).filter( function ( a ) {
+			return Date.parse( a.timestamp ) >= desde;
+		} ),
+		u = ( d.users || [] )[ 0 ] || null,
+		atual = ( d.blocks || [] )[ 0 ] || null;
+
+	return {
+		bloqueado: !!atual,
+		bloqueioAtual: atual,
+		bloqueios: bloqueiosFeitos.length,
+		ultimoBloqueio: bloqueiosFeitos[ 0 ] || null,
+		registroBloqueios: log.slice( 0, 5 ),
+		revertidas: contribs.length >= 5 ? revertidas / contribs.length : 0,
+		contadas: contribs.length,
+		numRevertidas: revertidas,
+		contribuicoes: contribs,
+		filtros: filtros.length,
+		filtrosLista: filtros.slice( 0, 5 ),
+		info: u && !u.missing && !u.invalid ? {
+			editcount: typeof u.editcount === 'number' ? u.editcount : null,
+			registration: u.registration || null,
+			groups: u.groups || [],
+			gender: u.gender || null
+		} : null
+	};
+}
+
+/**
+ * Avisos recebidos na janela, um por mudança na discussão (para a lista do bloco Usuário).
+ * @return {Array} [ { aviso, nivel, horario, por } ], do mais novo para o mais antigo
+ */
+function avisosRecebidos( revisoes, agora, dias ) {
+	var res = [],
+		desde = agora - dias * DIA;
+
+	( revisoes || [] ).forEach( function ( r ) {
+		var h = Date.parse( r.timestamp );
+
+		if ( isNaN( h ) || h < desde ) {
+			return;
+		}
+		atalaia.catalogo.avisos.some( function ( a ) {
+			var p = anterior( a, [ r ], '', agora, dias );
+
+			if ( p ) {
+				res.push( { aviso: a, nivel: a.levels ? p.nivel : null, horario: h, por: r.user || '' } );
+				return true;
+			}
+			return false;
+		} );
+	} );
+	return res;
+}
+
+atalaia.perfil = { calcular: calcularPerfil, avisos: avisosRecebidos };
+
+/* ================================================================== *
  * Operações (rede)
  * ================================================================== */
 
 /** Níveis de aviso já conhecidos por usuário: { usuario: { nivel, aviso, horario } } */
 atalaia.niveis = {};
+/** Perfis já carregados: { usuario: perfil } */
+atalaia.perfis = {};
+
+/** Avisa o histórico da sessão (bloco Sessão) do que foi gravado */
+function feito( registro ) {
+	mw.hook( 'atalaia.feito' ).fire( $.extend( { horario: Date.now() }, registro ) );
+}
+
+/** Revisão gravada a partir da resposta da API (edit, rollback) */
+function novaRevisao( r ) {
+	return ( r && r.edit && r.edit.newrevid ) || ( r && r.rollback && r.rollback.revid ) || null;
+}
 
 /** Histórico (50 últimas) e texto atual da discussão do usuário, com cache */
 function discussao( usuario, atualizar ) {
@@ -284,13 +379,83 @@ function discussao( usuario, atualizar ) {
 }
 
 /**
+ * Bloqueios (atual e anteriores), últimas 50 contribuições, filtro de abusos (30 dias)
+ * e dados da conta, com cache. O resultado também entra na pontuação das próximas
+ * edições do usuário (atalaia.perfis).
+ */
+function perfil( usuario ) {
+	return atalaia.memo( 'perfil:' + usuario, function () {
+		var conta = !atalaia.ehIP( usuario ),
+			principal = atalaia.api.get( $.extend( {
+				action: 'query',
+				list: 'blocks|logevents|usercontribs' + ( conta ? '|users' : '' ),
+				bkusers: usuario,
+				bkprop: 'id|by|timestamp|expiry|reason|flags',
+				letype: 'block',
+				letitle: ( mw.config.get( 'wgFormattedNamespaces' ) || {} )[ 2 ] + ':' + usuario,
+				leprop: 'type|user|timestamp|comment|details',
+				lelimit: 20,
+				ucuser: usuario,
+				ucprop: 'ids|title|timestamp|tags|sizediff|comment',
+				uclimit: 50
+			}, conta ? { ususers: usuario, usprop: 'editcount|registration|groups|gender' } : {} ) ),
+			// O registro do filtro de abusos fica à parte: sem permissão, o resto continua
+			filtros = atalaia.api.get( {
+				action: 'query',
+				list: 'abuselog',
+				afluser: usuario,
+				afllimit: 50,
+				aflprop: 'ids|filter|timestamp|title|action|result'
+			} ).then( function ( d ) {
+				return ( d.query && d.query.abuselog ) || [];
+			}, function () {
+				return $.Deferred().resolve( [] ).promise();
+			} );
+
+		return $.when( principal, filtros ).then( function ( a, abuselog ) {
+			var q = ( ( a && a[ 0 ] ) || a || {} ).query || {},
+				p = calcularPerfil( {
+					blocks: q.blocks,
+					logevents: q.logevents,
+					usercontribs: q.usercontribs,
+					users: q.users,
+					abuselog: abuselog
+				}, Date.now() );
+
+			atalaia.perfis[ usuario ] = p;
+			return p;
+		} );
+	} );
+}
+
+/**
+ * Histórico atual da página (para conferir a edição antes de mostrá-la e para o
+ * bloco Página). Sem cache longo: cada abertura consulta de novo.
+ */
+function historicoPagina( titulo ) {
+	return atalaia.api.get( {
+		action: 'query',
+		titles: titulo,
+		prop: 'revisions|info',
+		rvprop: 'ids|user|timestamp|size|comment|tags',
+		rvlimit: 50,
+		inprop: 'protection|watchers'
+	} ).then( function ( d ) {
+		var p = ( ( d.query && d.query.pages ) || [] )[ 0 ] || {};
+
+		return { pagina: p, revs: p.missing ? [] : ( p.revisions || [] ) };
+	} );
+}
+
+/**
  * Reverte as edições do usuário do item.
  * @param {Object} item
- * @param {string} modo 'vandalismo' | 'normal' | 'bf'
- * @param {string} [motivo] Para 'bf'
+ * @param {string} modo 'vandalismo' | 'normal' | 'bf' | 'aviso' (com o motivo = rótulo do aviso)
+ * @param {string} [motivo]
+ * @param {boolean} [rapida] Usar a reversão rápida (rollback), se houver o direito
  * @return {jQuery.Promise} resolve com o plano
  */
-function reverter( item, modo, motivo ) {
+function reverter( item, modo, motivo, rapida ) {
 	var cfg = atalaia.config.revert;
 
 	return atalaia.api.get( {
@@ -302,14 +467,20 @@ function reverter( item, modo, motivo ) {
 	} ).then( function ( d ) {
 		var revs = ( ( d.query.pages || [] )[ 0 ] || {} ).revisions || [],
 			p = plano( revs, item.usuario ),
-			rollback = modo === 'vandalismo' && atalaia.can( 'rollback' ),
-			tpl = modo === 'bf' ? cfg.agfSummary : modo === 'vandalismo' ? cfg.vandalSummary : cfg.summary,
+			rollback = ( modo === 'vandalismo' || rapida ) && atalaia.can( 'rollback' ),
+			tpl = modo === 'bf' ? cfg.agfSummary : modo === 'vandalismo' ? cfg.vandalSummary :
+				modo === 'aviso' ? cfg.warnSummary : cfg.summary,
 			resumo;
 
 		if ( !p.ok ) {
 			return $.Deferred().reject( 'atalaia-reversao', { error: { info: p.motivo } } ).promise();
 		}
 		resumo = resumoReversao( tpl, p.boa.user, item.usuario, p.boa.revid, motivo );
+
+		function registrar( r ) {
+			feito( { tipo: 'reversao', titulo: item.pagina, usuario: item.usuario, revid: novaRevisao( r ), contagem: p.contagem } );
+			return p;
+		}
 		if ( rollback ) {
 			return atalaia.post( {
 				action: 'rollback',
@@ -317,9 +488,7 @@ function reverter( item, modo, motivo ) {
 				user: item.usuario,
 				summary: resumo,
 				watchlist: atalaia.config.watchlist
-			}, 'rollback' ).then( function () {
-				return p;
-			} );
+			}, 'rollback' ).then( registrar );
 		}
 		return atalaia.post( {
 			action: 'edit',
@@ -329,43 +498,57 @@ function reverter( item, modo, motivo ) {
 			summary: resumo,
 			nocreate: true,
 			watchlist: atalaia.config.watchlist
-		} ).then( function () {
+		} ).then( function ( r ) {
 			p.patrulhar = cfg.patrol;
-			return p;
+			return registrar( r );
 		} );
 	} );
 }
 
-/** Marca como patrulhadas as mudanças do item (precisa do direito patrol) */
+/** Marca como patrulhadas as versões do item (precisa do direito patrol) */
 function patrulhar( item ) {
-	var rcids = ( item.rcids || [ item.rcid ] ).filter( Boolean );
+	var revids = ( item.revids && item.revids.length ? item.revids : [ item.revid ] ).filter( Boolean );
 
-	if ( !atalaia.can( 'patrol' ) || !rcids.length ) {
+	if ( !atalaia.can( 'patrol' ) || !revids.length ) {
 		return $.Deferred().resolve( 0 ).promise();
 	}
-	return $.when.apply( $, rcids.map( function ( rcid ) {
-		return atalaia.api.postWithToken( 'patrol', { action: 'patrol', rcid: rcid } ).then( null, function () {
+	return $.when.apply( $, revids.map( function ( revid ) {
+		return atalaia.api.postWithToken( 'patrol', { action: 'patrol', revid: revid } ).then( null, function () {
 			return $.Deferred().resolve().promise(); // já patrulhada etc.
 		} );
 	} ) ).then( function () {
 		item.patrulhada = true;
-		return rcids.length;
+		feito( { tipo: 'patrulha', titulo: item.pagina, usuario: item.usuario } );
+		return revids.length;
 	} );
 }
 
-/** Envia avisos à discussão do usuário */
+/**
+ * Envia um aviso à discussão do usuário. No primeiro aviso (nível 1, discussão ainda
+ * inexistente), as boas-vindas ({{subst:bv}}) vão junto, como pede WP:AU.
+ */
 function enviarAviso( usuario, aviso, nivel, pagina, disc ) {
-	var texto = montar( aviso, nivel, { pagina: pagina || '' }, { marca: cfgAvisos().marca } );
+	var texto = montar( aviso, nivel, { pagina: pagina || '' }, { marca: cfgAvisos().marca } ),
+		comBoasVindas = cfgAvisos().boasVindas && aviso.welcome !== false && ( !aviso.levels || nivel === 1 ) &&
+			!!disc && !disc.existe,
+		resumo = resumoAviso( aviso, nivel );
 
+	if ( comBoasVindas ) {
+		texto = '{{subst:' + atalaia.catalogo.boasVindas[ atalaia.ehIP( usuario ) ? 'ip' : 'usuario' ] + '}}\n\n' + texto;
+		resumo = 'Bem-vindo + ' + resumo;
+	}
 	return atalaia.post( {
 		action: 'edit',
 		title: atalaia.discussao( usuario ),
 		appendtext: ( disc && disc.existe ? '\n\n' : '' ) + texto,
-		summary: resumoAviso( aviso, nivel ),
+		summary: resumo,
 		watchlist: atalaia.config.watchlist
 	} ).then( function ( r ) {
 		atalaia.esquecer( 'disc:' + usuario );
-		atalaia.niveis[ usuario ] = { nivel: aviso.levels ? nivel : ( atalaia.niveis[ usuario ] || {} ).nivel || 0, aviso: aviso, horario: Date.now() };
+		atalaia.niveis[ usuario ] = { nivel: aviso.levels ? Math.max( nivel, ( atalaia.niveis[ usuario ] || {} ).nivel || 0 ) :
+			( atalaia.niveis[ usuario ] || {} ).nivel || 0, aviso: aviso, horario: Date.now() };
+		feito( { tipo: 'aviso', titulo: atalaia.discussao( usuario ), usuario: usuario, revid: novaRevisao( r ),
+			detalhe: aviso.label + ( aviso.levels ? ' · ' + nivel : '' ) } );
 		return r;
 	} );
 }
@@ -389,29 +572,111 @@ function notificarVandalismo( usuario, texto ) {
 			appendtext: '\n' + montarPedido( modelo, usuario, texto ),
 			summary: 'Pedido: vandalismo — [[Special:Contributions/' + usuario + '|' + usuario + ']]',
 			watchlist: atalaia.config.watchlist
+		} ).then( function ( r ) {
+			feito( { tipo: 'pedido', titulo: pagina, usuario: usuario, revid: novaRevisao( r ) } );
+			return r;
 		} );
 	} );
 }
 
 function agradecer( item ) {
-	return atalaia.post( { action: 'thank', rev: item.revid, source: 'atalaia' } );
+	return atalaia.post( { action: 'thank', rev: item.revid, source: 'atalaia' } ).then( function ( r ) {
+		feito( { tipo: 'agradecimento', titulo: item.pagina, usuario: item.usuario } );
+		return r;
+	} );
+}
+
+/** Boas-vindas numa discussão que ainda não existe */
+function boasVindas( usuario ) {
+	return atalaia.post( {
+		action: 'edit',
+		title: atalaia.discussao( usuario ),
+		appendtext: '{{subst:' + atalaia.catalogo.boasVindas[ atalaia.ehIP( usuario ) ? 'ip' : 'usuario' ] + '}}',
+		summary: 'Mensagem de boas-vindas a novo usuário',
+		createonly: true,
+		watchlist: atalaia.config.watchlist
+	} ).then( function ( r ) {
+		atalaia.esquecer( 'disc:' + usuario );
+		feito( { tipo: 'boas-vindas', titulo: atalaia.discussao( usuario ), usuario: usuario, revid: novaRevisao( r ) } );
+		return r;
+	} );
+}
+
+/**
+ * Bloqueia e, se pedido, notifica na discussão com a mesma série do aviso
+ * ({{subst:Aviso-vandalismo|b|página|tempo=…}}).
+ * @param {Object} o { usuario, expiry, rotulo (duração legível), motivo, nocreate, autoblock,
+ *   notificar: boolean, serie: item do catálogo, pagina }
+ */
+function bloquear( o ) {
+	return atalaia.post( {
+		action: 'block',
+		user: o.usuario,
+		expiry: o.expiry,
+		reason: o.motivo,
+		nocreate: o.nocreate ? true : undefined,
+		autoblock: o.autoblock ? true : undefined,
+		allowusertalk: true
+	} ).then( function ( r ) {
+		feito( { tipo: 'bloqueio', titulo: 'Special:Contributions/' + o.usuario, usuario: o.usuario, detalhe: o.rotulo } );
+		atalaia.esquecer( 'perfil:' + o.usuario );
+		if ( !o.notificar ) {
+			return r;
+		}
+		return atalaia.post( {
+			action: 'edit',
+			title: atalaia.discussao( o.usuario ),
+			appendtext: '\n\n{{subst:' + preencher( ( o.serie && o.serie.bloqueio ? o.serie.levels[ 1 ].split( '|' )[ 0 ] :
+				'Aviso-vandalismo' ) + '|b|$pagina|tempo=$tempo', { pagina: o.pagina || '', tempo: o.rotulo } ) + '}} ~~' + '~~',
+			summary: 'Notificação de bloqueio',
+			watchlist: atalaia.config.watchlist
+		} ).then( function ( r2 ) {
+			feito( { tipo: 'aviso', titulo: atalaia.discussao( o.usuario ), usuario: o.usuario, revid: novaRevisao( r2 ),
+				detalhe: atalaia.msg( 'acoes-notificacao-bloqueio' ) } );
+			return r2;
+		} );
+	} );
+}
+
+/** Desfaz uma edição gravada pelo Atalaia (histórico da sessão) */
+function desfazer( registro ) {
+	return atalaia.post( {
+		action: 'edit',
+		title: registro.titulo,
+		undo: registro.revid,
+		summary: atalaia.msg( 'acoes-resumo-desfazer' ),
+		nocreate: true,
+		watchlist: atalaia.config.watchlist
+	} ).then( function ( r ) {
+		feito( { tipo: 'desfeito', titulo: registro.titulo, usuario: registro.usuario, revid: novaRevisao( r ) } );
+		return r;
+	} );
 }
 
 atalaia.operacoes = {
 	discussao: discussao,
+	perfil: perfil,
+	historicoPagina: historicoPagina,
 	reverter: reverter,
 	patrulhar: patrulhar,
 	enviarAviso: enviarAviso,
 	notificarVandalismo: notificarVandalismo,
-	agradecer: agradecer
+	agradecer: agradecer,
+	boasVindas: boasVindas,
+	bloquear: bloquear,
+	desfazer: desfazer
 };
 
 /* ================================================================== *
  * Diálogos
  * ================================================================== */
 
+function linha( rotulo, $controle ) {
+	return $( '<label class="atalaia-linha"></label>' ).append( $( '<span></span>' ).text( rotulo ), $controle );
+}
+
 /** Pergunta um texto (motivo); done( texto ) */
-function perguntar( titulo, rotulo, valor, obrigatorio, feito ) {
+function perguntar( titulo, rotulo, valor, obrigatorio, feitoFn ) {
 	var $campo = $( '<input type="text" class="atalaia-campo">' ).val( valor || '' ),
 		$dlg;
 
@@ -423,7 +688,7 @@ function perguntar( titulo, rotulo, valor, obrigatorio, feito ) {
 			return;
 		}
 		atalaia.fechar( $dlg );
-		feito( v );
+		feitoFn( v );
 	}
 	$campo.on( 'keydown', function ( e ) {
 		if ( e.key === 'Enter' ) {
@@ -433,7 +698,7 @@ function perguntar( titulo, rotulo, valor, obrigatorio, feito ) {
 	$dlg = atalaia.dialogo( {
 		title: titulo,
 		width: 480,
-		content: $( '<label class="atalaia-linha"></label>' ).append( $( '<span></span>' ).text( rotulo ), $campo ),
+		content: linha( rotulo, $campo ),
 		buttons: [
 			{ text: atalaia.msg( 'core-ok' ), 'class': 'ui-priority-primary ui-button-blue', click: ok },
 			{ text: atalaia.msg( 'core-cancelar' ), click: function () {
@@ -466,23 +731,177 @@ function confirmar( titulo, linhas, rotulo, sim ) {
 	return $dlg;
 }
 
+/** <select> com os avisos agrupados como em WP:AU */
+function seletorAvisos( filtro ) {
+	var $s = $( '<select class="atalaia-campo"></select>' );
+
+	atalaia.catalogo.GRUPOS.forEach( function ( g ) {
+		var itens = atalaia.catalogo.avisos.filter( function ( a ) {
+			return a.grupo === g && ( !filtro || filtro( a ) );
+		} );
+
+		if ( itens.length ) {
+			$( '<optgroup></optgroup>' ).attr( 'label', g ).append( itens.map( function ( a ) {
+				return $( '<option></option>' ).val( a.id ).text( a.label + ( a.levels ? '' : ' ' + atalaia.msg( 'acoes-nivel-unico' ) ) )
+					.attr( 'title', a.title || '' );
+			} ) ).appendTo( $s );
+		}
+	} );
+	return $s;
+}
+
+/** Usuário com direito de bloquear e limites de reversor (sem ser administrador) */
+function limitesBloqueio() {
+	return ( mw.config.get( 'wgUserGroups' ) || [] ).indexOf( 'sysop' ) === -1;
+}
+
 /**
- * Diálogo do Avisar do Atalaia: escolhe o aviso e o nível (o sugerido vem marcado).
- * @param {Object} item
- * @param {Object} app
- * @param {string} [pre] id do aviso já escolhido
+ * Diálogo de bloqueio (sem o Ronda). Para quem tem o direito "block" sem ser
+ * administrador (reversores), os mesmos limites do Ronda e da política: só IPs e
+ * contas não confirmadas, até 24 horas, por vandalismo.
+ */
+function dialogoBloqueio( item, app, serie ) {
+	var limitado = limitesBloqueio(),
+		usuario = item.usuario,
+		conta = !item.anonimo && !item.temporario,
+		info = item.info || ( atalaia.perfis[ usuario ] || {} ).info,
+		confirmado = conta && info && ( info.groups || [] ).some( function ( g ) {
+			return g === 'autoconfirmed' || g === 'confirmed';
+		} ),
+		duracoes = limitado ? [ [ '1 hour', '1 hora' ], [ '2 hours', '2 horas' ], [ '6 hours', '6 horas' ], [ '12 hours', '12 horas' ], [ '24 hours', '24 horas' ] ] :
+			[ [ '31 hours', '31 horas' ], [ '3 days', '3 dias' ], [ '1 week', '1 semana' ], [ '2 weeks', '2 semanas' ], [ '1 month', '1 mês' ],
+				[ '3 months', '3 meses' ] ].concat( conta ? [ [ 'infinite', 'indefinidamente' ] ] : [] ),
+		$dur = $( '<select class="atalaia-campo"></select>' ).append( duracoes.map( function ( d ) {
+			return $( '<option></option>' ).val( d[ 0 ] ).text( d[ 1 ] );
+		} ) ),
+		$motivo = $( '<input type="text" class="atalaia-campo">' ).val( '[[WP:VANDAL|Vandalismo]]' ).prop( 'readonly', limitado ),
+		$nocreate = $( '<input type="checkbox">' ).prop( 'checked', true ),
+		$autoblock = $( '<input type="checkbox">' ).prop( 'checked', conta ),
+		$notificar = $( '<input type="checkbox">' ).prop( 'checked', true ),
+		$dlg;
+
+	if ( !atalaia.can( 'block' ) ) {
+		dialogoNotificar( item, app );
+		return null;
+	}
+	if ( limitado && confirmado ) {
+		atalaia.avisar( atalaia.msg( 'acoes-bloqueio-limite' ), 'warn' );
+		dialogoNotificar( item, app );
+		return null;
+	}
+	$dur.val( limitado ? '24 hours' : ( conta ? '1 week' : '31 hours' ) );
+
+	function vai() {
+		atalaia.fechar( $dlg );
+		app.status( item, '', atalaia.msg( 'acoes-bloqueando', usuario ) );
+		bloquear( {
+			usuario: usuario,
+			expiry: $dur.val(),
+			rotulo: $dur.find( 'option:selected' ).text(),
+			motivo: $motivo.val().trim(),
+			nocreate: $nocreate.prop( 'checked' ),
+			autoblock: $autoblock.prop( 'checked' ),
+			notificar: $notificar.prop( 'checked' ),
+			serie: serie,
+			pagina: item.pagina
+		} ).then( function () {
+			app.status( item, 'ok', atalaia.msg( 'acoes-bloqueado', usuario, $dur.find( 'option:selected' ).text() ) );
+			app.depois( item, 'bloquear' );
+		}, function ( c, d ) {
+			app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
+		} );
+	}
+
+	$dlg = atalaia.dialogo( {
+		title: atalaia.msg( 'acoes-bloquear-titulo', usuario ),
+		width: 480,
+		content: [
+			limitado ? $( '<p class="atalaia-dica"></p>' ).text( atalaia.msg( 'acoes-bloqueio-reversor' ) ) : null,
+			linha( atalaia.msg( 'acoes-duracao' ), $dur ),
+			linha( atalaia.msg( 'acoes-motivo-bloqueio' ), $motivo ),
+			$( '<label class="atalaia-check"></label>' ).append( $nocreate, document.createTextNode( atalaia.msg( 'acoes-impedir-contas' ) ) ),
+			conta ? $( '<label class="atalaia-check"></label>' ).append( $autoblock, document.createTextNode( atalaia.msg( 'acoes-autobloqueio' ) ) ) : null,
+			$( '<label class="atalaia-check"></label>' ).append( $notificar, document.createTextNode( atalaia.msg( 'acoes-notificar-bloqueio' ) ) )
+		],
+		buttons: [
+			{ text: atalaia.msg( 'acoes-bloquear' ), 'class': 'ui-priority-primary ui-button-red', click: vai },
+			{ text: atalaia.msg( 'core-cancelar' ), click: function () {
+				atalaia.fechar( $dlg );
+			} }
+		]
+	} );
+	return $dlg;
+}
+
+/** Bloquear: o módulo do Ronda, se ele estiver instalado; senão, o diálogo do Atalaia */
+function abrirBloqueio( item, app, serie ) {
+	if ( atalaia.ronda && atalaia.ronda.abrirModulo && atalaia.ronda.abrirModulo( item, 'bloqueio' ) ) {
+		return;
+	}
+	dialogoBloqueio( item, app, serie );
+}
+
+/**
+ * Sugestão de bloqueio: o usuário já recebeu o último aviso (nível 3). Oferece
+ * bloquear (com o direito), notificar vandalismo ou avisar mesmo assim.
+ * @param {Function} [avisarMesmoAssim]
+ */
+function sugerirBloqueio( item, app, serie, avisarMesmoAssim ) {
+	var podeBloquear = atalaia.can( 'block' ),
+		botoes = [],
+		$dlg;
+
+	if ( podeBloquear ) {
+		botoes.push( { text: atalaia.msg( 'acoes-bloquear' ), 'class': 'ui-priority-primary ui-button-red', click: function () {
+			atalaia.fechar( $dlg );
+			abrirBloqueio( item, app, serie );
+		} } );
+	}
+	botoes.push( { text: atalaia.msg( 'acao-notificar' ), 'class': podeBloquear ? '' : 'ui-priority-primary ui-button-blue', click: function () {
+		atalaia.fechar( $dlg );
+		dialogoNotificar( item, app );
+	} } );
+	if ( avisarMesmoAssim ) {
+		botoes.push( { text: atalaia.msg( 'acoes-avisar-mesmo-assim' ), click: function () {
+			atalaia.fechar( $dlg );
+			avisarMesmoAssim();
+		} } );
+	}
+	botoes.push( { text: atalaia.msg( 'core-cancelar' ), click: function () {
+		atalaia.fechar( $dlg );
+	} } );
+	app.status( item, 'aviso', atalaia.msg( 'acoes-ja-tem-nivel-3' ) );
+	$dlg = atalaia.dialogo( {
+		title: atalaia.msg( 'acoes-sugestao-bloqueio-titulo', item.usuario ),
+		width: 500,
+		content: [
+			$( '<p></p>' ).text( atalaia.msg( 'acoes-sugestao-bloqueio' ) ),
+			$( '<p class="atalaia-dica"></p>' ).text( atalaia.msg( podeBloquear ? 'acoes-sugestao-pode' : 'acoes-sugestao-nao-pode' ) )
+		],
+		buttons: botoes
+	} );
+	return $dlg;
+}
+
+/** O usuário já tem o nível 3 (em qualquer série) dentro da janela? */
+function jaTemNivel3( disc ) {
+	return maior( disc.revisoes, disc.texto, Date.now(), cfgAvisos().janela ).nivel >= 3;
+}
+
+/**
+ * Diálogo do Avisar do Atalaia: escolhe o aviso (agrupado como em WP:AU) e o nível
+ * (o sugerido vem marcado). Se o usuário já recebeu o último aviso, sugere o bloqueio.
  */
 function dialogoAviso( item, app, pre ) {
 	var usuario = item.usuario,
-		$aviso = $( '<select class="atalaia-campo"></select>' ),
+		$aviso = seletorAvisos( function ( a ) {
+			return a.ip === undefined || a.ip === !!( item.anonimo || item.temporario );
+		} ),
 		$nivel = $( '<select class="atalaia-campo"></select>' ),
 		$pagina = $( '<input type="text" class="atalaia-campo">' ).val( item.pagina ),
 		$info = $( '<p class="atalaia-dica"></p>' ),
 		$dlg, disc = null;
 
-	atalaia.catalogo.avisos.forEach( function ( a ) {
-		$( '<option></option>' ).val( a.id ).text( a.label ).attr( 'title', a.title || '' ).appendTo( $aviso );
-	} );
 	$aviso.val( pre || 'vandalismo' );
 
 	function atualizar() {
@@ -516,7 +935,6 @@ function dialogoAviso( item, app, pre ) {
 			alertas = disc ? confirmacoes( a, disc, Date.now() ) : [];
 
 		function vai() {
-			atalaia.fechar( $dlg );
 			app.status( item, '', atalaia.msg( 'acoes-avisando', usuario ) );
 			enviarAviso( usuario, a, nivel, $pagina.val().trim(), disc ).then( function () {
 				app.status( item, 'ok', atalaia.msg( 'acoes-avisado', usuario, a.label ) );
@@ -526,11 +944,20 @@ function dialogoAviso( item, app, pre ) {
 			} );
 		}
 
-		if ( alertas.length && cfgAvisos().confirmar ) {
-			confirmar( atalaia.msg( 'acoes-confirmar' ), alertas, atalaia.msg( 'acoes-avisar-mesmo-assim' ), vai );
-		} else {
-			vai();
+		function confirmarEVai() {
+			if ( alertas.length && cfgAvisos().confirmar ) {
+				confirmar( atalaia.msg( 'acoes-confirmar' ), alertas, atalaia.msg( 'acoes-avisar-mesmo-assim' ), vai );
+			} else {
+				vai();
+			}
 		}
+
+		atalaia.fechar( $dlg );
+		if ( disc && cfgAvisos().sugerirBloqueio && jaTemNivel3( disc ) ) {
+			sugerirBloqueio( item, app, a, confirmarEVai );
+			return;
+		}
+		confirmarEVai();
 	}
 
 	$aviso.on( 'change', atualizar );
@@ -538,9 +965,9 @@ function dialogoAviso( item, app, pre ) {
 		title: atalaia.msg( 'acoes-avisar-titulo', usuario ),
 		width: 500,
 		content: [
-			$( '<label class="atalaia-linha"></label>' ).append( $( '<span></span>' ).text( atalaia.msg( 'acoes-aviso' ) ), $aviso ),
-			$( '<label class="atalaia-linha"></label>' ).append( $( '<span></span>' ).text( atalaia.msg( 'acoes-nivel-rotulo' ) ), $nivel ),
-			$( '<label class="atalaia-linha"></label>' ).append( $( '<span></span>' ).text( atalaia.msg( 'acoes-pagina' ) ), $pagina ),
+			linha( atalaia.msg( 'acoes-aviso' ), $aviso ),
+			linha( atalaia.msg( 'acoes-nivel-rotulo' ), $nivel ),
+			linha( atalaia.msg( 'acoes-pagina' ), $pagina ),
 			$info
 		],
 		buttons: [
@@ -587,28 +1014,32 @@ function abrirAviso( item, app, pre ) {
 }
 
 /**
- * Aviso automático de vandalismo no nível sugerido. Depois do terceiro, abre a
- * notificação de vandalismo em vez de avisar de novo.
+ * Aviso automático, no nível sugerido, depois de uma reversão. Se o usuário já tem
+ * o último aviso, sugere o bloqueio (ou a notificação) em vez de avisar de novo.
+ * @param {Object} aviso Item do catálogo
  */
-function avisarVandalismo( item, app ) {
-	var a = atalaia.avisos.item( 'vandalismo' );
-
+function avisarDepois( item, app, aviso ) {
 	return discussao( item.usuario, true ).then( function ( disc ) {
-		var prev = anterior( a, disc.revisoes, disc.texto, Date.now(), cfgAvisos().janela ),
-			s = sugerir( prev );
+		var prev = anterior( aviso, disc.revisoes, disc.texto, Date.now(), cfgAvisos().janela ),
+			s = sugerir( prev ),
+			nivel = aviso.levels ? s.nivel : null;
 
-		if ( s.notificar ) {
-			app.status( item, 'aviso', atalaia.msg( 'acoes-ja-tem-nivel-3' ) );
-			dialogoNotificar( item, app );
+		if ( s.notificar || ( cfgAvisos().sugerirBloqueio && jaTemNivel3( disc ) ) ) {
+			if ( cfgAvisos().sugerirBloqueio ) {
+				sugerirBloqueio( item, app, aviso, null );
+			} else {
+				app.status( item, 'aviso', atalaia.msg( 'acoes-ja-tem-nivel-3' ) );
+				dialogoNotificar( item, app );
+			}
 			return;
 		}
-		if ( confirmacoes( a, disc, Date.now() ).length ) {
+		if ( confirmacoes( aviso, disc, Date.now() ).length ) {
 			app.status( item, 'aviso', atalaia.msg( 'acoes-aviso-pulado' ) );
 			app.depois( item, 'reverter' );
 			return;
 		}
-		return enviarAviso( item.usuario, a, s.nivel, item.pagina, disc ).then( function () {
-			app.status( item, 'ok', atalaia.msg( 'acoes-revertido-e-avisado', s.nivel ) );
+		return enviarAviso( item.usuario, aviso, nivel, item.pagina, disc ).then( function () {
+			app.status( item, 'ok', nivel ? atalaia.msg( 'acoes-revertido-e-avisado', nivel ) : atalaia.msg( 'acoes-revertido-e-avisado-unico', aviso.label ) );
 			app.depois( item, 'reverter-avisar' );
 		} );
 	} ).then( null, function ( c, d ) {
@@ -634,7 +1065,7 @@ function acaoReverter( modo ) {
 				} else if ( depois === 'perguntar' || ( atalaia.ronda && atalaia.ronda.usarAvisar() ) ) {
 					abrirAviso( item, app, 'vandalismo' );
 				} else {
-					avisarVandalismo( item, app );
+					avisarDepois( item, app, atalaia.avisos.item( 'vandalismo' ) );
 				}
 			}, function ( c, d ) {
 				app.status( item, 'erro', atalaia.msg( 'acoes-nao-revertido', atalaia.erro( c, d ) ) );
@@ -647,6 +1078,133 @@ function acaoReverter( modo ) {
 			vai( '' );
 		}
 	};
+}
+
+/**
+ * Reverter e avisar com um aviso escolhido (menu da barra): reverte (reversão rápida
+ * nos avisos de má-fé evidente) e avisa no nível sugerido.
+ */
+function reverterEAvisar( item, app, aviso ) {
+	app.status( item, '', atalaia.msg( 'acoes-revertendo' ) );
+	reverter( item, aviso.id === 'vandalismo' ? 'vandalismo' : 'aviso', aviso.label.toLowerCase(), !!aviso.rollback ).then( function ( p ) {
+		item.revertido = true;
+		if ( p.patrulhar && item.patrulhada === false ) {
+			patrulhar( item );
+		}
+		if ( atalaia.ronda && atalaia.ronda.usarAvisar() ) {
+			app.status( item, 'ok', atalaia.msg( 'acoes-revertido', p.contagem ) );
+			abrirAviso( item, app, aviso.id );
+			return;
+		}
+		avisarDepois( item, app, aviso );
+	}, function ( c, d ) {
+		app.status( item, 'erro', atalaia.msg( 'acoes-nao-revertido', atalaia.erro( c, d ) ) );
+	} );
+}
+
+/**
+ * Menu "Reverter e avisar": os avisos marcados com "reverter" no catálogo, agrupados.
+ * As teclas 1–9 escolhem os nove primeiros; Esc fecha.
+ * @param {jQuery} [$ancora] Botão de onde o menu abre
+ */
+function menuReverterAvisar( item, app, $ancora ) {
+	var avisos = atalaia.catalogo.avisos.filter( function ( a ) {
+			return a.reverter && ( a.ip === undefined || a.ip === !!( item.anonimo || item.temporario ) );
+		} ),
+		$menu = $( '<div class="atalaia-menu" role="menu"></div>' ),
+		n = 0,
+		pos;
+
+	function fechar() {
+		$menu.remove();
+		$( document ).off( '.atalaia-menu' );
+	}
+	function escolher( a ) {
+		fechar();
+		reverterEAvisar( item, app, a );
+	}
+
+	$( '<div class="atalaia-menu-titulo"></div>' ).text( atalaia.msg( 'acoes-menu-titulo' ) ).appendTo( $menu );
+	atalaia.catalogo.GRUPOS.forEach( function ( g ) {
+		var doGrupo = avisos.filter( function ( a ) {
+			return a.grupo === g;
+		} );
+
+		if ( !doGrupo.length ) {
+			return;
+		}
+		$( '<div class="atalaia-menu-grupo"></div>' ).text( g ).appendTo( $menu );
+		doGrupo.forEach( function ( a ) {
+			var tecla = ++n <= 9 ? String( n ) : '';
+
+			$( '<button type="button" class="atalaia-menu-item" role="menuitem"></button>' )
+				.attr( { 'data-tecla': tecla, title: a.title || '' } )
+				.append( $( '<span></span>' ).text( a.label ), tecla ? $( '<kbd></kbd>' ).text( tecla ) : null )
+				.on( 'click', function () {
+					escolher( a );
+				} ).appendTo( $menu );
+		} );
+	} );
+
+	$menu.appendTo( app.$root || document.body );
+	if ( $ancora && $ancora.length && $ancora[ 0 ].getBoundingClientRect ) {
+		pos = $ancora[ 0 ].getBoundingClientRect();
+		$menu.css( { top: pos.bottom + 6, left: Math.max( 8, Math.min( pos.left, window.innerWidth - 300 ) ) } );
+	}
+	setTimeout( function () {
+		$( document ).on( 'mousedown.atalaia-menu', function ( e ) {
+			if ( !$.contains( $menu[ 0 ], e.target ) ) {
+				fechar();
+			}
+		} ).on( 'keydown.atalaia-menu', function ( e ) {
+			var $b;
+
+			if ( e.key === 'Escape' ) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				fechar();
+				return;
+			}
+			$b = $menu.find( '[data-tecla="' + e.key + '"]' );
+			if ( $b.length ) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				$b.trigger( 'click' );
+			}
+		} );
+	}, 0 );
+	$menu.find( '.atalaia-menu-item' ).first().trigger( 'focus' );
+	return $menu;
+}
+
+/**
+ * Boa edição (patrulha positiva): marca como patrulhada, agradece e, se a opção
+ * estiver ligada, dá boas-vindas a contas novas sem discussão. Depois, a próxima.
+ */
+function aprovar( item, app ) {
+	var cfg = atalaia.config.aprovar,
+		passos = [];
+
+	if ( atalaia.can( 'patrol' ) && item.patrulhada !== true ) {
+		passos.push( patrulhar( item ) );
+	}
+	if ( cfg.agradecer && !item.anonimo && !item.temporario && item.usuario !== mw.config.get( 'wgUserName' ) ) {
+		passos.push( agradecer( item ).then( null, function () {
+			return $.Deferred().resolve().promise(); // agradecimento repetido etc.: segue
+		} ) );
+	}
+	if ( cfg.boasVindas && !item.anonimo ) {
+		passos.push( discussao( item.usuario ).then( function ( disc ) {
+			return disc.existe ? null : boasVindas( item.usuario );
+		} ) );
+	}
+	app.status( item, '', atalaia.msg( 'acoes-aprovando' ) );
+	$.when.apply( $, passos ).then( function () {
+		app.status( item, 'ok', atalaia.msg( 'acoes-aprovada' ) );
+		app.depois( item, 'aprovar' );
+	}, function ( c, d ) {
+		app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
+	} );
 }
 
 /* ================================================================== *
@@ -672,6 +1230,22 @@ atalaia.registrarAcao( {
 		return deOutro( item ) && !item.novo && atalaia.can( 'edit' );
 	},
 	executar: acaoReverter( 'vandalismo' )
+} );
+
+atalaia.registrarAcao( {
+	id: 'reverter-avisar',
+	grupo: 'reverter',
+	label: atalaia.msg( 'acao-reverter-avisar' ),
+	title: atalaia.msg( 'acao-reverter-avisar-dica' ),
+	icon: 'reverter-avisar',
+	tipo: 'perigo',
+	menu: true,
+	disponivel: function ( item ) {
+		return deOutro( item ) && !item.novo && atalaia.can( 'edit' );
+	},
+	executar: function ( item, app, $botao ) {
+		menuReverterAvisar( item, app, $botao );
+	}
 } );
 
 atalaia.registrarAcao( {
@@ -729,6 +1303,34 @@ atalaia.registrarAcao( {
 } );
 
 atalaia.registrarAcao( {
+	id: 'bloquear',
+	grupo: 'usuario',
+	label: atalaia.msg( 'acao-bloquear' ),
+	title: atalaia.msg( 'acao-bloquear-dica' ),
+	icon: 'bloquear',
+	tipo: 'perigo',
+	disponivel: function ( item ) {
+		return deOutro( item ) && atalaia.can( 'block' );
+	},
+	executar: function ( item, app ) {
+		abrirBloqueio( item, app, atalaia.avisos.item( 'vandalismo' ) );
+	}
+} );
+
+atalaia.registrarAcao( {
+	id: 'aprovar',
+	grupo: 'pagina',
+	label: atalaia.msg( 'acao-aprovar' ),
+	title: atalaia.msg( 'acao-aprovar-dica' ),
+	icon: 'aprovar',
+	tipo: 'bom',
+	disponivel: function ( item ) {
+		return deOutro( item ) && ( atalaia.can( 'patrol' ) || !item.anonimo );
+	},
+	executar: aprovar
+} );
+
+atalaia.registrarAcao( {
 	id: 'patrulhar',
 	grupo: 'pagina',
 	label: atalaia.msg( 'acao-patrulhar' ),
@@ -749,17 +1351,41 @@ atalaia.registrarAcao( {
 
 atalaia.registrarAcao( {
 	id: 'agradecer',
-	grupo: 'usuario',
+	grupo: 'pagina',
 	label: atalaia.msg( 'acao-agradecer' ),
 	title: atalaia.msg( 'acao-agradecer-dica' ),
 	icon: 'agradecer',
 	disponivel: function ( item ) {
-		return deOutro( item ) && !item.anonimo;
+		return deOutro( item ) && !item.anonimo && !item.temporario;
 	},
 	executar: function ( item, app ) {
 		agradecer( item ).then( function () {
 			app.status( item, 'ok', atalaia.msg( 'acoes-agradecido', item.usuario ) );
 		}, function ( c, d ) {
+			app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
+		} );
+	}
+} );
+
+atalaia.registrarAcao( {
+	id: 'boas-vindas',
+	grupo: 'pagina',
+	label: atalaia.msg( 'acao-boas-vindas' ),
+	title: atalaia.msg( 'acao-boas-vindas-dica' ),
+	icon: 'boas-vindas',
+	disponivel: function ( item ) {
+		return deOutro( item ) && atalaia.can( 'edit' );
+	},
+	executar: function ( item, app ) {
+		discussao( item.usuario ).then( function ( disc ) {
+			if ( disc.existe ) {
+				app.status( item, 'aviso', atalaia.msg( 'acoes-ja-tem-discussao' ) );
+				return;
+			}
+			return boasVindas( item.usuario ).then( function () {
+				app.status( item, 'ok', atalaia.msg( 'acoes-boas-vindas-dadas', item.usuario ) );
+			} );
+		} ).then( null, function ( c, d ) {
 			app.status( item, 'erro', atalaia.msg( 'acoes-falhou', atalaia.erro( c, d ) ) );
 		} );
 	}
@@ -848,6 +1474,15 @@ atalaia.registrarAcao( {
 	}
 } );
 
-atalaia.dialogos = { aviso: dialogoAviso, notificar: dialogoNotificar, perguntar: perguntar, confirmar: confirmar };
+atalaia.dialogos = {
+	aviso: dialogoAviso,
+	notificar: dialogoNotificar,
+	perguntar: perguntar,
+	confirmar: confirmar,
+	bloqueio: dialogoBloqueio,
+	sugerirBloqueio: sugerirBloqueio,
+	menuReverterAvisar: menuReverterAvisar
+};
+atalaia.reverterEAvisar = reverterEAvisar;
 
 }( window.atalaia ) );

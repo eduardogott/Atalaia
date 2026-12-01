@@ -97,6 +97,27 @@ function criar( opts ) {
 	const D = ( v ) => $.Deferred().resolve( v ).promise();
 	const R = ( code, data ) => $.Deferred().reject( code, data || { error: { code: code, info: code } } ).promise();
 
+	/**
+	 * Histórico de uma página: o de opts.historicos ou, se não houver, o que as
+	 * mudanças recentes simuladas dizem (a edição mais nova da página, por cima da
+	 * versão anterior de outra pessoa). Sem nada, o padrão de "Brasil".
+	 */
+	function historico( titulo ) {
+		const lista = Array.isArray( opts.rc ) ? opts.rc.filter( ( r ) => r.title === titulo ) : [];
+		let ultima;
+
+		if ( ( opts.historicos || {} )[ titulo ] ) {
+			return opts.historicos[ titulo ];
+		}
+		if ( !lista.length ) {
+			return [ { revid: 101, user: '200.1.2.3' }, { revid: 100, user: 'Fulano' } ];
+		}
+		ultima = lista.reduce( ( a, b ) => ( b.revid > a.revid ? b : a ) );
+		return ultima.type === 'new' || !ultima.old_revid ?
+			[ { revid: ultima.revid, user: ultima.user, size: ultima.newlen } ] :
+			[ { revid: ultima.revid, user: ultima.user, size: ultima.newlen }, { revid: ultima.old_revid, user: 'Fulano', size: ultima.oldlen } ];
+	}
+
 	function responder( params ) {
 		const r = opts.responder ? opts.responder( params ) : undefined;
 
@@ -107,6 +128,18 @@ function criar( opts ) {
 			const lista = typeof opts.rc === 'function' ? opts.rc( params ) : ( opts.rc || [] );
 
 			return { query: { recentchanges: lista } };
+		}
+		if ( /blocks/.test( params.list || '' ) ) {
+			const pf = ( opts.perfis || {} )[ params.bkusers ] || {};
+
+			return { query: {
+				blocks: pf.blocks || [], logevents: pf.logevents || [], usercontribs: pf.usercontribs || [],
+				users: /users/.test( params.list ) ? [ Object.assign( { name: params.ususers, editcount: 5, registration: '2026-11-30T00:00:00Z', groups: [ '*', 'user' ] },
+					( opts.usuarios || {} )[ params.ususers ] || {} ) ] : undefined
+			} };
+		}
+		if ( params.list === 'abuselog' ) {
+			return { query: { abuselog: ( ( opts.perfis || {} )[ params.afluser ] || {} ).abuselog || [] } };
 		}
 		if ( params.list === 'users' ) {
 			return { query: { users: String( params.ususers ).split( '|' ).map( ( n ) => Object.assign( { name: n, editcount: 5, registration: '2026-11-30T00:00:00Z', groups: [ '*', 'user' ] },
@@ -127,10 +160,8 @@ function criar( opts ) {
 			return { query: { pages: [ { title: params.titles, revisions: params.rvprop === 'content' ?
 				[ { slots: { main: { content: disc.texto || '' } } } ] : ( disc.revisoes || [] ) } ] } };
 		}
-		if ( params.prop === 'revisions' && params.rvprop === 'ids|user|timestamp' ) {
-			const revs = ( opts.historicos || {} )[ params.titles ] || [ { revid: 101, user: '200.1.2.3' }, { revid: 100, user: 'Fulano' } ];
-
-			return { query: { pages: [ { title: params.titles, revisions: revs } ] } };
+		if ( /^revisions/.test( params.prop || '' ) && /^ids\|user\|timestamp/.test( params.rvprop || '' ) ) {
+			return { query: { pages: [ { title: params.titles, revisions: historico( params.titles ) } ] } };
 		}
 		return { query: { pages: [ { title: params.titles, missing: true } ] } };
 	}

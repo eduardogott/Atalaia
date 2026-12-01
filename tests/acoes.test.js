@@ -52,8 +52,10 @@ test( 'texto do aviso igual ao do Ronda (predefinição, assinatura e marca)', (
 	const AV = amb.A.avisos;
 
 	assert.strictEqual( AV.montar( AV.item( 'vandalismo' ), 2, { pagina: 'Brasil' }, { marca: true, data: '2026-12-01' } ),
-		'{{subst:Vandalismo|2|Brasil}} ~~' + '~~ <!-- ronda-aviso:vandalismo:2:2026-12-01 -->' );
-	assert.strictEqual( AV.montar( AV.item( 'linguagem' ), null, { pagina: 'X' } ), '{{subst:linguagem incorreta}} ~~' + '~~' );
+		'{{subst:Aviso-vandalismo|2|Brasil}} ~~' + '~~ <!-- ronda-aviso:vandalismo:2:2026-12-01 -->' );
+	assert.strictEqual( AV.montar( AV.item( 'ameaca' ), null, { pagina: 'X' } ), '{{subst:Av-ameaça}} ~~' + '~~' );
+	// Aviso-cite fonte tem a página antes do nível (WP:AU)
+	assert.strictEqual( AV.montar( AV.item( 'fontes' ), 2, { pagina: 'Brasil' } ), '{{subst:Aviso-cite fonte|Brasil|2}} ~~' + '~~' );
 	assert.strictEqual( AV.resumo( AV.item( 'vandalismo' ), 3 ), 'Terceiro aviso sobre vandalismo' );
 	assert.strictEqual( AV.resumo( AV.item( 'vandalismo' ), 1 ), 'Aviso sobre vandalismo' );
 	amb.fechar();
@@ -117,7 +119,7 @@ test( 'reverter vandalismo e avisar: nível seguinte, ou notificar depois do ter
 
 	assert.strictEqual( rev.action, 'rollback' );
 	assert.strictEqual( aviso.title, 'Usuário(a) Discussão:200.1.2.3' );
-	assert.match( aviso.appendtext, /^\n\n\{\{subst:Vandalismo\|2\|Brasil\}\} ~~~~ <!-- ronda-aviso:vandalismo:2:\d{4}-\d\d-\d\d -->$/ );
+	assert.match( aviso.appendtext, /^\n\n\{\{subst:Aviso-vandalismo\|2\|Brasil\}\} ~~~~ <!-- ronda-aviso:vandalismo:2:\d{4}-\d\d-\d\d -->$/ );
 	assert.match( aviso.summary, /^Segundo aviso sobre vandalismo/ );
 	amb.fechar();
 
@@ -132,6 +134,10 @@ test( 'reverter vandalismo e avisar: nível seguinte, ou notificar depois do ter
 	amb3.A.app.executar( amb3.A.acao( 'reverter-vandalismo' ) );
 	await amb3.ate( () => amb3.dialogo().length > 0 );
 	assert.strictEqual( amb3.calls.length, 1 );
+	// Já tem o último aviso: sugere o bloqueio (sem o direito, só a notificação)
+	assert.strictEqual( amb3.dialogo().find( '.ui-dialog-title' ).text(), '200.1.2.3 já recebeu o último aviso' );
+	assert.strictEqual( amb3.botao( 'Bloquear' ).length, 0 );
+	amb3.botao( 'Notificar vandalismo' ).trigger( 'click' );
 	assert.strictEqual( amb3.dialogo().find( '.ui-dialog-title' ).text(), 'Notificar vandalismo de 200.1.2.3' );
 	amb3.botao( 'OK' ).trigger( 'click' );
 	await amb3.ate( () => amb3.calls.length >= 2 );

@@ -143,32 +143,135 @@ function teclaDe( id ) {
  * ================================================================== */
 
 function App( modo, $alvo ) {
-	var self = this;
-
 	this.modo = modo;
 	this.$alvo = $alvo || null;
 	this.atual = null;
 	this.hist = [];
 	this.pos = -1;
 	this.diffs = {};
-	this.fila = new atalaia.fila.Fila( {
-		ordem: cfg().fila.ordem,
-		maximo: cfg().fila.maximo,
-		minimo: cfg().fila.minimo
-	} );
-	this.consulta = new atalaia.fila.Consulta( function ( itens ) {
-		self.chegaram( itens );
+	// Versões já vistas, comuns a todas as filas (uma edição vista numa não volta em outra)
+	this.vistos = {};
+	this.filas = {};
+	this.ordemFilas = [];
+	this.contas = { analisadas: 0, revertidas: 0, avisos: 0, puladas: 0 };
+	this.criarFilas();
+}
+
+/* ---------------- Filas (abas) ---------------- */
+
+/** Definição completa de uma fila, com os valores padrão */
+function defFila( def ) {
+	return $.extend( { fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos', minimo: 0, ordem: 'pontuacao', novas: true },
+		def, { novato: cfg().fila.novato } );
+}
+
+/** Cria (ou recria) uma fila a partir da definição, sem iniciar a consulta */
+App.prototype.criarFila = function ( def ) {
+	var self = this,
+		fq = { def: defFila( def ) };
+
+	if ( this.filas[ def.id ] ) {
+		this.filas[ def.id ].consulta.parar();
+	}
+	fq.fila = new atalaia.fila.Fila( { ordem: fq.def.ordem, maximo: cfg().fila.maximo, minimo: fq.def.minimo || 0, vistos: this.vistos } );
+	fq.consulta = new atalaia.fila.Consulta( function ( itens ) {
+		self.chegaram( fq, itens );
 	}, {
+		def: fq.def,
+		// Filas em segundo plano consultam 4 vezes mais devagar
+		fator: function () {
+			return fq === self.filaAtual() ? 1 : 4;
+		},
 		erro: function ( msg ) {
-			self.estado( atalaia.msg( 'interface-erro-consulta', msg ), true );
+			if ( fq === self.filaAtual() ) {
+				self.estado( atalaia.msg( 'interface-erro-consulta', msg ), true );
+			}
 		},
 		ok: function () {
-			if ( self.ultimoErro ) {
+			if ( fq === self.filaAtual() && self.ultimoErro ) {
 				self.estado();
 			}
 		}
 	} );
-}
+	this.filas[ def.id ] = fq;
+	return fq;
+};
+
+App.prototype.criarFilas = function () {
+	var self = this,
+		defs = ( cfg().filas && cfg().filas.length ) ? cfg().filas : atalaia.padrao.filas;
+
+	Object.keys( this.filas ).forEach( function ( id ) {
+		self.filas[ id ].consulta.parar();
+	} );
+	this.filas = {};
+	this.ordemFilas = defs.map( function ( d ) {
+		return d.id;
+	} );
+	defs.forEach( function ( d ) {
+		self.criarFila( d );
+	} );
+	this.ativa = this.filas[ cfg().filaAtiva ] ? cfg().filaAtiva : this.ordemFilas[ 0 ];
+	this.fila = this.filas[ this.ativa ].fila;
+	this.consulta = this.filas[ this.ativa ].consulta;
+};
+
+App.prototype.filaAtual = function () {
+	return this.filas[ this.ativa ];
+};
+
+App.prototype.cadaFila = function ( fn ) {
+	var self = this;
+
+	this.ordemFilas.forEach( function ( id ) {
+		if ( self.filas[ id ] ) {
+			fn( self.filas[ id ], id );
+		}
+	} );
+};
+
+App.prototype.trocarFila = function ( id ) {
+	if ( !this.filas[ id ] || id === this.ativa ) {
+		return;
+	}
+	this.ativa = id;
+	this.fila = this.filas[ id ].fila;
+	this.consulta = this.filas[ id ].consulta;
+	this.$ordem.val( this.filas[ id ].def.ordem );
+	atalaia.salvarPreferencias( { filaAtiva: id } );
+	this.consulta.agora();
+	this.renderAbas();
+	this.renderLista();
+	this.estado();
+	if ( !this.atual ) {
+		this.proxima();
+	}
+};
+
+/** Abas das filas, com a contagem de cada uma */
+App.prototype.renderAbas = function () {
+	var self = this;
+
+	if ( !this.$abas ) {
+		return;
+	}
+	this.$abas.empty();
+	this.cadaFila( function ( fq, id ) {
+		atalaia.pressionavel( $( '<span class="atalaia-aba" role="tab"></span>' )
+			.toggleClass( 'atalaia-aba-ativa', id === self.ativa )
+			.attr( { 'aria-selected': String( id === self.ativa ), title: atalaia.msg( 'interface-aba-dica' ) } )
+			.append( el( 'span', 'atalaia-aba-nome', fq.def.nome || id ), el( 'span', 'atalaia-aba-n', String( fq.fila.tamanho() ) ) ), function () {
+			self.trocarFila( id );
+		} ).on( 'dblclick', function () {
+			self.editarFila( id );
+		} ).appendTo( self.$abas );
+	} );
+	atalaia.pressionavel( $( '<span class="atalaia-aba atalaia-aba-nova"></span>' )
+		.attr( { title: atalaia.msg( 'interface-nova-fila' ), 'aria-label': atalaia.msg( 'interface-nova-fila' ) } )
+		.append( atalaia.icone( 'adicionar' ) ), function () {
+		self.editarFila( null );
+	} ).appendTo( this.$abas );
+};
 
 App.prototype.iniciar = function () {
 	var self = this;
@@ -178,7 +281,9 @@ App.prototype.iniciar = function () {
 	this.renderLista();
 	this.estado();
 	this.ligarTeclado();
-	this.consulta.iniciar();
+	this.cadaFila( function ( fq ) {
+		fq.consulta.iniciar();
+	} );
 	// "Atualizado há N s" no rodapé
 	this.relogio = setInterval( function () {
 		self.rodape();
@@ -187,7 +292,9 @@ App.prototype.iniciar = function () {
 };
 
 App.prototype.destruir = function () {
-	this.consulta.parar();
+	this.cadaFila( function ( fq ) {
+		fq.consulta.parar();
+	} );
 	clearInterval( this.relogio );
 	$( document ).off( '.atalaia' );
 	if ( this.$root ) {
@@ -238,7 +345,6 @@ App.prototype.construir = function () {
 		$topo, $direita, $filaCab, $diffCab;
 
 	atalaia.aplicarTema( atalaia.temaEscolhido() );
-	this.contas = { analisadas: 0, revertidas: 0, avisos: 0 };
 	this.$root = el( 'div', 'atalaia atalaia-modo-' + this.modo ).attr( 'id', this.modo === 'tela' ? 'atalaia' : null );
 
 	/* Topo: marca, estado ao vivo, conta, botões */
@@ -264,6 +370,11 @@ App.prototype.construir = function () {
 			.text( atalaia.msg( 'interface-entrar' ) ).appendTo( $direita );
 	} else if ( this.modo === 'tela' ) {
 		el( 'span', 'atalaia-conta' ).append( el( 'b', '', eu ) ).appendTo( $direita );
+	}
+	if ( this.modo === 'tela' && atalaia.blocos ) {
+		this.botaoTopo( 'blocos', atalaia.msg( 'interface-blocos' ), function () {
+			atalaia.blocos.menu( self, $( this ) );
+		} ).appendTo( $direita );
 	}
 	this.botaoTopo( 'personalizar', atalaia.msg( 'interface-personalizar' ), function () {
 		self.personalizar();
@@ -292,19 +403,27 @@ App.prototype.construir = function () {
 	/* Fila */
 	this.$lista = el( 'ol', 'atalaia-lista' ).attr( { role: 'listbox', 'aria-label': atalaia.msg( 'interface-fila' ) } );
 	this.$contagem = el( 'span', 'atalaia-contagem' );
+	this.$abas = el( 'div', 'atalaia-abas' ).attr( { role: 'tablist', 'aria-label': atalaia.msg( 'interface-filas' ) } );
+	this.$ordem = $( '<select class="atalaia-ordem"></select>' ).attr( { title: atalaia.msg( 'interface-ordem' ), 'aria-label': atalaia.msg( 'interface-ordem' ) } )
+		.append( $( '<option value="pontuacao"></option>' ).text( atalaia.msg( 'interface-ordem-pontuacao' ) ),
+			$( '<option value="tempo"></option>' ).text( atalaia.msg( 'interface-ordem-tempo' ) ) )
+		.val( this.filaAtual().def.ordem )
+		.on( 'change', function () {
+			var valor = this.value;
+
+			self.fila.opts.ordem = valor;
+			self.filaAtual().def.ordem = valor;
+			self.fila.ordenar();
+			self.renderLista();
+			self.salvarFilas();
+		} );
 	$filaCab = el( 'div', 'atalaia-cartao-cab' ).append(
 		el( 'span', 'atalaia-rotulo', atalaia.msg( 'interface-fila-titulo' ) ),
 		this.$contagem,
-		$( '<select class="atalaia-ordem"></select>' ).attr( { title: atalaia.msg( 'interface-ordem' ), 'aria-label': atalaia.msg( 'interface-ordem' ) } )
-			.append( $( '<option value="pontuacao"></option>' ).text( atalaia.msg( 'interface-ordem-pontuacao' ) ),
-				$( '<option value="tempo"></option>' ).text( atalaia.msg( 'interface-ordem-tempo' ) ) )
-			.val( cfg().fila.ordem )
-			.on( 'change', function () {
-				self.fila.opts.ordem = this.value;
-				self.fila.ordenar();
-				self.renderLista();
-				atalaia.salvarPreferencias( { 'fila.ordem': this.value } );
-			} )
+		this.$ordem,
+		this.botaoTopo( 'filtrar', atalaia.msg( 'interface-editar-fila' ), function () {
+			self.editarFila( self.ativa );
+		} )
 	);
 
 	/* Painel da edição */
@@ -336,9 +455,14 @@ App.prototype.construir = function () {
 	this.$diffCab = $diffCab;
 
 	el( 'div', 'atalaia-corpo' ).append(
-		el( 'section', 'atalaia-cartao atalaia-fila' ).append( $filaCab, this.$lista ),
-		this.$painel
-	).appendTo( this.$root );
+		el( 'section', 'atalaia-cartao atalaia-fila' ).append( this.$abas, $filaCab, this.$lista ),
+		this.$painel,
+		this.$blocos = this.modo === 'tela' && atalaia.blocos ? el( 'aside', 'atalaia-blocos' ).attr( 'aria-label', atalaia.msg( 'interface-blocos' ) ) : null
+	).toggleClass( 'atalaia-com-blocos', !!this.$blocos ).appendTo( this.$root );
+	if ( this.$blocos ) {
+		atalaia.blocos.montar( this.$blocos, this );
+	}
+	this.renderAbas();
 
 	/* Rodapé */
 	this.$rodape = el( 'footer', 'atalaia-rodape' ).appendTo( this.$root );
@@ -409,6 +533,7 @@ App.prototype.rodape = function () {
 		el( 'span', '' ).append( el( 'b', '', String( c.analisadas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-analisadas' ) ) ),
 		el( 'span', 'atalaia-rodape-revertidas' ).append( el( 'b', '', String( c.revertidas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-revertidas' ) ) ),
 		el( 'span', 'atalaia-rodape-avisos' ).append( el( 'b', '', String( c.avisos ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-avisos' ) ) ),
+		el( 'span', '' ).append( el( 'b', '', String( c.puladas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-puladas' ) ) ),
 		el( 'span', 'atalaia-rodape-direita', this.ultimoErro ? this.ultimoErro :
 			seg === null ? atalaia.msg( 'interface-consultando' ) : atalaia.msg( 'interface-atualizado', seg ) )
 			.toggleClass( 'atalaia-erro', !!this.ultimoErro )
@@ -417,35 +542,74 @@ App.prototype.rodape = function () {
 
 /* ---------------- Chegada de edições ---------------- */
 
-App.prototype.chegaram = function ( itens ) {
+/** Pontua uma edição com o que já se sabe do usuário (nível de aviso e perfil) */
+function pontuarItem( it ) {
+	var c = cfg(),
+		p = atalaia.fila.pontuar( it, it.info, c.pontuacao, ( atalaia.niveis[ it.usuario ] || {} ).nivel || 0,
+			c.fila.novato, atalaia.perfis[ it.usuario ] );
+
+	it.pontos = p.pontos;
+	it.motivos = p.motivos;
+	it.detalhes = p.detalhes;
+	return it;
+}
+
+/** Pontua de novo as edições de um usuário (depois de carregar o perfil ou o nível de aviso dele) */
+App.prototype.repontuar = function ( usuario ) {
+	this.cadaFila( function ( fq ) {
+		var mudou = false;
+
+		fq.fila.itens.forEach( function ( it ) {
+			if ( it.usuario === usuario ) {
+				pontuarItem( it );
+				mudou = true;
+			}
+		} );
+		if ( mudou ) {
+			fq.fila.ordenar();
+		}
+	} );
+	if ( this.atual && this.atual.usuario === usuario ) {
+		pontuarItem( this.atual );
+		this.renderCabecalho( this.atual );
+	}
+	this.renderLista();
+};
+
+App.prototype.chegaram = function ( fq, itens ) {
 	var self = this,
 		c = cfg(),
+		ativa = fq === this.filaAtual(),
 		eu = mw.config.get( 'wgUserName' ),
 		aceitos = [],
 		alerta = null,
 		res;
 
 	itens.forEach( function ( it ) {
-		var nivel = ( atalaia.niveis[ it.usuario ] || {} ).nivel || 0,
-			p;
 
 		// Outra pessoa editou a página aberta: a edição em análise deixou de ser a atual
 		if ( self.atual && it.pagina === self.atual.pagina && it.revid > self.atual.revid && it.usuario !== self.atual.usuario ) {
 			self.atual.desatualizado = it.usuario;
 			self.status( self.atual, 'aviso', atalaia.msg( 'interface-desatualizado', it.usuario ) );
 		}
-		if ( !atalaia.fila.passa( it, it.info, c.fila, { eu: eu, listaBranca: c.listaBranca } ) ) {
+		if ( !atalaia.fila.passa( it, it.info, fq.def, { eu: eu, listaBranca: c.listaBranca } ) ) {
 			return;
 		}
-		p = atalaia.fila.pontuar( it, it.info, c.pontuacao, nivel, c.fila.novato );
-		it.pontos = p.pontos;
-		it.motivos = p.motivos;
+		pontuarItem( it );
 		aceitos.push( it );
 		if ( c.fila.alerta > 0 && it.pontos >= c.fila.alerta && ( !alerta || it.pontos > alerta.pontos ) ) {
 			alerta = it;
 		}
 	} );
-	res = this.fila.adicionar( aceitos );
+	res = fq.fila.adicionar( aceitos );
+	this.renderAbas();
+	if ( !ativa ) {
+		if ( alerta && document.hidden ) {
+			atalaia.notificarSistema( atalaia.msg( 'interface-alerta-titulo', alerta.pontos ),
+				atalaia.msg( 'interface-alerta-texto', alerta.pagina, alerta.usuario ) );
+		}
+		return;
+	}
 	this.renderLista();
 	this.estado();
 	if ( alerta && document.hidden ) {
@@ -518,8 +682,36 @@ App.prototype.abrir = function ( item ) {
 	}
 	this.pos = this.hist.length - 1;
 	this.contas.analisadas++;
+	// Aberta agora, da fila: se outra pessoa já editou a página, é pulada
+	item.fresca = true;
 	this.mostrar( item );
 	this.estado();
+};
+
+/**
+ * Confere a edição contra o histórico atual da página (uma vez por edição) e a
+ * compacta: o diff passa a cobrir todas as edições seguidas do usuário. Resolve
+ * sempre (sem rede, a edição fica como veio da fila).
+ */
+App.prototype.preparar = function ( item ) {
+	if ( !item.pronto ) {
+		item.pronto = atalaia.operacoes.historicoPagina( item.pagina ).then( function ( h ) {
+			var r = atalaia.fila.conferir( item, h.revs );
+
+			item.historicoPagina = h;
+			if ( r.estado === 'atual' ) {
+				$.extend( item, r.item );
+				item.superada = false;
+			} else {
+				item.superada = r.estado === 'apagada' ? '' : r.por;
+				item.apagada = r.estado === 'apagada';
+			}
+			return item;
+		}, function () {
+			return $.Deferred().resolve( item ).promise();
+		} );
+	}
+	return item.pronto;
 };
 
 App.prototype.proxima = function () {
@@ -549,14 +741,22 @@ App.prototype.anterior = function () {
 };
 
 App.prototype.pausar = function () {
-	this.consulta.pausar();
+	var pausar = !this.consulta.pausada;
+
+	this.cadaFila( function ( fq ) {
+		fq.consulta.pausar( pausar );
+	} );
 	this.estado();
 };
 
 App.prototype.ignorar = function ( usuario ) {
 	var lista = atalaia.listaUsuarios( cfg().listaBranca.concat( [ usuario ] ) ),
-		n = this.fila.removerUsuario( usuario );
+		n = 0;
 
+	this.cadaFila( function ( fq ) {
+		n += fq.fila.removerUsuario( usuario );
+	} );
+	this.renderAbas();
 	atalaia.salvarPreferencias( { listaBranca: lista } );
 	atalaia.avisar( atalaia.msg( 'interface-ignorado', usuario, n ) );
 	this.renderLista();
@@ -581,6 +781,7 @@ App.prototype.mostrar = function ( item ) {
 	if ( !item ) {
 		this.$cab.empty();
 		this.renderBarra();
+		this.atualizarBlocos();
 		mw.hook( 'atalaia.item' ).fire( null, this );
 		return;
 	}
@@ -589,18 +790,60 @@ App.prototype.mostrar = function ( item ) {
 	if ( item.ultimoStatus ) {
 		this.status( item, item.ultimoStatus[ 0 ], item.ultimoStatus[ 1 ] );
 	}
-	this.carregarDiff( item );
-	// Nível de aviso do usuário (para a ficha e para a pontuação das próximas)
+	this.$diff.empty().append( el( 'p', 'atalaia-carregando', atalaia.msg( 'interface-conferindo' ) ) );
+	this.atualizarBlocos();
+	// Confere (e compacta) antes do diff: o diff mostrado é o das edições atuais do usuário
+	this.preparar( item ).then( function () {
+		var fresca = item.fresca;
+
+		item.fresca = false;
+		if ( self.atual !== item ) {
+			return;
+		}
+		if ( item.superada !== false && item.superada !== undefined && fresca ) {
+			self.contas.puladas++;
+			if ( cfg().fila.pularSuperadas ) {
+				atalaia.avisar( item.apagada ? atalaia.msg( 'interface-pulada-apagada', item.pagina ) :
+					atalaia.msg( 'interface-pulada', item.pagina, item.superada ) );
+				self.rodape();
+				self.proxima();
+				return;
+			}
+			self.status( item, 'aviso', item.apagada ? atalaia.msg( 'interface-pagina-apagada' ) :
+				atalaia.msg( 'interface-desatualizado', item.superada ) );
+		}
+		self.renderCabecalho( item );
+		self.renderLista();
+		self.renderBarra();
+		self.carregarDiff( item );
+		self.atualizarBlocos();
+	} );
+	// Nível de aviso e perfil do usuário (para a ficha, os blocos e a pontuação das próximas)
 	atalaia.operacoes.discussao( item.usuario ).then( function () {
+		self.repontuar( item.usuario );
+	} );
+	atalaia.operacoes.perfil( item.usuario ).then( function () {
+		self.repontuar( item.usuario );
 		if ( self.atual === item ) {
-			self.renderCabecalho( item );
+			self.atualizarBlocos();
 		}
 	} );
-	// Pré-carrega os diffs das próximas
+	// Pré-carrega as próximas: conferência e diff
 	this.fila.itens.slice( 0, 2 ).forEach( function ( it ) {
-		self.diff( it );
+		self.preparar( it ).then( function () {
+			if ( it.superada === false ) {
+				self.diff( it );
+			}
+		} );
 	} );
 	mw.hook( 'atalaia.item' ).fire( item, this );
+};
+
+/** Avisa os blocos da direita (se houver) que a edição em análise mudou ou ganhou dados */
+App.prototype.atualizarBlocos = function () {
+	if ( this.$blocos && atalaia.blocos ) {
+		atalaia.blocos.atualizar( this );
+	}
 };
 
 App.prototype.carregarDiff = function ( item ) {
@@ -797,7 +1040,7 @@ App.prototype.renderBarra = function () {
 			.prop( 'disabled', !ok )
 			.append( atalaia.icone( a.icon ) )
 			.on( 'click', function () {
-				self.executar( a );
+				self.executar( a, $( this ) );
 			} );
 		if ( cfg().barra.rotulos ) {
 			el( 'span', 'atalaia-botao-rotulo', a.label ).appendTo( $b );
@@ -819,7 +1062,7 @@ App.prototype.renderBarra = function () {
 	}
 };
 
-App.prototype.executar = function ( acao ) {
+App.prototype.executar = function ( acao, $botao ) {
 	var item = this.atual;
 
 	if ( !item && acao.id !== 'proxima' && acao.id !== 'pausar' ) {
@@ -829,7 +1072,7 @@ App.prototype.executar = function ( acao ) {
 		return;
 	}
 	try {
-		acao.executar( item, this );
+		acao.executar( item, this, $botao && $botao.length ? $botao : this.$barra.find( '.atalaia-botao-' + acao.id ).first() );
 	} catch ( e ) {
 		// eslint-disable-next-line no-console
 		console.error( '[Atalaia] ação "' + acao.id + '":', e );
@@ -1023,15 +1266,8 @@ function campos() {
 		{ secao: 'interface-secao-fila' },
 		[ 'fila.intervalo', 'pref-intervalo', 'numero' ],
 		[ 'fila.limite', 'pref-limite', 'numero' ],
-		[ 'fila.dominios', 'pref-dominios', 'lista' ],
-		[ 'fila.usuarios', 'pref-usuarios', 'select', [ [ 'todos', 'pref-usuarios-todos' ], [ 'anonimos', 'pref-usuarios-anonimos' ],
-			[ 'registrados', 'pref-usuarios-registrados' ], [ 'novatos', 'pref-usuarios-novatos' ] ] ],
 		[ 'fila.novato', 'pref-novato', 'numero' ],
-		[ 'fila.naoPatrulhadas', 'pref-nao-patrulhadas', 'check' ],
-		[ 'fila.novas', 'pref-novas', 'check' ],
-		[ 'fila.robos', 'pref-robos', 'check' ],
-		[ 'fila.proprias', 'pref-proprias', 'check' ],
-		[ 'fila.minimo', 'pref-minimo', 'numero' ],
+		[ 'fila.pularSuperadas', 'pref-pular-superadas', 'check' ],
 		[ 'fila.alerta', 'pref-alerta', 'numero' ],
 		{ secao: 'interface-secao-acoes' },
 		[ 'revert.proxima', 'pref-proxima', 'check' ],
@@ -1039,8 +1275,12 @@ function campos() {
 		[ 'avisos.aposVandalismo', 'pref-apos-vandalismo', 'select', [ [ 'automatico', 'pref-apos-automatico' ],
 			[ 'perguntar', 'pref-apos-perguntar' ], [ 'nunca', 'pref-apos-nunca' ] ] ],
 		[ 'avisos.janela', 'pref-janela', 'numero' ],
+		[ 'avisos.boasVindas', 'pref-boas-vindas-aviso', 'check' ],
+		[ 'avisos.sugerirBloqueio', 'pref-sugerir-bloqueio', 'check' ],
 		[ 'avisos.marca', 'pref-marca', 'check' ],
 		[ 'avisos.confirmar', 'pref-confirmar', 'check' ],
+		[ 'aprovar.agradecer', 'pref-aprovar-agradecer', 'check' ],
+		[ 'aprovar.boasVindas', 'pref-aprovar-boas-vindas', 'check' ],
 		{ secao: 'interface-secao-ronda' },
 		[ 'ronda.usar', 'pref-ronda-usar', 'check' ],
 		[ 'ronda.avisar', 'pref-ronda-avisar', 'check' ],
@@ -1169,16 +1409,211 @@ App.prototype.reconfigurar = function () {
 	var c = cfg(),
 		eu = mw.config.get( 'wgUserName' );
 
-	this.fila.opts.ordem = c.fila.ordem;
-	this.fila.opts.maximo = c.fila.maximo;
-	this.fila.opts.minimo = c.fila.minimo;
-	this.fila.itens = this.fila.itens.filter( function ( it ) {
-		return atalaia.fila.passa( it, it.info, c.fila, { eu: eu, listaBranca: c.listaBranca } ) && it.pontos >= c.fila.minimo;
+	this.cadaFila( function ( fq ) {
+		fq.def.novato = c.fila.novato;
+		fq.fila.opts.maximo = c.fila.maximo;
+		fq.fila.itens = fq.fila.itens.filter( function ( it ) {
+			return atalaia.fila.passa( it, it.info, fq.def, { eu: eu, listaBranca: c.listaBranca } ) && it.pontos >= ( fq.def.minimo || 0 );
+		} );
+		fq.fila.ordenar();
 	} );
-	this.fila.ordenar();
+	this.renderAbas();
 	this.renderLista();
 	this.renderBarra();
 	this.estado();
+};
+
+/* ---------------- Editor de filas ---------------- */
+
+/** Grava as definições das filas (na ordem das abas) */
+App.prototype.salvarFilas = function () {
+	var self = this,
+		defs = this.ordemFilas.map( function ( id ) {
+			var d = $.extend( {}, self.filas[ id ].def );
+
+			delete d.novato;
+			return d;
+		} );
+
+	return atalaia.salvarPreferencias( { filas: defs, filaAtiva: this.ativa } );
+};
+
+/** Campos do editor: [ chave, mensagem, tipo, opções ] ou { secao } */
+function camposFila() {
+	return [
+		{ secao: 'fila-ed-secao-fonte' },
+		[ 'nome', 'fila-ed-nome', 'texto' ],
+		[ 'fonte', 'fila-ed-fonte', 'select', [ [ 'recentes', 'fila-ed-fonte-recentes' ], [ 'novas', 'fila-ed-fonte-novas' ], [ 'vigiadas', 'fila-ed-fonte-vigiadas' ] ] ],
+		[ 'dominios', 'pref-dominios', 'dominios' ],
+		[ 'naoPatrulhadas', 'pref-nao-patrulhadas', 'check' ],
+		[ 'excluirAutopatrulhadas', 'fila-ed-excluir-autopatrulhadas', 'check' ],
+		[ 'novas', 'pref-novas', 'check' ],
+		[ 'robos', 'pref-robos', 'check' ],
+		[ 'proprias', 'pref-proprias', 'check' ],
+		{ secao: 'fila-ed-secao-quem' },
+		[ 'usuarios', 'pref-usuarios', 'select', [ [ 'todos', 'pref-usuarios-todos' ], [ 'anonimos', 'pref-usuarios-anonimos' ],
+			[ 'temporarios', 'pref-usuarios-temporarios' ], [ 'registrados', 'pref-usuarios-registrados' ], [ 'novatos', 'pref-usuarios-novatos' ] ] ],
+		[ 'gruposIncluir', 'fila-ed-grupos-incluir', 'grupos' ],
+		[ 'gruposExcluir', 'fila-ed-grupos-excluir', 'grupos' ],
+		[ 'edicoesMin', 'fila-ed-edicoes-min', 'numero?' ],
+		[ 'edicoesMax', 'fila-ed-edicoes-max', 'numero?' ],
+		[ 'idadeMax', 'fila-ed-idade-max', 'numero?' ],
+		{ secao: 'fila-ed-secao-oque' },
+		[ 'oresMin', 'fila-ed-ores-min', 'numero?' ],
+		[ 'deltaMin', 'fila-ed-delta-min', 'numero?' ],
+		[ 'deltaMax', 'fila-ed-delta-max', 'numero?' ],
+		[ 'etiquetasIncluir', 'fila-ed-etiquetas-incluir', 'lista-texto' ],
+		[ 'etiquetasExcluir', 'fila-ed-etiquetas-excluir', 'lista-texto' ],
+		[ 'tituloIncluir', 'fila-ed-titulo-incluir', 'texto' ],
+		[ 'tituloExcluir', 'fila-ed-titulo-excluir', 'texto' ],
+		{ secao: 'fila-ed-secao-ordem' },
+		[ 'minimo', 'pref-minimo', 'numero?' ],
+		[ 'ordem', 'interface-ordem', 'select', [ [ 'pontuacao', 'interface-ordem-pontuacao' ], [ 'tempo', 'interface-ordem-tempo' ] ] ]
+	];
+}
+
+/**
+ * Cria ou edita uma fila: fonte, domínios, quem (tipo de conta, grupos incluídos ou
+ * excluídos, edições, idade da conta) e o quê (ORES, bytes, etiquetas, títulos).
+ * @param {string|null} id null = fila nova
+ */
+App.prototype.editarFila = function ( id ) {
+	var self = this,
+		nova = !id,
+		def = nova ? defFila( { id: 'f' + Date.now().toString( 36 ), nome: atalaia.msg( 'fila-ed-nome-nova' ) } ) : this.filas[ id ].def,
+		lidos = [],
+		$form = el( 'div', 'atalaia-preferencias atalaia-editor-fila' ),
+		$lista = $( '<datalist></datalist>' ).attr( 'id', 'atalaia-grupos-sugeridos' ).append(
+			atalaia.catalogo.gruposSugeridos.map( function ( g ) {
+				return $( '<option></option>' ).val( g );
+			} ) ),
+		botoes, $dlg;
+
+	$form.append( $lista );
+	camposFila().forEach( function ( c ) {
+		var v = def[ c[ 0 ] ],
+			$c, ler;
+
+		if ( c.secao ) {
+			el( 'h3', 'atalaia-secao', atalaia.msg( c.secao ) ).appendTo( $form );
+			return;
+		}
+		switch ( c[ 2 ] ) {
+			case 'check':
+				$c = $( '<input type="checkbox">' ).prop( 'checked', !!v );
+				ler = function () {
+					return $c.prop( 'checked' );
+				};
+				$( '<label class="atalaia-check"></label>' ).append( $c, document.createTextNode( ' ' + atalaia.msg( c[ 1 ] ) ) ).appendTo( $form );
+				break;
+			case 'select':
+				$c = $( '<select class="atalaia-campo"></select>' ).append( c[ 3 ].map( function ( o ) {
+					return $( '<option></option>' ).val( o[ 0 ] ).text( atalaia.msg( o[ 1 ] ) );
+				} ) ).val( v );
+				ler = function () {
+					return $c.val();
+				};
+				break;
+			case 'numero?':
+				$c = $( '<input type="number" class="atalaia-campo atalaia-numero">' ).val( typeof v === 'number' ? v : '' );
+				ler = function () {
+					var t = $c.val().trim();
+
+					return t === '' || isNaN( Number( t ) ) ? null : Number( t );
+				};
+				break;
+			case 'dominios':
+				$c = $( '<input type="text" class="atalaia-campo">' ).val( [].concat( v || [] ).join( '|' ) );
+				ler = function () {
+					return $c.val().split( /[|,\s]+/ ).filter( function ( x ) {
+						return /^-?\d+$/.test( x );
+					} ).map( Number );
+				};
+				break;
+			case 'grupos':
+			case 'lista-texto':
+				$c = $( '<input type="text" class="atalaia-campo">' ).val( [].concat( v || [] ).join( ', ' ) );
+				if ( c[ 2 ] === 'grupos' ) {
+					$c.attr( 'list', 'atalaia-grupos-sugeridos' );
+				}
+				ler = function () {
+					return $c.val().split( /[,|\n]/ ).map( function ( x ) {
+						return x.trim();
+					} ).filter( Boolean );
+				};
+				break;
+			default:
+				$c = $( '<input type="text" class="atalaia-campo">' ).val( v || '' );
+				ler = function () {
+					return $c.val().trim();
+				};
+		}
+		$c.attr( 'data-campo', c[ 0 ] );
+		lidos.push( [ c[ 0 ], ler ] );
+		if ( c[ 2 ] !== 'check' ) {
+			$( '<label class="atalaia-linha"></label>' ).append( $( '<span></span>' ).text( atalaia.msg( c[ 1 ] ) ), $c ).appendTo( $form );
+		}
+	} );
+
+	function salvar() {
+		var novaDef = { id: def.id };
+
+		lidos.forEach( function ( l ) {
+			var v = l[ 1 ]();
+
+			if ( v !== null && v !== '' && !( Array.isArray( v ) && !v.length && l[ 0 ] !== 'dominios' ) ) {
+				novaDef[ l[ 0 ] ] = v;
+			}
+		} );
+		novaDef.nome = novaDef.nome || atalaia.msg( 'fila-ed-nome-nova' );
+		atalaia.fechar( $dlg );
+		if ( nova ) {
+			self.ordemFilas.push( def.id );
+		}
+		self.criarFila( novaDef ).consulta.iniciar();
+		if ( nova || id === self.ativa ) {
+			self.ativa = def.id;
+			self.fila = self.filas[ def.id ].fila;
+			self.consulta = self.filas[ def.id ].consulta;
+			self.$ordem.val( self.filas[ def.id ].def.ordem );
+		}
+		self.salvarFilas();
+		self.renderAbas();
+		self.renderLista();
+		self.estado();
+	}
+
+	botoes = [ { text: atalaia.msg( 'core-salvar' ), 'class': 'ui-priority-primary ui-button-blue', click: salvar } ];
+	if ( !nova && this.ordemFilas.length > 1 ) {
+		botoes.push( { text: atalaia.msg( 'fila-ed-excluir' ), 'class': 'ui-button-red', click: function () {
+			atalaia.fechar( $dlg );
+			self.filas[ id ].consulta.parar();
+			delete self.filas[ id ];
+			self.ordemFilas = self.ordemFilas.filter( function ( x ) {
+				return x !== id;
+			} );
+			if ( self.ativa === id ) {
+				self.ativa = self.ordemFilas[ 0 ];
+				self.fila = self.filas[ self.ativa ].fila;
+				self.consulta = self.filas[ self.ativa ].consulta;
+			}
+			self.salvarFilas();
+			self.renderAbas();
+			self.renderLista();
+			self.estado();
+		} } );
+	}
+	botoes.push( { text: atalaia.msg( 'core-cancelar' ), click: function () {
+		atalaia.fechar( $dlg );
+	} } );
+
+	$dlg = atalaia.dialogo( {
+		title: atalaia.msg( nova ? 'fila-ed-titulo-nova' : 'fila-ed-titulo', def.nome || id ),
+		width: 560,
+		content: [ el( 'p', 'atalaia-dica', atalaia.msg( 'fila-ed-dica' ) ), $form ],
+		buttons: botoes
+	} );
+	return $dlg;
 };
 
 /* ================================================================== *

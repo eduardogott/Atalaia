@@ -14,7 +14,7 @@
  * Os ícones são os do Codex, copiados como SVG em Atalaia-icones.js.
  *
  * Definição do gadget (MediaWiki:Gadgets-definition), nesta ordem:
- * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-ronda.js|Atalaia.css
+ * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-ronda.js|Atalaia.css
  */
 /* global mw, $ */
 ( function () {
@@ -38,21 +38,34 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			pagina: 'Atalaia',
 			// Vigilância das páginas editadas pelo Atalaia
 			watchlist: 'nochange',
+			// Opções gerais das filas
 			fila: {
-				intervalo: 8,           // segundos entre as consultas às mudanças recentes
+				intervalo: 8,           // segundos entre as consultas (filas em segundo plano: 4×)
 				limite: 100,            // edições pedidas por consulta (rclimit)
-				dominios: [ 0 ],        // [] = todos os domínios
-				usuarios: 'todos',      // 'todos' | 'anonimos' | 'registrados' | 'novatos'
 				novato: 50,             // contas com até este número de edições contam como novatas
-				naoPatrulhadas: true,   // só edições não patrulhadas (para quem tem o direito patrol)
-				robos: false,           // incluir edições de robôs
-				proprias: false,        // incluir as suas edições
-				novas: true,            // incluir criação de páginas
-				minimo: 0,              // pontuação mínima para entrar na fila
-				ordem: 'pontuacao',     // 'pontuacao' (como o Huggle) | 'tempo' (como o RTRC)
-				maximo: 300,            // tamanho máximo da fila; as de menor pontuação saem
-				alerta: 0               // pontuação que dispara notificação do sistema; 0 = nunca
+				maximo: 300,            // tamanho máximo de cada fila; as de menor pontuação saem
+				alerta: 0,              // pontuação que dispara notificação do sistema; 0 = nunca
+				pularSuperadas: true    // ao abrir, pular edições que outra pessoa já editou depois
 			},
+			/*
+			 * Filas (abas). Cada uma: id, nome, fonte ('recentes' | 'novas' | 'vigiadas'),
+			 * dominios, usuarios ('todos' | 'anonimos' | 'registrados' | 'novatos' | 'temporarios'),
+			 * naoPatrulhadas, excluirAutopatrulhadas, novas, robos, proprias, minimo, ordem
+			 * ('pontuacao' | 'tempo') e os filtros finos: gruposIncluir, gruposExcluir,
+			 * edicoesMin, edicoesMax, idadeMax (dias), oresMin (%), deltaMin, deltaMax,
+			 * etiquetasIncluir, etiquetasExcluir, tituloIncluir, tituloExcluir (expressões regulares)
+			 */
+			filas: [
+				{ id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos',
+					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+				{ id: 'novatos', nome: 'IPs e novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
+					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+				{ id: 'novas', nome: 'Páginas novas', fonte: 'novas', dominios: [ 0 ], usuarios: 'todos',
+					naoPatrulhadas: true, ordem: 'tempo' },
+				{ id: 'vigiadas', nome: 'Páginas vigiadas', fonte: 'vigiadas', dominios: [], usuarios: 'todos',
+					novas: true, ordem: 'tempo' }
+			],
+			filaAtiva: 'recentes',
 			// Pesos da pontuação de cada edição (veja Atalaia-fila.js)
 			pontuacao: {
 				dano: 60,               // × probabilidade de dano (ORES damaging)
@@ -63,6 +76,11 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				aviso: 15,              // por nível de aviso já recebido
 				remocao: 15,            // remoção de mais de 500 bytes
 				nova: 5,                // criação de página
+				// Do histórico do usuário (bloco Usuário, carregado ao abrir uma edição dele)
+				bloqueado: 40,          // bloqueado agora (bloqueio parcial, por exemplo)
+				bloqueio: 10,           // por bloqueio anterior (até 3)
+				revertidas: 40,         // × fração das últimas 50 edições que foram revertidas (a partir de 20%)
+				filtro: 3,              // por registro no filtro de abusos nos últimos 30 dias (até 5)
 				etiquetas: {
 					'mw-blank': 40,
 					'mw-replace': 25,
@@ -78,6 +96,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				// $3 = número da versão, $4 = motivo
 				summary: 'Desfeita(s) uma ou mais edições de [[Special:Contribs/$2|$2]]',
 				agfSummary: 'Revertidas edições de boa-fé de [[Special:Contribs/$2|$2]]: $4',
+				// "Reverter e avisar" com um aviso escolhido; $4 = o aviso (ex.: "testes de edição")
+				warnSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] ($4)',
 				vandalSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] identificadas como vandalismo',
 				patrol: true,           // marcar como patrulhada ao reverter
 				proxima: true           // ir para a próxima edição depois de agir
@@ -89,10 +109,23 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				// Depois de reverter vandalismo: 'automatico' (avisa no nível sugerido),
 				// 'perguntar' (abre o diálogo) ou 'nunca'
 				aposVandalismo: 'automatico',
+				// Boas-vindas ({{subst:bv}}) junto do primeiro aviso, se a discussão ainda não existe (WP:AU)
+				boasVindas: true,
+				// Ao avisar quem já tem o terceiro aviso: sugerir bloqueio (ou notificação)
+				sugerirBloqueio: true,
 				vandalismPage: 'Wikipédia:Pedidos/Notificações de vandalismo'
 			},
 			// Barra de ações da tela: 'icones' (ícones do Atalaia, personalizáveis) ou
 			// 'ronda' (a barra do Ronda, quando ele está instalado)
+			// Boa edição (patrulha positiva): marcar como patrulhada e agradecer; e dar
+			// boas-vindas a contas novas cuja discussão ainda não existe
+			aprovar: {
+				agradecer: true,
+				boasVindas: false
+			},
+			// Blocos à direita da tela: [ { id, aberto, altura } ] na ordem; null = padrão do catálogo
+			blocos: null,
+			blocosLargura: 340,
 			barra: {
 				modo: 'icones',
 				rotulos: false,         // texto junto dos ícones

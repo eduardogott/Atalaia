@@ -12,6 +12,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-fila.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -34,18 +35,22 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			fila: {
 				intervalo: 8,
 				limite: 100,
-				dominios: [ 0 ],
-				usuarios: 'todos',
 				novato: 50,
-				naoPatrulhadas: true,
-				robos: false,
-				proprias: false,
-				novas: true,
-				minimo: 0,
-				ordem: 'pontuacao',
 				maximo: 300,
-				alerta: 0
+				alerta: 0,
+				pularSuperadas: true
 			},
+			filas: [
+				{ id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos',
+					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+				{ id: 'novatos', nome: 'IPs e novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
+					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+				{ id: 'novas', nome: 'Páginas novas', fonte: 'novas', dominios: [ 0 ], usuarios: 'todos',
+					naoPatrulhadas: true, ordem: 'tempo' },
+				{ id: 'vigiadas', nome: 'Páginas vigiadas', fonte: 'vigiadas', dominios: [], usuarios: 'todos',
+					novas: true, ordem: 'tempo' }
+			],
+			filaAtiva: 'recentes',
 			pontuacao: {
 				dano: 60,
 				maFe: 30,
@@ -55,6 +60,10 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				aviso: 15,
 				remocao: 15,
 				nova: 5,
+				bloqueado: 40,
+				bloqueio: 10,
+				revertidas: 40,
+				filtro: 3,
 				etiquetas: {
 					'mw-blank': 40,
 					'mw-replace': 25,
@@ -68,6 +77,7 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			revert: {
 				summary: 'Desfeita(s) uma ou mais edições de [[Special:Contribs/$2|$2]]',
 				agfSummary: 'Revertidas edições de boa-fé de [[Special:Contribs/$2|$2]]: $4',
+				warnSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] ($4)',
 				vandalSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] identificadas como vandalismo',
 				patrol: true,
 				proxima: true
@@ -77,8 +87,16 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				marca: true,
 				confirmar: true,
 				aposVandalismo: 'automatico',
+				boasVindas: true,
+				sugerirBloqueio: true,
 				vandalismPage: 'Wikipédia:Pedidos/Notificações de vandalismo'
 			},
+			aprovar: {
+				agradecer: true,
+				boasVindas: false
+			},
+			blocos: null,
+			blocosLargura: 340,
 			barra: {
 				modo: 'icones',
 				rotulos: false,

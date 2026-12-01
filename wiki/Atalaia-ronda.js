@@ -12,6 +12,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-fila.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-ronda.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia.css]]
 //<nowiki>
@@ -134,6 +135,26 @@ function montarBarra( $c, item, oculta ) {
 	$c.toggleClass( 'atalaia-ronda-oculta', !!oculta );
 }
 
+function abrirModulo( item, id ) {
+	var m = ativo() && R().getModule ? R().getModule( id ) : null,
+		ctx;
+
+	if ( !m ) {
+		return false;
+	}
+	ctx = contexto( item );
+	try {
+		if ( !m.isAvailable( ctx ) ) {
+			return false;
+		}
+	} catch ( e ) {
+		return false;
+	}
+	usarContexto( ctx );
+	m.open( ctx );
+	return true;
+}
+
 function abrirAvisar( item, pre ) {
 	var ctx = $.extend( contexto( item ), pre ? { preselect: pre } : {} );
 
@@ -161,6 +182,7 @@ atalaia.ronda = {
 	acoes: acoes,
 	montarBarra: montarBarra,
 	abrirAvisar: abrirAvisar,
+	abrirModulo: abrirModulo,
 	abrirFaixa: abrirFaixa
 };
 

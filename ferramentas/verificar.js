@@ -96,7 +96,7 @@ fs.readdirSync( src ).filter( ( f ) => f.endsWith( '.js' ) && f !== 'Atalaia-men
 	const reMsg = /\bmsg\(\s*'([a-z0-9-]+)'/g;
 	const reIcone = /\b(?:icone\(\s*|icon:\s*)'([a-z0-9-]+)'/g;
 	// Chaves passadas de forma indireta (campos das preferências)
-	const reIndireta = /'((?:pref|interface-secao)-[a-z0-9-]+)'/g;
+	const reIndireta = /'((?:pref|interface-secao|fila-ed|blocos|interface-ordem|interface-tema)-[a-z0-9-]+)'/g;
 
 	while ( ( m = reIndireta.exec( texto ) ) ) {
 		usos++;

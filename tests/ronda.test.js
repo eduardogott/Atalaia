@@ -144,7 +144,7 @@ test( 'carregador: botão Atalaia na barra do Ronda, que abre a fila numa faixa'
 	const amb = criar( { carregador: true, ronda: rondaFalso( reg ) } );
 
 	// Menu Ferramentas
-	await amb.esperar( 20 );
+	await amb.ate( () => amb.$( '#t-atalaia a' ).length > 0 );
 	assert.strictEqual( amb.$( '#t-atalaia a' ).attr( 'href' ), '/wiki/Special%3ABlankPage%2FAtalaia' );
 
 	amb.w.mw.hook( 'ronda.ready' ).fire( amb.w.ronda );

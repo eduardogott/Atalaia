@@ -14,6 +14,7 @@ module.exports = {
 		'Atalaia-fila.js',
 		'Atalaia-acoes.js',
 		'Atalaia-interface.js',
+		'Atalaia-blocos.js',
 		'Atalaia-ronda.js'
 	],
 	css: [ 'Atalaia.css' ],
@@ -25,7 +26,8 @@ module.exports = {
 		'Atalaia-catalogo.js': 'Atalaia — catálogos (avisos, filtros, ações e atalhos)',
 		'Atalaia-fila.js': 'Atalaia — fila de edições (mudanças recentes, pontuação, ordenação)',
 		'Atalaia-acoes.js': 'Atalaia — ações (reverter, avisar, notificar, patrulhar, agradecer)',
-		'Atalaia-interface.js': 'Atalaia — tela (fila, diff, barra de ações, preferências)',
+		'Atalaia-interface.js': 'Atalaia — tela (filas, diff, barra de ações, preferências)',
+		'Atalaia-blocos.js': 'Atalaia — blocos da direita (usuário, pontuação, página, contribuições, sessão)',
 		'Atalaia-ronda.js': 'Atalaia — integração com o Ronda',
 		'Atalaia.css': 'Atalaia — estilo'
 	},
