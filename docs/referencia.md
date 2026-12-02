@@ -137,7 +137,7 @@ Tudo isso se escolhe em **Personalizar a barra**.
 
 ## Integração com o Ronda
 
-Em `src/Atalaia-ronda.js` (`atalaia.ronda`); do lado do Ronda, a partir da 0.7.25:
+Em `src/Atalaia-ronda.js` (`atalaia.ronda`); do lado do Ronda, a partir da 0.15.0:
 
 | Ronda | Uso no Atalaia |
 |---|---|
@@ -151,9 +151,9 @@ Em `src/Atalaia-ronda.js` (`atalaia.ronda`); do lado do Ronda, a partir da 0.7.2
 
 O Reverter do Ronda pelo ícone passa pela mesma confirmação das contas de confiança das reversões do Atalaia. Na barra do próprio Ronda (modo `'ronda'`), vale o comportamento dele.
 
-Os testes com o Ronda de verdade (`tests/ronda.test.js`) usam `RONDA_SRC` ou `../ronda/src`; no CI, o fluxo baixa o Ronda (o ramo `atalaia-integracao` enquanto existir, senão o main). Sem a API da 0.7.25, esses testes são pulados.
+Os testes com o Ronda de verdade (`tests/ronda.test.js`) usam `RONDA_SRC` ou `../ronda/src`; no CI, o fluxo baixa o Ronda do [LittSun/Ronda](https://github.com/LittSun/Ronda) (enquanto a integração não estiver no main de lá, o ramo `integracao-atalaia` do fork eduardogott/Ronda). Sem a API da 0.15.0, esses testes são pulados.
 
-Com um Ronda anterior à 0.7.25, só os módulos que abrem diálogos (como Reverter e Avisar) funcionam pelos ícones, e o modo `'ronda'` fica indisponível.
+Com um Ronda anterior à 0.15.0, só os módulos que abrem diálogos (como Reverter e Avisar) funcionam pelos ícones, e o modo `'ronda'` fica indisponível.
 
 Opções: `ronda.usar` (integrar), `ronda.avisar` (usar o Avisar do Ronda), `ronda.botao` (botão na barra do Ronda).
 

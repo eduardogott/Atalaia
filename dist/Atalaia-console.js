@@ -259,7 +259,7 @@ window.atalaiaMessages = {
 	'interface-modo-barra': 'Barra de ações',
 	'interface-modo-icones': 'Ícones (Atalaia e Ronda)',
 	'interface-modo-ronda': 'Barra do Ronda',
-	'interface-sem-ronda': 'Para usar a barra do Ronda aqui, instale o Ronda (versão 0.7.25 ou mais nova).',
+	'interface-sem-ronda': 'Para usar a barra do Ronda aqui, instale o Ronda (versão 0.15.0 ou mais nova).',
 	'interface-rotulos': 'Mostrar o nome de cada ação junto do ícone',
 	'interface-personalizar-dica': 'Marque as ações que aparecem na barra, mude a ordem com as setas e clique no campo da tecla para escolher um atalho (Backspace apaga).',
 	'interface-mostrar': 'Mostrar',
@@ -463,7 +463,7 @@ window.atalaiaMessages = {
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.5',
+		version: '0.1.6',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -5230,7 +5230,7 @@ App.prototype.modoRonda = function () {
 	return cfg().barra.modo === 'ronda' && this.rondaNaTela();
 };
 
-/** A barra do Ronda pode ser montada aqui (tela cheia, Ronda 0.7.25 ou mais novo) */
+/** A barra do Ronda pode ser montada aqui (tela cheia, Ronda 0.15.0 ou mais novo) */
 App.prototype.rondaNaTela = function () {
 	return comRonda( this.modo ) && atalaia.ronda.barraDisponivel();
 };
@@ -7436,7 +7436,7 @@ atalaia.demo = {
  *   faixa logo abaixo da barra (registrado pelo carregador, que só baixa o resto
  *   do Atalaia no primeiro clique).
  *
- * Do lado do Ronda, a integração usa (desde a versão 0.7.25):
+ * Do lado do Ronda, a integração usa (desde a versão 0.15.0):
  *   ronda.mountToolbar( $container, ctx ) — monta a barra num contêiner, para um contexto;
  *   ronda.contextFor( { page, ns, oldId, newId, user } ) — contexto de um diff;
  *   ronda.useContext( ctx ) — troca o contexto usado pelos módulos;
@@ -7459,7 +7459,7 @@ function ativo() {
 	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false && !( atalaia.demo && atalaia.demo.ativo );
 }
 
-/** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.7.25 ou mais novo) */
+/** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.15.0 ou mais novo) */
 function barraDisponivel() {
 	return ativo() && typeof R().mountToolbar === 'function';
 }
@@ -7647,7 +7647,7 @@ atalaia.ronda = {
 };
 
 /**
- * O que o Ronda gravou (hook ronda.saved, Ronda 0.7.25): reversões da página em análise
+ * O que o Ronda gravou (hook ronda.saved, Ronda 0.15.0): reversões da página em análise
  * e edições na discussão do usuário dela contam na sessão, nas estatísticas e na
  * sugestão de proteção, como as feitas pelos ícones do Atalaia. Não muda de edição:
  * o Ronda pode seguir com o Avisar depois de reverter.

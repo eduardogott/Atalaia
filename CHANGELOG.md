@@ -3,6 +3,10 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.6 — 02/12/2026
+- A integração passa a seguir o **Ronda oficial ([LittSun/Ronda](https://github.com/LittSun/Ronda))**: a API de integração entra no Ronda **0.15.0** (antes, 0.7.25, numa cópia desatualizada). A barra do Ronda dentro do Atalaia precisa do 0.15.0 ou mais novo.
+- O CI baixa o Ronda do LittSun/Ronda; enquanto a integração não estiver no main de lá, usa o ramo do pull request.
+
 ## 0.1.5 — 02/12/2026
 - **Integração com o Ronda 0.7.25**: o que os botões do Ronda gravam na tela do Atalaia (reversão da edição em análise, aviso na discussão do usuário) entra na Sessão, com "(pelo Ronda)", nas estatísticas do rodapé e na sugestão de proteção, pelo novo hook `ronda.saved`. O Atalaia continua na mesma edição, já que o Ronda pode seguir com o Avisar.
 - O **Reverter do Ronda** (ícone) passa pela mesma confirmação das contas de confiança.

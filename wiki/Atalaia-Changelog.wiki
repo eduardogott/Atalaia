@@ -1,6 +1,10 @@
-Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.5]]</nowiki></code>.
+Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.6]]</nowiki></code>.
 
 <small>Página gerada automaticamente a partir do [https://github.com/eduardogott/Atalaia/blob/main/CHANGELOG.md CHANGELOG.md] do repositório; edições feitas aqui são substituídas na próxima atualização.</small>
+
+== <span id="0.1.6"></span>0.1.6 — 02/12/2026 ==
+* A integração passa a seguir o '''Ronda oficial ([https://github.com/LittSun/Ronda LittSun/Ronda])''': a API de integração entra no Ronda '''0.15.0''' (antes, 0.7.25, numa cópia desatualizada). A barra do Ronda dentro do Atalaia precisa do 0.15.0 ou mais novo.
+* O CI baixa o Ronda do LittSun/Ronda; enquanto a integração não estiver no main de lá, usa o ramo do pull request.
 
 == <span id="0.1.5"></span>0.1.5 — 02/12/2026 ==
 * '''Integração com o Ronda 0.7.25''': o que os botões do Ronda gravam na tela do Atalaia (reversão da edição em análise, aviso na discussão do usuário) entra na Sessão, com "(pelo Ronda)", nas estatísticas do rodapé e na sugestão de proteção, pelo novo hook <code><nowiki>ronda.saved</nowiki></code>. O Atalaia continua na mesma edição, já que o Ronda pode seguir com o Avisar.

@@ -62,13 +62,15 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      # Código do Ronda para os testes de integração com o Ronda real. Usa o ramo da
-      # integração enquanto ele existir; depois, o main. Sem a API de integração
-      # (Ronda < 0.7.25), esses testes são pulados.
+      # Código do Ronda (LittSun/Ronda) para os testes de integração com o Ronda real.
+      # Enquanto a integração não estiver no main de lá, usa o ramo do pull request
+      # (no fork eduardogott/Ronda). Sem a API de integração (Ronda < 0.15.0), esses
+      # testes são pulados.
       - name: Baixar o Ronda
         run: |
-          git clone --depth 1 --branch atalaia-integracao https://github.com/eduardogott/Ronda.git ../ronda \
-            || git clone --depth 1 https://github.com/eduardogott/Ronda.git ../ronda \
+          git clone --depth 1 https://github.com/LittSun/Ronda.git ../ronda \
+            && grep -q 'ronda.mountToolbar' ../ronda/src/Ronda-core.js \
+            || { rm -rf ../ronda; git clone --depth 1 --branch integracao-atalaia https://github.com/eduardogott/Ronda.git ../ronda; } \
             || echo "Ronda indisponível: testes com o Ronda real serão pulados"
 
       - name: Verificar, testar e gerar
