@@ -42,9 +42,10 @@ A consulta (`atalaia.fila.parametros`) pede só o que veio desde a anterior, com
 | Probabilidade de má-fé (1 − ORES *goodfaith*) | × 30 |
 | IP / conta temporária (não ocorre mais na pt.wikipedia; fica para outras wikis) | + 15 |
 | Conta com até `fila.novato` edições (50) | + 10 |
+| Conta de confiança (`grupos`; vale só o grupo que desconta mais): autoconfirmado estendido −10, autorrevisor −25, reversor ou eliminador −30, administrador ou burocrata −40 | até − 40 |
 | Nível do último aviso recebido | + 15 por nível |
 | Bloqueado agora | + 40 |
-| Bloqueios anteriores, pela idade (`bloqueiosAnteriores`): menos de 7 dias +40, de 7 a 30 dias +25, de 30 a 90 dias +15, de 90 dias a 1 ano +10, mais de 1 ano 0. Contam os 3 que valem mais; o bloqueio em vigor fica fora (vale o "bloqueado agora") | até + 120 |
+| Bloqueios anteriores, pela idade (`bloqueiosAnteriores`): menos de 7 dias +40, de 7 a 30 dias +25, de 30 a 90 dias +15, de 90 dias a 1 ano +10, mais de 1 ano 0. Contam os 3 que valem mais; o bloqueio em vigor fica fora (vale o "bloqueado agora"), e os que duraram menos de `bloqueioMinimo` minutos (60), pela duração ou por um desbloqueio logo depois, também (costumam ser erros corrigidos; valem ainda para a contagem do bloco Usuário) | até + 120 |
 | Fração das últimas 50 edições revertidas (a partir de 20%) | × 40 |
 | Registros no filtro de abusos nos últimos 30 dias | + 3 cada (até 5) |
 | Conta travada globalmente ou bloqueio global | + 40 |
@@ -114,7 +115,7 @@ O rodapé mostra, além dos totais da sessão, os de **hoje** e dos **últimos 7
 
 ## Blocos
 
-As colunas laterais (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada bloco abre e fecha (o × e o botão **Blocos** do topo), recolhe, muda de altura (arrastando a divisória), de ordem e de coluna (arrastando o título para a outra coluna, ou pela seta do cabeçalho), e as colunas mudam de largura (arrastando a borda de dentro). A Fila também é um bloco, mas não fecha. Uma coluna sem blocos some; ao arrastar, vira uma área para soltar. O arranjo fica em `config.blocos` (`[ { id, coluna, aberto, recolhido, altura } ]`), `config.blocosLargura` (direita) e `config.blocosLarguraEsquerda`. Em telas médias, os blocos vão para baixo do painel, lado a lado; no celular, um embaixo do outro.
+As colunas laterais (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada bloco abre e fecha (o × e o botão **Blocos** do topo), recolhe, muda de altura (arrastando a divisória), de ordem e de coluna (arrastando o título para a outra coluna, ou pela seta do cabeçalho), e as colunas mudam de largura (arrastando a borda de dentro). Os blocos de uma coluna repartem a altura dela em proporção (o peso fica em `altura`): sempre a ocupam inteira, nunca passam do fim da janela, e quando um bloco sai, os que ficam crescem para ocupar o lugar. Arrastar uma divisória passa altura só entre os dois vizinhos. A Fila também é um bloco, mas não fecha. Uma coluna sem blocos some; ao arrastar, vira uma área para soltar. O arranjo fica em `config.blocos` (`[ { id, coluna, aberto, recolhido, altura } ]`), `config.blocosLargura` (direita) e `config.blocosLarguraEsquerda`. Em telas médias, os blocos vão para baixo do painel, lado a lado; no celular, um embaixo do outro.
 
 | Bloco | Conteúdo |
 |---|---|
@@ -162,8 +163,8 @@ window.atalaiaConfig = {
 	fila: { intervalo: 15, ordem: 'tempo', limite: 100, novato: 50, maximo: 300, alerta: 0, pularSuperadas: true },
 	filas: [ { id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], naoPatrulhadas: true, … } ],
 	filaAtiva: 'recentes',
-	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, aviso: 15, remocao: 15, nova: 5,
-		bloqueado: 40, bloqueiosAnteriores: [ { dias: 7, pontos: 40 }, { dias: 30, pontos: 25 }, { dias: 90, pontos: 15 }, { dias: 365, pontos: 10 } ],
+	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, grupos: { extendedconfirmed: -10, autoreviewer: -25, rollbacker: -30, eliminator: -30, sysop: -40, bureaucrat: -40 }, aviso: 15, remocao: 15, nova: 5,
+		bloqueado: 40, bloqueioMinimo: 60, bloqueiosAnteriores: [ { dias: 7, pontos: 40 }, { dias: 30, pontos: 25 }, { dias: 90, pontos: 15 }, { dias: 365, pontos: 10 } ],
 		revertidas: 40, filtro: 3, etiquetas: { 'mw-blank': 40 } },
 	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…', warnSummary: '…',
 		confirmarGrupos: [ 'autoreviewer', 'rollbacker', 'sysop' ], confirmarGruposAdmin: [ 'sysop' ] },

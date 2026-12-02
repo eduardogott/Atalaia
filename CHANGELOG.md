@@ -3,6 +3,11 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.4 — 02/12/2026
+- **Bloqueios de menos de 1 hora não contam** (nem na pontuação, nem na contagem do bloco Usuário): pela duração pedida ou porque foram desfeitos antes disso, já que costumam ser erros corrigidos (`pontuacao.bloqueioMinimo`, em minutos).
+- **Contas de confiança descontam pontos**: autoconfirmado estendido −10, autorrevisor −25, reversor ou eliminador −30, administrador ou burocrata −40; vale só o grupo que desconta mais (`pontuacao.grupos`).
+- **Blocos sempre cabem na coluna**: as alturas viraram proporções, então os blocos ocupam a coluna inteira e não passam do fim da janela; quando um bloco muda de lado, os que ficam crescem para ocupar o espaço. Arrastar uma divisória mexe só nos dois blocos vizinhos. Alturas salvas antes viram as proporções.
+
 ## 0.1.3 — 02/12/2026
 - **Bloqueios anteriores pesam pela idade**: menos de 7 dias +40, de 7 a 30 dias +25, de 30 a 90 dias +15, de 90 dias a 1 ano +10, mais de 1 ano 0 (antes, +10 cada). Contam os 3 que valem mais, um por linha no bloco Pontuação ("bloqueado há 20 dias"). O bloqueio em vigor não conta de novo como anterior (`pontuacao.bloqueiosAnteriores`).
 

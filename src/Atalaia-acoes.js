@@ -256,6 +256,52 @@ atalaia.pedido = { montar: montarPedido };
  * Perfil do usuário (bloco Usuário e pontuação)
  * ================================================================== */
 
+var UNIDADES = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, week: 7 * 864e5, month: 30 * 864e5, year: 365 * 864e5 };
+
+/**
+ * Duração pedida de um bloqueio do registro (ms; Infinity se indefinido ou desconhecido):
+ * pela expiração gravada nos detalhes ou pelo texto da duração ("31 hours").
+ */
+function duracaoPedida( e ) {
+	var p = e.params || {},
+		ini = Date.parse( e.timestamp ),
+		fim = p.expiry ? Date.parse( p.expiry ) : NaN,
+		m = String( p.duration || '' ).trim().toLowerCase().match( /^(\d+(?:\.\d+)?)\s*(second|minute|hour|day|week|month|year)s?$/ );
+
+	if ( !isNaN( fim ) && !isNaN( ini ) ) {
+		return fim - ini;
+	}
+	return m ? parseFloat( m[ 1 ] ) * UNIDADES[ m[ 2 ] ] : Infinity;
+}
+
+/**
+ * Quanto um bloqueio durou de fato: a duração pedida ou, se foi desfeito antes, até o
+ * desbloqueio (o primeiro depois dele e antes do bloqueio seguinte).
+ * @param {Object} e Bloqueio do registro
+ * @param {Object[]} log Registro de bloqueios do usuário, do mais novo para o mais antigo
+ * @return {number} ms
+ */
+function duracaoEfetiva( e, log ) {
+	var ini = Date.parse( e.timestamp ),
+		dur = duracaoPedida( e ),
+		seguintes = log.filter( function ( x ) {
+			return Date.parse( x.timestamp ) > ini;
+		} ).sort( function ( a, b ) {
+			return Date.parse( a.timestamp ) - Date.parse( b.timestamp );
+		} ),
+		i;
+
+	for ( i = 0; i < seguintes.length; i++ ) {
+		if ( seguintes[ i ].action === 'block' ) {
+			break;
+		}
+		if ( seguintes[ i ].action === 'unblock' ) {
+			return Math.min( dur, Date.parse( seguintes[ i ].timestamp ) - ini );
+		}
+	}
+	return dur;
+}
+
 /**
  * Resume os dados de um usuário para o bloco Usuário e para a pontuação.
  * @param {Object} d { blocks, logevents, usercontribs, abuselog, users, globaluserinfo, globalblocks }
@@ -267,8 +313,11 @@ function calcularPerfil( d, agora ) {
 	var log = ( d.logevents || [] ).filter( function ( e ) {
 			return e.type === 'block';
 		} ),
+		minimo = ( ( atalaia.config.pontuacao || {} ).bloqueioMinimo || 0 ) * 6e4,
+		// Bloqueios que duraram menos que o mínimo (1 hora), pela duração ou porque foram
+		// desfeitos logo, não contam: costumam ser erros corrigidos
 		bloqueiosFeitos = log.filter( function ( e ) {
-			return e.action === 'block';
+			return e.action === 'block' && duracaoEfetiva( e, log ) >= minimo;
 		} ),
 		contribs = d.usercontribs || [],
 		revertidas = contribs.filter( function ( c ) {
@@ -348,7 +397,7 @@ function avisosRecebidos( revisoes, agora, dias ) {
 	return res;
 }
 
-atalaia.perfil = { calcular: calcularPerfil, avisos: avisosRecebidos };
+atalaia.perfil = { calcular: calcularPerfil, avisos: avisosRecebidos, duracaoEfetiva: duracaoEfetiva };
 
 /* ================================================================== *
  * Operações (rede)

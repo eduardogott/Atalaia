@@ -145,6 +145,20 @@ function pontuar( item, info, pesos, nivel, novato, perfil, agora ) {
 		detalhes = [],
 		etq = pesos.etiquetas || {};
 
+	/* Conta de confiança: só o grupo que mais desconta */
+	function grupoDeConfianca( dados, tabela ) {
+		var melhor = null;
+
+		( ( dados && dados.groups ) || [] ).forEach( function ( g ) {
+			if ( tabela && typeof tabela[ g ] === 'number' && ( !melhor || tabela[ g ] < tabela[ melhor ] ) ) {
+				melhor = g;
+			}
+		} );
+		if ( melhor && tabela[ melhor ] < 0 ) {
+			soma( tabela[ melhor ], atalaia.msg( 'fila-motivo-grupo', atalaia.messages[ 'grupo-' + melhor ] ? atalaia.msg( 'grupo-' + melhor ) : melhor ), false );
+		}
+	}
+
 	function soma( valor, texto, motivo ) {
 		valor = Math.round( valor );
 		if ( !valor ) {
@@ -170,6 +184,7 @@ function pontuar( item, info, pesos, nivel, novato, perfil, agora ) {
 	} else if ( info && typeof info.editcount === 'number' && info.editcount <= ( novato === undefined ? 50 : novato ) ) {
 		soma( pesos.novato, atalaia.msg( 'fila-motivo-novato', info.editcount ), true );
 	}
+	grupoDeConfianca( info, pesos.grupos );
 	if ( nivel > 0 ) {
 		soma( nivel * pesos.aviso, atalaia.msg( 'fila-motivo-avisado', nivel ), true );
 	}

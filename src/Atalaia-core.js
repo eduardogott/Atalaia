@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.3',
+		version: '0.1.4',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -77,6 +77,15 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				anonimo: 15,            // IP
 				temporario: 15,         // conta temporária
 				novato: 10,             // conta com poucas edições
+				// Contas de confiança: vale só o grupo que desconta mais
+				grupos: {
+					extendedconfirmed: -10,
+					autoreviewer: -25,
+					rollbacker: -30,
+					eliminator: -30,
+					sysop: -40,
+					bureaucrat: -40
+				},
 				aviso: 15,              // por nível de aviso já recebido
 				remocao: 15,            // remoção de mais de 500 bytes
 				nova: 5,                // criação de página
@@ -85,6 +94,7 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				// Por bloqueio anterior, conforme a idade (até 3, os que valem mais): com menos de
 				// `dias` dias, soma `pontos`. Mais antigos que a última faixa (1 ano) não somam.
 				// O bloqueio em vigor não entra aqui (vale o "bloqueado" acima)
+				bloqueioMinimo: 60,     // minutos: bloqueios mais curtos (ou desfeitos antes disso) não contam
 				bloqueiosAnteriores: [
 					{ dias: 7, pontos: 40 },
 					{ dias: 30, pontos: 25 },

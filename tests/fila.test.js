@@ -179,3 +179,47 @@ test( 'bloqueios anteriores pesam mais quanto mais recentes (até 3; mais de 1 a
 	assert.match( det, /bloqueado há 3 dias=40/ );
 	assert.match( det, /bloqueado há 100 dias=10/ );
 } );
+
+test( 'bloqueios de menos de 1 hora (pela duração ou desfeitos logo) não contam', () => {
+	const amb = criar();
+	const P = amb.A.perfil;
+	const agora = Date.parse( '2026-12-02T12:00:00Z' );
+	const iso = ( h ) => new Date( agora - h * 36e5 ).toISOString();
+	const log = [
+		// Bloqueado por engano e desbloqueado 10 minutos depois
+		{ type: 'block', action: 'unblock', timestamp: iso( 47.8 ) },
+		{ type: 'block', action: 'block', timestamp: iso( 48 ), params: { duration: '1 week' } },
+		// Bloqueio de 30 minutos
+		{ type: 'block', action: 'block', timestamp: iso( 100 ), params: { duration: '30 minutes' } },
+		// Bloqueio de 31 horas, cumprido
+		{ type: 'block', action: 'block', timestamp: iso( 200 ), params: { duration: '31 hours' } },
+		// Expiração gravada nos detalhes: 2 horas
+		{ type: 'block', action: 'block', timestamp: iso( 300 ), params: { duration: '2 hours', expiry: iso( 298 ) } },
+		// Desbloqueado depois de 3 horas: conta
+		{ type: 'block', action: 'unblock', timestamp: iso( 397 ) },
+		{ type: 'block', action: 'block', timestamp: iso( 400 ), params: { duration: 'infinite' } }
+	];
+
+	assert.strictEqual( P.duracaoEfetiva( log[ 1 ], log ), 12 * 6e4 );
+	assert.strictEqual( P.duracaoEfetiva( log[ 2 ], log ), 30 * 6e4 );
+	assert.strictEqual( P.duracaoEfetiva( log[ 4 ], log ), 2 * 36e5 );
+	assert.strictEqual( P.duracaoEfetiva( log[ 6 ], log ), 3 * 36e5 );
+	const p = P.calcular( { logevents: log }, agora );
+
+	assert.strictEqual( p.bloqueios, 3 );
+	assert.deepStrictEqual( JSON.parse( JSON.stringify( p.datasBloqueios ) ), [ iso( 200 ), iso( 300 ), iso( 400 ) ].map( ( t ) => Date.parse( t ) ) );
+} );
+
+test( 'contas de confiança descontam pontos (só o grupo que desconta mais)', () => {
+	const amb = criar();
+	const F = amb.A.fila;
+	const pesos = amb.A.config.pontuacao;
+	const it = F.normalizar( rc( { user: 'Fulana', anon: false } ) );
+	const det = ( groups ) => F.pontuar( it, { editcount: 9000, groups }, pesos, 0, 50, null ).detalhes
+		.filter( ( d ) => /confiança/.test( d.texto ) ).map( ( d ) => d.texto + '=' + d.pontos ).join( ' | ' );
+
+	assert.strictEqual( det( [ '*', 'user' ] ), '' );
+	assert.strictEqual( det( [ 'extendedconfirmed' ] ), 'conta de confiança (autoconfirmado(a) estendido(a))=-10' );
+	assert.strictEqual( det( [ 'extendedconfirmed', 'autoreviewer', 'rollbacker' ] ), 'conta de confiança (reversor(a))=-30' );
+	assert.strictEqual( det( [ 'autoreviewer', 'sysop' ] ), 'conta de confiança (administrador(a))=-40' );
+} );

@@ -213,12 +213,48 @@ atalaia.avisos = {
 };
 atalaia.pedido = { montar: montarPedido };
 
+var UNIDADES = { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5, week: 7 * 864e5, month: 30 * 864e5, year: 365 * 864e5 };
+
+function duracaoPedida( e ) {
+	var p = e.params || {},
+		ini = Date.parse( e.timestamp ),
+		fim = p.expiry ? Date.parse( p.expiry ) : NaN,
+		m = String( p.duration || '' ).trim().toLowerCase().match( /^(\d+(?:\.\d+)?)\s*(second|minute|hour|day|week|month|year)s?$/ );
+
+	if ( !isNaN( fim ) && !isNaN( ini ) ) {
+		return fim - ini;
+	}
+	return m ? parseFloat( m[ 1 ] ) * UNIDADES[ m[ 2 ] ] : Infinity;
+}
+
+function duracaoEfetiva( e, log ) {
+	var ini = Date.parse( e.timestamp ),
+		dur = duracaoPedida( e ),
+		seguintes = log.filter( function ( x ) {
+			return Date.parse( x.timestamp ) > ini;
+		} ).sort( function ( a, b ) {
+			return Date.parse( a.timestamp ) - Date.parse( b.timestamp );
+		} ),
+		i;
+
+	for ( i = 0; i < seguintes.length; i++ ) {
+		if ( seguintes[ i ].action === 'block' ) {
+			break;
+		}
+		if ( seguintes[ i ].action === 'unblock' ) {
+			return Math.min( dur, Date.parse( seguintes[ i ].timestamp ) - ini );
+		}
+	}
+	return dur;
+}
+
 function calcularPerfil( d, agora ) {
 	var log = ( d.logevents || [] ).filter( function ( e ) {
 			return e.type === 'block';
 		} ),
+		minimo = ( ( atalaia.config.pontuacao || {} ).bloqueioMinimo || 0 ) * 6e4,
 		bloqueiosFeitos = log.filter( function ( e ) {
-			return e.action === 'block';
+			return e.action === 'block' && duracaoEfetiva( e, log ) >= minimo;
 		} ),
 		contribs = d.usercontribs || [],
 		revertidas = contribs.filter( function ( c ) {
@@ -292,7 +328,7 @@ function avisosRecebidos( revisoes, agora, dias ) {
 	return res;
 }
 
-atalaia.perfil = { calcular: calcularPerfil, avisos: avisosRecebidos };
+atalaia.perfil = { calcular: calcularPerfil, avisos: avisosRecebidos, duracaoEfetiva: duracaoEfetiva };
 
 atalaia.niveis = {};
 atalaia.perfis = {};

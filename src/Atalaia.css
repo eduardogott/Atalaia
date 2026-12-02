@@ -1417,9 +1417,10 @@ html[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {
 
 .atalaia-bloco {
 	display: flex;
-	flex: 1 1 auto;
+	/* Peso padrão; arrastar uma divisória grava outro (em px) no style do bloco */
+	flex: 300 1 0px;
 	flex-direction: column;
-	min-height: 64px;
+	min-height: 38px;
 	background: var( --a-superficie );
 	border: 1px solid var( --a-borda );
 	border-radius: var( --a-raio );
@@ -1873,8 +1874,8 @@ html[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {
 
 /* O bloco Fila: as abas, o cabeçalho e a lista ocupam o bloco inteiro */
 .atalaia-bloco-fila {
-	flex: 3 1 0;
-	min-height: 200px;
+	flex: 600 1 0px;
+	min-height: 120px;
 }
 
 .atalaia-bloco-fila .atalaia-bloco-corpo {

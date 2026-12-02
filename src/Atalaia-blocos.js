@@ -159,7 +159,8 @@ function lerArranjo( app ) {
 			var id = this.getAttribute( 'data-id' ),
 				b = $.extend( {}, antigo[ id ], { coluna: lado } );
 
-			b.altura = this.style.flexBasis && this.style.flexGrow === '0' ? Math.round( parseFloat( this.style.flexBasis ) ) : null;
+			// A altura é guardada como peso: a coluna é repartida na proporção dos pesos
+			b.altura = parseFloat( this.style.flexGrow ) > 0 ? Math.round( parseFloat( this.style.flexGrow ) ) : null;
 			lista.push( b );
 			delete antigo[ id ];
 		} );
@@ -212,23 +213,44 @@ function alcaLargura( app, lado ) {
 	return $alca;
 }
 
-/** Divisória entre dois blocos: arrastar muda a altura do bloco de cima */
+/**
+ * Peso de um bloco na coluna. Os blocos repartem a altura da coluna na proporção dos
+ * pesos (flex-grow, com base 0): sempre a ocupam inteira e nunca passam do fim da
+ * janela, e quando um bloco sai, os que ficam crescem para ocupar o lugar dele.
+ */
+function pesar( $bloco, peso ) {
+	$bloco.css( 'flex', peso ? Math.max( 1, Math.round( peso ) ) + ' 1 0px' : '' );
+}
+
+/** Divisória entre dois blocos: arrastar passa altura de um para o outro */
 function divisoria( app ) {
 	var $d = el( 'div', 'atalaia-bloco-divisoria' ).attr( { role: 'separator', 'aria-orientation': 'horizontal', title: atalaia.msg( 'blocos-altura' ) } );
 
 	$d.on( 'mousedown', function ( e ) {
-		var $acima = $d.prevAll( '.atalaia-bloco' ).first(),
+		var $acima = $d.prevAll( '.atalaia-bloco' ).not( '.atalaia-bloco-recolhido' ).first(),
+			$abaixo = $d.nextAll( '.atalaia-bloco' ).not( '.atalaia-bloco-recolhido' ).first(),
 			y0 = e.clientY,
-			h0 = $acima.outerHeight();
+			h0, h1;
 
-		if ( !$acima.length ) {
+		if ( !$acima.length || !$abaixo.length ) {
 			return;
 		}
 		e.preventDefault();
+		// Congela todos os blocos da coluna na altura atual (em px, como pesos): só os dois
+		// vizinhos da divisória mudam
+		$d.parent().children( '.atalaia-bloco' ).not( '.atalaia-bloco-recolhido' ).map( function () {
+			return { $b: $( this ), h: $( this ).outerHeight() }; // mede todos antes de mudar algum
+		} ).get().forEach( function ( x ) {
+			pesar( x.$b, x.h );
+		} );
+		h0 = $acima.outerHeight();
+		h1 = $abaixo.outerHeight();
 		$( document ).on( 'mousemove.atalaia-altura', function ( ev ) {
-			var h = Math.max( 64, h0 + ev.clientY - y0 );
+			var minimo = 48,
+				dy = Math.max( minimo - h0, Math.min( h1 - minimo, ev.clientY - y0 ) );
 
-			$acima.css( { flex: '0 0 ' + h + 'px' } );
+			pesar( $acima, h0 + dy );
+			pesar( $abaixo, h1 - dy );
 		} ).on( 'mouseup.atalaia-altura', function () {
 			$( document ).off( '.atalaia-altura' );
 			lerArranjo( app );
@@ -251,7 +273,7 @@ function moldura( app, b ) {
 		$corpo = el( 'div', 'atalaia-bloco-corpo' );
 
 	if ( b.altura && !b.recolhido ) {
-		$bloco.css( { flex: '0 0 ' + b.altura + 'px' } );
+		pesar( $bloco, b.altura );
 	}
 	$cab.append(
 		el( 'span', 'atalaia-bloco-arrastar' ).attr( 'aria-hidden', 'true' ).append( atalaia.icone( 'arrastar' ) ),

@@ -43,7 +43,7 @@ De fábrica há quatro filas: '''Mudanças recentes''', '''Novatos''', '''Págin
 * '''Ordem''': pontuação mínima e ordem (mais suspeitas ou mais recentes primeiro).
 
 === Pontuação ===
-A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é uma conta nova, os avisos que ele já recebeu, se está ou já foi bloqueado (bloqueios recentes pesam mais: menos de uma semana +40, até um mês +25, até três meses +15, até um ano +10; mais antigos não contam), quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
+A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é uma conta nova (contas de confiança, como autoconfirmados estendidos, autorrevisores, reversores, eliminadores e administradores, descontam pontos), os avisos que ele já recebeu, se está ou já foi bloqueado (bloqueios recentes pesam mais: menos de uma semana +40, até um mês +25, até três meses +15, até um ano +10; mais antigos não contam, nem os que duraram menos de uma hora ou foram desfeitos logo), quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
 
 === Ações e teclas ===
 {| class="wikitable"
@@ -89,7 +89,7 @@ A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|OR
 * Se a página já teve '''3 reversões nas últimas 24 horas''' (contando a sua) e não está protegida, aparece uma notificação com o link para [[Wikipédia:Pedidos/Proteção]] (para administradores, direto para proteger). O bloco '''Página''' mostra quantas reversões houve. O número e o prazo mudam nas configurações (<code>protecao</code>).
 
 === Blocos ===
-Os blocos podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título), '''trocados de lado''' (arraste o título para a outra coluna ou use a seta do cabeçalho) e '''redimensionados''' (arraste a divisória entre eles, ou a borda interna da coluna). A Fila também é um bloco: pode ir para a direita, mas não fecha. O arranjo fica salvo.
+Os blocos podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título), '''trocados de lado''' (arraste o título para a outra coluna ou use a seta do cabeçalho) e '''redimensionados''' (arraste a divisória entre eles, ou a borda interna da coluna). Os blocos sempre ocupam a coluna inteira: quando um sai, os outros crescem. A Fila também é um bloco: pode ir para a direita, mas não fecha. O arranjo fica salvo.
 
 A fila consulta a wiki a cada 15 segundos (ajustável nas Preferências), mesmo com uma edição aberta: as edições novas aparecem no topo, destacadas por alguns segundos. Cada fila pode ser ordenada por horário (padrão) ou pela pontuação.
 * '''Usuário''': conta, edições, grupos, bloqueio atual e anteriores, bloqueios em '''outras wikis''' (trava e bloqueio global, e em quais wikis a conta está bloqueada, com o motivo), quantas das últimas edições foram revertidas, registros no filtro de abusos e os avisos recentes.
