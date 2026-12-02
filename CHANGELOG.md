@@ -3,6 +3,11 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.5 — 02/12/2026
+- **Integração com o Ronda 0.7.25**: o que os botões do Ronda gravam na tela do Atalaia (reversão da edição em análise, aviso na discussão do usuário) entra na Sessão, com "(pelo Ronda)", nas estatísticas do rodapé e na sugestão de proteção, pelo novo hook `ronda.saved`. O Atalaia continua na mesma edição, já que o Ronda pode seguir com o Avisar.
+- O **Reverter do Ronda** (ícone) passa pela mesma confirmação das contas de confiança.
+- O CI baixa o Ronda e roda os testes com o código real dele; com um Ronda sem a API de integração, esses testes são pulados.
+
 ## 0.1.4 — 02/12/2026
 - **Bloqueios de menos de 1 hora não contam** (nem na pontuação, nem na contagem do bloco Usuário): pela duração pedida ou porque foram desfeitos antes disso, já que costumam ser erros corrigidos (`pontuacao.bloqueioMinimo`, em minutos).
 - **Contas de confiança descontam pontos**: autoconfirmado estendido −10, autorrevisor −25, reversor ou eliminador −30, administrador ou burocrata −40; vale só o grupo que desconta mais (`pontuacao.grupos`).

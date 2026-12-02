@@ -19,6 +19,8 @@
  *   ronda.useContext( ctx ) — troca o contexto usado pelos módulos;
  *   ronda.refreshToolbar() — remonta a barra depois de um módulo registrado tarde;
  *   ronda.HOST_PAGES — páginas em que a barra é montada por outra ferramenta.
+ *   mw.hook( 'ronda.saved' ) — edições e reversões gravadas pelos botões do Ronda, que
+ *     contam na sessão, nas estatísticas e na sugestão de proteção do Atalaia.
  * Com um Ronda mais antigo, só a reversão e o Avisar dele são usados.
  */
 ( function ( atalaia ) {
@@ -124,10 +126,19 @@ function acoes() {
 				}
 			},
 			executar: function ( item ) {
-				var ctx = contexto( item );
+				function abre() {
+					var ctx = contexto( item );
 
-				usarContexto( ctx );
-				m.open( ctx );
+					usarContexto( ctx );
+					m.open( ctx );
+				}
+
+				// O Reverter do Ronda passa pela mesma confirmação das contas de confiança
+				if ( m.id === 'reverter' && atalaia.confirmarReversao ) {
+					atalaia.confirmarReversao( item, abre );
+				} else {
+					abre();
+				}
 			}
 		};
 	} );
@@ -208,8 +219,44 @@ atalaia.ronda = {
 	montarBarra: montarBarra,
 	abrirAvisar: abrirAvisar,
 	abrirModulo: abrirModulo,
-	abrirFaixa: abrirFaixa
+	abrirFaixa: abrirFaixa,
+	gravou: gravouNoRonda
 };
+
+/**
+ * O que o Ronda gravou (hook ronda.saved, Ronda 0.7.25): reversões da página em análise
+ * e edições na discussão do usuário dela contam na sessão, nas estatísticas e na
+ * sugestão de proteção, como as feitas pelos ícones do Atalaia. Não muda de edição:
+ * o Ronda pode seguir com o Avisar depois de reverter.
+ */
+function gravouNoRonda( d ) {
+	var app = atalaia.app,
+		item = app && app.atual,
+		reversao, aviso;
+
+	if ( !item || !d || d.undoing || !ativo() ) {
+		return;
+	}
+	reversao = d.title === item.pagina && ( d.action === 'rollback' || !!d.undo ) &&
+		( !d.user || d.user === item.usuario );
+	aviso = d.action === 'edit' && d.title === atalaia.discussao( item.usuario );
+	if ( reversao ) {
+		item.revertido = true;
+		mw.hook( 'atalaia.feito' ).fire( { tipo: 'reversao', titulo: item.pagina, usuario: item.usuario, revid: d.newrevid,
+			detalhe: atalaia.msg( 'ronda-pelo-ronda' ), horario: Date.now() } );
+		app.contar( item, 'reverter' );
+		app.status( item, 'ok', atalaia.msg( 'ronda-revertido-pelo-ronda' ) );
+		if ( atalaia.protecao ) {
+			atalaia.protecao.sugerir( item );
+		}
+	} else if ( aviso ) {
+		mw.hook( 'atalaia.feito' ).fire( { tipo: 'aviso', titulo: d.title, usuario: item.usuario, revid: d.newrevid,
+			detalhe: atalaia.msg( 'ronda-pelo-ronda' ), horario: Date.now() } );
+		app.contar( item, 'avisar' );
+	}
+}
+
+mw.hook( 'ronda.saved' ).add( gravouNoRonda );
 
 // O Ronda pode terminar de carregar depois do Atalaia: a barra ganha as ações dele
 mw.hook( 'ronda.ready' ).add( function () {

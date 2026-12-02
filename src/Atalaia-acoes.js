@@ -1931,5 +1931,6 @@ atalaia.dialogos = {
 	menuReverterAvisar: menuReverterAvisar
 };
 atalaia.reverterEAvisar = reverterEAvisar;
+atalaia.confirmarReversao = confirmarReversao;
 
 }( window.atalaia ) );

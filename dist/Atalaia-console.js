@@ -379,7 +379,7 @@ window.atalaiaMessages = {
 	'blocos-reversao': 'reversão',
 	'blocos-revertida': 'revertida',
 	'blocos-sessao-vazia': 'O que você fizer nesta sessão aparece aqui, com a opção de desfazer.',
-	'blocos-sessao-reversao': 'Reverteu $1 em $2',
+	'blocos-sessao-reversao': 'Reverteu $1 em $2 $3',
 	'blocos-sessao-aviso': 'Avisou $1: $3',
 	'blocos-sessao-pedido': 'Pediu o bloqueio de $1',
 	'blocos-sessao-bloqueio': 'Bloqueou $1 ($3)',
@@ -433,6 +433,8 @@ window.atalaiaMessages = {
 	'pref-desktop-ronda': 'Carregar também o Ronda neste aplicativo (sem precisar do common.js)',
 
 	/* ---------------- Ronda ---------------- */
+	'ronda-pelo-ronda': '(pelo Ronda)',
+	'ronda-revertido-pelo-ronda': 'Revertido pelo Ronda.',
 	'ronda-avisar-aberto': 'Avisar do Ronda aberto.'
 };
 
@@ -461,7 +463,7 @@ window.atalaiaMessages = {
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.4',
+		version: '0.1.5',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -4093,6 +4095,7 @@ atalaia.dialogos = {
 	menuReverterAvisar: menuReverterAvisar
 };
 atalaia.reverterEAvisar = reverterEAvisar;
+atalaia.confirmarReversao = confirmarReversao;
 
 }( window.atalaia ) );
 
@@ -5330,6 +5333,14 @@ App.prototype.status = function ( item, tipo, texto ) {
 
 /** Depois de uma ação concluída: conta na sessão e vai para a próxima, se a opção estiver ligada */
 App.prototype.depois = function ( item, acao ) {
+	this.contar( item, acao );
+	if ( cfg().revert.proxima && item === this.atual ) {
+		this.proxima();
+	}
+};
+
+/** Conta uma ação na sessão e nas estatísticas, sem sair da edição (ex.: feita pelo Ronda) */
+App.prototype.contar = function ( item, acao ) {
 	if ( /^reverter/.test( acao ) && !/^reverter/.test( item.tratado || '' ) ) {
 		this.contas.revertidas++;
 		contarEstatistica( 'r' );
@@ -5340,9 +5351,6 @@ App.prototype.depois = function ( item, acao ) {
 	}
 	item.tratado = acao;
 	this.rodape();
-	if ( cfg().revert.proxima && item === this.atual ) {
-		this.proxima();
-	}
 };
 
 /* ---------------- Teclado ---------------- */
@@ -7434,6 +7442,8 @@ atalaia.demo = {
  *   ronda.useContext( ctx ) — troca o contexto usado pelos módulos;
  *   ronda.refreshToolbar() — remonta a barra depois de um módulo registrado tarde;
  *   ronda.HOST_PAGES — páginas em que a barra é montada por outra ferramenta.
+ *   mw.hook( 'ronda.saved' ) — edições e reversões gravadas pelos botões do Ronda, que
+ *     contam na sessão, nas estatísticas e na sugestão de proteção do Atalaia.
  * Com um Ronda mais antigo, só a reversão e o Avisar dele são usados.
  */
 ( function ( atalaia ) {
@@ -7539,10 +7549,19 @@ function acoes() {
 				}
 			},
 			executar: function ( item ) {
-				var ctx = contexto( item );
+				function abre() {
+					var ctx = contexto( item );
 
-				usarContexto( ctx );
-				m.open( ctx );
+					usarContexto( ctx );
+					m.open( ctx );
+				}
+
+				// O Reverter do Ronda passa pela mesma confirmação das contas de confiança
+				if ( m.id === 'reverter' && atalaia.confirmarReversao ) {
+					atalaia.confirmarReversao( item, abre );
+				} else {
+					abre();
+				}
 			}
 		};
 	} );
@@ -7623,8 +7642,44 @@ atalaia.ronda = {
 	montarBarra: montarBarra,
 	abrirAvisar: abrirAvisar,
 	abrirModulo: abrirModulo,
-	abrirFaixa: abrirFaixa
+	abrirFaixa: abrirFaixa,
+	gravou: gravouNoRonda
 };
+
+/**
+ * O que o Ronda gravou (hook ronda.saved, Ronda 0.7.25): reversões da página em análise
+ * e edições na discussão do usuário dela contam na sessão, nas estatísticas e na
+ * sugestão de proteção, como as feitas pelos ícones do Atalaia. Não muda de edição:
+ * o Ronda pode seguir com o Avisar depois de reverter.
+ */
+function gravouNoRonda( d ) {
+	var app = atalaia.app,
+		item = app && app.atual,
+		reversao, aviso;
+
+	if ( !item || !d || d.undoing || !ativo() ) {
+		return;
+	}
+	reversao = d.title === item.pagina && ( d.action === 'rollback' || !!d.undo ) &&
+		( !d.user || d.user === item.usuario );
+	aviso = d.action === 'edit' && d.title === atalaia.discussao( item.usuario );
+	if ( reversao ) {
+		item.revertido = true;
+		mw.hook( 'atalaia.feito' ).fire( { tipo: 'reversao', titulo: item.pagina, usuario: item.usuario, revid: d.newrevid,
+			detalhe: atalaia.msg( 'ronda-pelo-ronda' ), horario: Date.now() } );
+		app.contar( item, 'reverter' );
+		app.status( item, 'ok', atalaia.msg( 'ronda-revertido-pelo-ronda' ) );
+		if ( atalaia.protecao ) {
+			atalaia.protecao.sugerir( item );
+		}
+	} else if ( aviso ) {
+		mw.hook( 'atalaia.feito' ).fire( { tipo: 'aviso', titulo: d.title, usuario: item.usuario, revid: d.newrevid,
+			detalhe: atalaia.msg( 'ronda-pelo-ronda' ), horario: Date.now() } );
+		app.contar( item, 'avisar' );
+	}
+}
+
+mw.hook( 'ronda.saved' ).add( gravouNoRonda );
 
 // O Ronda pode terminar de carregar depois do Atalaia: a barra ganha as ações dele
 mw.hook( 'ronda.ready' ).add( function () {

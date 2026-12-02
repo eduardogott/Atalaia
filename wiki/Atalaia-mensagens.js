@@ -360,7 +360,7 @@ window.atalaiaMessages = {
 	'blocos-reversao': 'reversão',
 	'blocos-revertida': 'revertida',
 	'blocos-sessao-vazia': 'O que você fizer nesta sessão aparece aqui, com a opção de desfazer.',
-	'blocos-sessao-reversao': 'Reverteu $1 em $2',
+	'blocos-sessao-reversao': 'Reverteu $1 em $2 $3',
 	'blocos-sessao-aviso': 'Avisou $1: $3',
 	'blocos-sessao-pedido': 'Pediu o bloqueio de $1',
 	'blocos-sessao-bloqueio': 'Bloqueou $1 ($3)',
@@ -412,6 +412,8 @@ window.atalaiaMessages = {
 	'pref-lista-branca': 'Lista branca: usuários ignorados (um por linha)',
 	'pref-desktop-ronda': 'Carregar também o Ronda neste aplicativo (sem precisar do common.js)',
 
+	'ronda-pelo-ronda': '(pelo Ronda)',
+	'ronda-revertido-pelo-ronda': 'Revertido pelo Ronda.',
 	'ronda-avisar-aberto': 'Avisar do Ronda aberto.'
 };
 //</nowiki>

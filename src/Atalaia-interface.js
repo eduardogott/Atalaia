@@ -1231,6 +1231,14 @@ App.prototype.status = function ( item, tipo, texto ) {
 
 /** Depois de uma ação concluída: conta na sessão e vai para a próxima, se a opção estiver ligada */
 App.prototype.depois = function ( item, acao ) {
+	this.contar( item, acao );
+	if ( cfg().revert.proxima && item === this.atual ) {
+		this.proxima();
+	}
+};
+
+/** Conta uma ação na sessão e nas estatísticas, sem sair da edição (ex.: feita pelo Ronda) */
+App.prototype.contar = function ( item, acao ) {
 	if ( /^reverter/.test( acao ) && !/^reverter/.test( item.tratado || '' ) ) {
 		this.contas.revertidas++;
 		contarEstatistica( 'r' );
@@ -1241,9 +1249,6 @@ App.prototype.depois = function ( item, acao ) {
 	}
 	item.tratado = acao;
 	this.rodape();
-	if ( cfg().revert.proxima && item === this.atual ) {
-		this.proxima();
-	}
 };
 
 /* ---------------- Teclado ---------------- */

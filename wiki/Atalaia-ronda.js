@@ -113,10 +113,18 @@ function acoes() {
 				}
 			},
 			executar: function ( item ) {
-				var ctx = contexto( item );
+				function abre() {
+					var ctx = contexto( item );
 
-				usarContexto( ctx );
-				m.open( ctx );
+					usarContexto( ctx );
+					m.open( ctx );
+				}
+
+				if ( m.id === 'reverter' && atalaia.confirmarReversao ) {
+					atalaia.confirmarReversao( item, abre );
+				} else {
+					abre();
+				}
 			}
 		};
 	} );
@@ -184,8 +192,38 @@ atalaia.ronda = {
 	montarBarra: montarBarra,
 	abrirAvisar: abrirAvisar,
 	abrirModulo: abrirModulo,
-	abrirFaixa: abrirFaixa
+	abrirFaixa: abrirFaixa,
+	gravou: gravouNoRonda
 };
+
+function gravouNoRonda( d ) {
+	var app = atalaia.app,
+		item = app && app.atual,
+		reversao, aviso;
+
+	if ( !item || !d || d.undoing || !ativo() ) {
+		return;
+	}
+	reversao = d.title === item.pagina && ( d.action === 'rollback' || !!d.undo ) &&
+		( !d.user || d.user === item.usuario );
+	aviso = d.action === 'edit' && d.title === atalaia.discussao( item.usuario );
+	if ( reversao ) {
+		item.revertido = true;
+		mw.hook( 'atalaia.feito' ).fire( { tipo: 'reversao', titulo: item.pagina, usuario: item.usuario, revid: d.newrevid,
+			detalhe: atalaia.msg( 'ronda-pelo-ronda' ), horario: Date.now() } );
+		app.contar( item, 'reverter' );
+		app.status( item, 'ok', atalaia.msg( 'ronda-revertido-pelo-ronda' ) );
+		if ( atalaia.protecao ) {
+			atalaia.protecao.sugerir( item );
+		}
+	} else if ( aviso ) {
+		mw.hook( 'atalaia.feito' ).fire( { tipo: 'aviso', titulo: d.title, usuario: item.usuario, revid: d.newrevid,
+			detalhe: atalaia.msg( 'ronda-pelo-ronda' ), horario: Date.now() } );
+		app.contar( item, 'avisar' );
+	}
+}
+
+mw.hook( 'ronda.saved' ).add( gravouNoRonda );
 
 mw.hook( 'ronda.ready' ).add( function () {
 	if ( atalaia.app ) {

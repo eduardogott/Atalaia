@@ -4,7 +4,7 @@
 |autor              = [[Usuário:Hyperxzy|Hyperxzy]]
 |estado             = beta
 |temas              = Todos
-|versão             = [[/Changelog#0.1.4|0.1.4]]
+|versão             = [[/Changelog#0.1.5|0.1.5]]
 |código             = [[Usuário:Hyperxzy/Scripts/Atalaia-loader.js]]
 |github             = eduardogott/Atalaia
 }}
@@ -111,6 +111,7 @@ O Atalaia e o [[Usuário:Little Sunshine/Ronda|Ronda]] funcionam sozinhos, mas s
 * '''Barra do Ronda no Atalaia''': em ''Personalizar a barra'', escolha ''Barra do Ronda'' para usar a barra dele no lugar dos ícones. Ela aparece como em qualquer página, com o visual normal da wiki.
 * '''Bloquear''': quem pode bloquear usa o Bloquear do Ronda, com todas as opções dele.
 * '''Avisar do Ronda''': por padrão, o Atalaia usa o Avisar do Ronda (catálogo completo, prévia e pedidos) quando ele está instalado.
+* '''Sessão e estatísticas''': o que você reverte ou avisa pelos botões do Ronda, na tela do Atalaia, também entra no bloco Sessão, nos totais do rodapé e na sugestão de proteção. O Reverter do Ronda também pede confirmação antes de reverter contas de confiança.
 * '''Avisos reconhecidos''': as duas ferramentas usam os mesmos resumos e a mesma marca oculta, então cada uma sabe o nível dos avisos deixados pela outra.
 
 A barra do Ronda dentro do Atalaia precisa do Ronda 0.7.25 ou mais novo.

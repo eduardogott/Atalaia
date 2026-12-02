@@ -1130,6 +1130,13 @@ App.prototype.status = function ( item, tipo, texto ) {
 };
 
 App.prototype.depois = function ( item, acao ) {
+	this.contar( item, acao );
+	if ( cfg().revert.proxima && item === this.atual ) {
+		this.proxima();
+	}
+};
+
+App.prototype.contar = function ( item, acao ) {
 	if ( /^reverter/.test( acao ) && !/^reverter/.test( item.tratado || '' ) ) {
 		this.contas.revertidas++;
 		contarEstatistica( 'r' );
@@ -1140,9 +1147,6 @@ App.prototype.depois = function ( item, acao ) {
 	}
 	item.tratado = acao;
 	this.rodape();
-	if ( cfg().revert.proxima && item === this.atual ) {
-		this.proxima();
-	}
 };
 
 App.prototype.ligarTeclado = function () {

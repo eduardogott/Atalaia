@@ -147,6 +147,11 @@ Em `src/Atalaia-ronda.js` (`atalaia.ronda`); do lado do Ronda, a partir da 0.7.2
 | `ronda.registerModule` + `ronda.refreshToolbar()` | Botão **Atalaia** na barra, registrado pelo carregador no hook `ronda.ready` |
 | `ronda.HOST_PAGES` | O Ronda não põe a barra no topo da página do Atalaia |
 | `ronda.getModule( 'avisar' ).open( ctx )` com `ctx.preselect` | Avisar do Ronda (opção `ronda.avisar`) |
+| `mw.hook( 'ronda.saved' )` | O que os botões do Ronda gravam na tela do Atalaia: a reversão da página em análise e a edição na discussão do usuário dela contam na sessão (com "(pelo Ronda)"), nas estatísticas e na sugestão de proteção, sem trocar de edição (o Ronda pode seguir com o Avisar). O desfazer do próprio Ronda não conta |
+
+O Reverter do Ronda pelo ícone passa pela mesma confirmação das contas de confiança das reversões do Atalaia. Na barra do próprio Ronda (modo `'ronda'`), vale o comportamento dele.
+
+Os testes com o Ronda de verdade (`tests/ronda.test.js`) usam `RONDA_SRC` ou `../ronda/src`; no CI, o fluxo baixa o Ronda (o ramo `atalaia-integracao` enquanto existir, senão o main). Sem a API da 0.7.25, esses testes são pulados.
 
 Com um Ronda anterior à 0.7.25, só os módulos que abrem diálogos (como Reverter e Avisar) funcionam pelos ícones, e o modo `'ronda'` fica indisponível.
 

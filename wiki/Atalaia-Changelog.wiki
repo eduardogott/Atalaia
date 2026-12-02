@@ -1,6 +1,11 @@
-Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.4]]</nowiki></code>.
+Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.5]]</nowiki></code>.
 
 <small>Página gerada automaticamente a partir do [https://github.com/eduardogott/Atalaia/blob/main/CHANGELOG.md CHANGELOG.md] do repositório; edições feitas aqui são substituídas na próxima atualização.</small>
+
+== <span id="0.1.5"></span>0.1.5 — 02/12/2026 ==
+* '''Integração com o Ronda 0.7.25''': o que os botões do Ronda gravam na tela do Atalaia (reversão da edição em análise, aviso na discussão do usuário) entra na Sessão, com "(pelo Ronda)", nas estatísticas do rodapé e na sugestão de proteção, pelo novo hook <code><nowiki>ronda.saved</nowiki></code>. O Atalaia continua na mesma edição, já que o Ronda pode seguir com o Avisar.
+* O '''Reverter do Ronda''' (ícone) passa pela mesma confirmação das contas de confiança.
+* O CI baixa o Ronda e roda os testes com o código real dele; com um Ronda sem a API de integração, esses testes são pulados.
 
 == <span id="0.1.4"></span>0.1.4 — 02/12/2026 ==
 * '''Bloqueios de menos de 1 hora não contam''' (nem na pontuação, nem na contagem do bloco Usuário): pela duração pedida ou porque foram desfeitos antes disso, já que costumam ser erros corrigidos (<code><nowiki>pontuacao.bloqueioMinimo</nowiki></code>, em minutos).

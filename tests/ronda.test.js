@@ -44,6 +44,7 @@ function rondaFalso( registro ) {
 		};
 
 		r.registerModule( { id: 'avisar', label: 'Avisar', order: 6, isAvailable: ( c ) => !!c.targetUser, open: ( c ) => registro.abertos.push( [ 'avisar', c ] ) } );
+		r.registerModule( { id: 'reverter', label: 'Reverter', order: 4, isAvailable: ( c ) => !!c.oldId && !!c.targetUser, open: ( c ) => registro.abertos.push( [ 'reverter', c ] ) } );
 		r.registerModule( { id: 'info', label: 'Informações', order: 1, isAvailable: () => true, open: ( c ) => registro.abertos.push( [ 'info', c ] ) } );
 		r.registerModule( { id: 'bloqueio', admin: true, label: 'Bloquear', order: 40, isAvailable: () => false, open: () => {} } );
 		r.registerModule( { id: 'rapida', hidden: true, label: 'ER', isAvailable: () => true, open: () => {} } );
@@ -193,6 +194,47 @@ test( 'faixa: a tela compacta monta dentro do painel do Ronda', async () => {
 
 /* ---------------- Com o código real do Ronda ---------------- */
 
+test( 'o que o Ronda grava (ronda.saved) conta na sessão do Atalaia, sem trocar de edição', async () => {
+	const reg = registro();
+	const amb = criar( { pagina: APP, rc: [ rc(), rc( { rcid: 2, revid: 201, old_revid: 200, title: 'Lisboa' } ) ], ronda: rondaFalso( reg ) } );
+	const { $ } = amb;
+
+	await amb.iniciar();
+	const atual = amb.A.app.atual;
+	const hook = ( d ) => amb.w.mw.hook( 'ronda.saved' ).fire( d );
+
+	// Reversão de outra página: não é a edição em análise
+	hook( { action: 'rollback', title: 'Outra', newrevid: 9, user: atual.usuario } );
+	assert.strictEqual( amb.A.app.contas.revertidas, 0 );
+	// Reversão da página em análise, pelo Ronda
+	hook( { action: 'rollback', title: atual.pagina, newrevid: 900, oldrevid: atual.revid, user: atual.usuario, summary: 'x' } );
+	assert.strictEqual( amb.A.app.contas.revertidas, 1 );
+	assert.ok( atual.revertido );
+	assert.strictEqual( amb.A.app.atual, atual ); // continua na mesma edição (o Ronda pode abrir o Avisar)
+	await amb.ate( () => /\(pelo Ronda\)/.test( $( '.atalaia-bloco[data-id=sessao]' ).text() ) );
+	assert.match( $( '.atalaia-bloco[data-id=sessao]' ).text(), new RegExp( 'Reverteu ' + atual.usuario + ' em ' + atual.pagina ) );
+	// Aviso na discussão do usuário
+	hook( { action: 'edit', title: amb.A.discussao( atual.usuario ), newrevid: 901 } );
+	assert.strictEqual( amb.A.app.contas.avisos, 1 );
+	// O desfazer do próprio Ronda não conta
+	hook( { action: 'edit', title: atual.pagina, undo: 900, newrevid: 902, undoing: true } );
+	assert.strictEqual( amb.A.app.contas.revertidas, 1 );
+} );
+
+test( 'Reverter do Ronda (ícone) pede confirmação para contas de confiança', async () => {
+	const reg = registro();
+	const amb = criar( { pagina: APP, rc: [ rc( { user: 'Fulana', anon: false } ) ], ronda: rondaFalso( reg ),
+		usuarios: { Fulana: { editcount: 9000, groups: [ '*', 'user', 'rollbacker' ] } } } );
+
+	await amb.iniciar();
+	amb.A.app.executar( amb.A.ronda.acoes().filter( ( a ) => a.id === 'ronda-reverter' )[ 0 ] );
+	await amb.ate( () => amb.botao( 'Reverter' ).length );
+	assert.match( amb.dialogo().text(), /Fulana é reversor\(a\)/ );
+	assert.strictEqual( reg.abertos.length, 0 );
+	amb.botao( 'Reverter' ).trigger( 'click' );
+	assert.strictEqual( reg.abertos.pop()[ 0 ], 'reverter' );
+} );
+
 const real = { skip: temRonda() ? false : 'código do Ronda não encontrado (defina RONDA_SRC)' };
 
 test( 'Ronda real: barra montada na tela do Atalaia, com Reverter e Avisar do diff', real, async () => {
@@ -225,4 +267,15 @@ test( 'Ronda real: o botão Atalaia aparece na barra já montada de uma página 
 		return;
 	}
 	assert.strictEqual( amb.$( '#ronda-toolbar .ronda-btn-atalaia' ).length, 1 );
+} );
+
+test( 'Ronda real: reversão gravada pelo Ronda entra na sessão do Atalaia', real, async () => {
+	const amb = criar( { pagina: APP, rc: [ rc() ], ronda: true,
+		onPost: ( p ) => ( p.action === 'rollback' ? { rollback: { title: p.title, revid: 777, last_revid: 101 } } : undefined ) } );
+
+	await amb.iniciar();
+	await amb.esperar( 50 );
+	await amb.w.ronda.api.postWithToken( 'rollback', { action: 'rollback', title: 'Brasil', user: '200.1.2.3', summary: 'Revertidas' } );
+	await amb.ate( () => amb.A.app.contas.revertidas === 1 );
+	assert.match( amb.$( '.atalaia-bloco[data-id=sessao]' ).text(), /Reverteu 200\.1\.2\.3 em Brasil \(pelo Ronda\)/ );
 } );
