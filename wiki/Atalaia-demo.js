@@ -96,7 +96,7 @@ var TEXTOS = {
 };
 
 var USUARIOS = {
-	'189.45.12.7': { ip: true, avisos: [ [ 'vandalismo', 1, 3 ], [ 'vandalismo', 2, 1 ] ],
+	'189.45.12.7': { ip: true, avisos: [ [ 'vandalismo', 1, 5 ], [ 'vandalismo', 2, 2 ] ],
 		perfil: { bloqueios: [ 40 ], revertidas: 0.6, filtros: 2 } },
 	'177.92.3.201': { ip: true, avisos: [ [ 'teste', 1, 6 ], [ 'vandalismo', 2, 2 ], [ 'vandalismo', 3, 0.2 ] ],
 		perfil: { revertidas: 0.8, filtros: 4 } },

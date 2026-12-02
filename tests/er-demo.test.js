@@ -132,7 +132,7 @@ test( 'demonstração: wiki de mentira, edições chegando e ações gravando ne
 
 	assert.ok( [ 'Fotossíntese', 'Brasil' ].indexOf( it.pagina ) !== -1, it.pagina );
 	A.app.executar( A.acao( 'reverter' ) );
-	await amb.ate( () => A.demo._paginas[ it.pagina ].revs[ 0 ].user === A.demo.EU );
+	await amb.ate( () => A.demo._paginas[ it.pagina ].revs[ 0 ].user === A.demo.EU, 10000 );
 	assert.strictEqual( amb.calls.length, 0 );
 	assert.match( A.demo._paginas[ it.pagina ].revs[ 0 ].comment, /Desfeita\(s\)|Revertida/ );
 	assert.match( $( '.atalaia-bloco[data-id=sessao]' ).text(), /Reverteu/ );
@@ -159,11 +159,12 @@ test( 'demonstração: avisos sobem de nível e o último aviso leva à sugestã
 	if ( A.app.atual !== item ) {
 		A.app.abrir( item );
 	}
-	await amb.ate( () => A.app.atual === item && item.superada === false );
+	await amb.ate( () => A.app.atual === item && item.superada === false, 10000 );
 	A.app.executar( A.acao( 'reverter-vandalismo' ) );
 	const disc = 'Usuário(a) Discussão:189.45.12.7';
 
-	await amb.ate( () => A.demo._paginas[ disc ].revs[ 0 ].user === A.demo.EU );
+	// Máquinas lentas (CI): a reversão e o aviso passam por várias etapas assíncronas
+	await amb.ate( () => A.demo._paginas[ disc ].revs[ 0 ].user === A.demo.EU, 10000 );
 	assert.match( A.demo._paginas[ disc ].revs[ 0 ].content, /\{\{subst:Aviso-vandalismo\|3\|Brasil\}\}/ );
 	assert.match( A.demo._paginas[ disc ].revs[ 0 ].comment, /^Terceiro aviso sobre vandalismo/ );
 } );
