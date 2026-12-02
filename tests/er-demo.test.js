@@ -149,7 +149,7 @@ test( 'demonstração: avisos sobem de nível e o último aviso leva à sugestã
 	const A = amb.A;
 
 	await amb.iniciar();
-	// 189.45.12.7 já tem o nível 2 de vandalismo na demonstração: o próximo é o 3
+	// Zoeira123 já tem o nível 2 de vandalismo na demonstração: o próximo é o 3
 	const brasil = A.demo._eventos.find( ( e ) => e.title === 'Brasil' );
 
 	await amb.ate( () => A.app.fila.itens.length || A.app.atual );
@@ -161,7 +161,7 @@ test( 'demonstração: avisos sobem de nível e o último aviso leva à sugestã
 	}
 	await amb.ate( () => A.app.atual === item && item.superada === false, 10000 );
 	A.app.executar( A.acao( 'reverter-vandalismo' ) );
-	const disc = 'Usuário(a) Discussão:189.45.12.7';
+	const disc = 'Usuário(a) Discussão:Zoeira123';
 
 	// Máquinas lentas (CI): a reversão e o aviso passam por várias etapas assíncronas
 	await amb.ate( () => A.demo._paginas[ disc ].revs[ 0 ].user === A.demo.EU, 10000 );

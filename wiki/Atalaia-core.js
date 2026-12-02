@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.1',
+		version: '0.1.2',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -46,7 +46,7 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			filas: [
 				{ id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos',
 					naoPatrulhadas: true, novas: true },
-				{ id: 'novatos', nome: 'IPs e novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
+				{ id: 'novatos', nome: 'Novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
 					naoPatrulhadas: true, novas: true },
 				{ id: 'novas', nome: 'Páginas novas', fonte: 'novas', dominios: [ 0 ], usuarios: 'todos',
 					naoPatrulhadas: true, ordem: 'tempo' },
@@ -85,8 +85,16 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				warnSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] ($4)',
 				vandalSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] identificadas como vandalismo',
 				patrol: true,
-				proxima: true
+				proxima: true,
+				confirmarGrupos: [ 'autoreviewer', 'rollbacker', 'sysop' ],
+				confirmarGruposAdmin: [ 'sysop' ]
 			},
+			protecao: {
+				reversoes: 3,
+				horas: 24,
+				pedidos: 'Wikipédia:Pedidos/Proteção'
+			},
+			estatisticas: true,
 			avisos: {
 				janela: 30,
 				marca: true,

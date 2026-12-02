@@ -1,6 +1,12 @@
-Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.1]]</nowiki></code>.
+Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.2]]</nowiki></code>.
 
 <small>Página gerada automaticamente a partir do [https://github.com/eduardogott/Atalaia/blob/main/CHANGELOG.md CHANGELOG.md] do repositório; edições feitas aqui são substituídas na próxima atualização.</small>
+
+== <span id="0.1.2"></span>0.1.2 — 02/12/2026 ==
+* '''Sem IPs nem contas temporárias''' nas filas de fábrica e nos filtros: a pt.wikipedia não tem mais edições de IPs, e as contas temporárias não editam páginas. A fila "IPs e novatos" virou '''Novatos''', e o filtro "De quem" ficou com "todos" ou "só contas novas" (filas salvas com os filtros antigos passam a valer como "todos"). A demonstração usa contas novas no lugar de IPs.
+* '''Confirmação ao reverter contas de confiança''': autorrevisores, reversores e administradores. Para administradores, só ao reverter outro administrador (<code><nowiki>revert.confirmarGrupos</nowiki></code>, <code><nowiki>revert.confirmarGruposAdmin</nowiki></code>).
+* '''Sugestão de proteção''': depois de reverter, se a página teve 3 reversões em 24 horas (contando a sua; <code><nowiki>protecao.reversoes</nowiki></code> e <code><nowiki>protecao.horas</nowiki></code>) e não está protegida, uma notificação leva a Wikipédia:Pedidos/Proteção (administradores: direto para proteger). O bloco Página mostra a contagem.
+* '''Estatísticas no rodapé''': revertidas e avisos de hoje e dos últimos 7 dias, com um gráfico pequeno por dia (guardados no navegador).
 
 == <span id="0.1.1"></span>0.1.1 — 02/12/2026 ==
 * '''Blocos dos dois lados''': qualquer bloco pode ir para a coluna da esquerda ou da direita (arrastando o título ou pela seta do cabeçalho), e a '''Fila virou um bloco''' (começa à esquerda, não fecha). A coluna sem blocos some e, ao arrastar, vira uma área para soltar; as duas colunas mudam de largura.

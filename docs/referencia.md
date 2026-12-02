@@ -15,15 +15,15 @@ Como o Atalaia funciona por dentro. Para gerar, testar e publicar, veja [desenvo
 
 As filas ficam em abas (`config.filas`, ativa em `config.filaAtiva`). Cada uma tem a sua consulta e os seus filtros; a ativa consulta a cada `fila.intervalo` segundos (15 por padrão, como o RTRC; ajustável nas Preferências) e as outras, 4 vezes mais devagar, só para a contagem das abas. A consulta segue rodando com uma edição aberta: as novas entram na lista na hora, destacadas por alguns segundos, e sem puxar a rolagem de volta. A ordem padrão é por horário (as mais novas no topo; `fila.ordem`), e cada fila pode trocar para a pontuação. Uma versão vista numa fila não volta em outra.
 
-Filas de fábrica: **Mudanças recentes**, **IPs e novatos**, **Páginas novas** e **Páginas vigiadas**. O botão de funil (ou um clique duplo na aba) abre o editor; o **+** cria uma fila nova.
+Filas de fábrica: **Mudanças recentes**, **Novatos**, **Páginas novas** e **Páginas vigiadas**. O botão de funil (ou um clique duplo na aba) abre o editor; o **+** cria uma fila nova.
 
 | Campo | Filtro |
 |---|---|
 | `fonte` | `'recentes'` (`list=recentchanges`), `'novas'` (`rctype=new`) ou `'vigiadas'` (`list=watchlist`) |
 | `dominios`, `novas`, `robos`, `proprias` | Domínios, criação de páginas, robôs e as suas edições |
 | `naoPatrulhadas`, `excluirAutopatrulhadas` | `!patrolled` e `!autopatrolled` (só para quem pode patrulhar) |
-| `usuarios` | `'todos'`, `'anonimos'`, `'temporarios'`, `'registrados'` ou `'novatos'` (IPs, temporárias e contas com até `fila.novato` edições) |
-| `gruposIncluir`, `gruposExcluir` | Só (ou nunca) usuários destes grupos, por exemplo `extendedconfirmed`; IPs e contas temporárias contam como `*` |
+| `usuarios` | `'todos'` ou `'novatos'` (contas com até `fila.novato` edições). A pt.wikipedia não tem mais edições de IPs, e as contas temporárias não editam páginas; filas salvas com os filtros antigos (`'anonimos'`, `'temporarios'`, `'registrados'`) passam a valer como `'todos'` |
+| `gruposIncluir`, `gruposExcluir` | Só (ou nunca) usuários destes grupos, por exemplo `extendedconfirmed` |
 | `edicoesMin`, `edicoesMax`, `idadeMax` | Número de edições e idade da conta, em dias |
 | `oresMin`, `deltaMin`, `deltaMax` | Dano provável mínimo (%) e bytes mudados |
 | `etiquetasIncluir`, `etiquetasExcluir` | Etiquetas (`mw-blank`, `mw-replace`…) |
@@ -40,7 +40,7 @@ A consulta (`atalaia.fila.parametros`) pede só o que veio desde a anterior, com
 |---|---|
 | Probabilidade de dano (ORES *damaging*) | × 60 |
 | Probabilidade de má-fé (1 − ORES *goodfaith*) | × 30 |
-| IP / conta temporária | + 15 |
+| IP / conta temporária (não ocorre mais na pt.wikipedia; fica para outras wikis) | + 15 |
 | Conta com até `fila.novato` edições (50) | + 10 |
 | Nível do último aviso recebido | + 15 por nível |
 | Bloqueado agora | + 40 |
@@ -103,6 +103,15 @@ O catálogo (`atalaia.catalogo.avisos`) segue [WP:AU](https://pt.wikipedia.org/w
 
 Em `Especial:Página em branco/Atalaia`, a tela ocupa a janela inteira (posição fixa por cima da página da wiki; os diálogos do jQuery UI ficam por cima dela): os blocos nas colunas da esquerda e da direita (a Fila, com as abas, é um deles e começa à esquerda) e a edição no centro. Os diálogos cabem sempre na janela, também com zoom no navegador: o conteúdo rola e os botões ficam à vista. Nenhuma ligadura tipográfica é usada (`font-variant-ligatures: none`), para que `==`, `->` e afins apareçam como foram digitados. Visual próprio, inspirado no awb-rs: as cores ficam em variáveis `--a-*` em `src/Atalaia.css`, com um tema claro e um escuro. O tema vale para a tela e para os diálogos (classe `atalaia-dialogo`) pelo atributo `data-atalaia-tema` em `<html>`: em "automático", segue o modo escuro do skin (`skin-theme-clientpref-night`, ou `-os` com o sistema escuro); o botão de tema guarda a escolha no navegador (`localStorage`, chave `atalaia-tema`). O diff vem do próprio MediaWiki (`action=compare`, `difftype=table` ou `inline`, conforme `config.diff.estilo`), com as cores do Atalaia por cima das do skin.
 
+## Ao reverter
+
+- **Contas de confiança**: antes de reverter (qualquer reversão, inclusive "Reverter e avisar"), o Atalaia confere os grupos do autor. Se ele for autorrevisor, reversor ou administrador (`revert.confirmarGrupos`), pergunta antes. Para quem é administrador, vale `revert.confirmarGruposAdmin`: só pergunta ao reverter outro administrador. Os dados da conta vêm da fila ou de `list=users`; sem eles, não pergunta. As ações da barra do Ronda seguem as regras do Ronda.
+- **Sugestão de proteção**: depois de reverter, se a página teve ao menos `protecao.reversoes` reversões (etiquetas `mw-rollback`, `mw-undo` e `mw-manual-revert`) nas últimas `protecao.horas` horas, contando a sua, e não tem proteção de edição, uma notificação (que não some sozinha) leva ao pedido em `protecao.pedidos` (para administradores, a `action=protect` da página). O bloco Página mostra a contagem e o mesmo atalho. `reversoes: 0` desliga.
+
+## Estatísticas
+
+O rodapé mostra, além dos totais da sessão, os de **hoje** e dos **últimos 7 dias** (revertidas · avisos) e um gráfico miúdo das revertidas por dia; a dica traz cada dia. Ficam só no navegador (`localStorage`, chave `atalaia-estatisticas`, 30 dias); a demonstração não conta. `estatisticas: false` esconde.
+
 ## Blocos
 
 As colunas laterais (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada bloco abre e fecha (o × e o botão **Blocos** do topo), recolhe, muda de altura (arrastando a divisória), de ordem e de coluna (arrastando o título para a outra coluna, ou pela seta do cabeçalho), e as colunas mudam de largura (arrastando a borda de dentro). A Fila também é um bloco, mas não fecha. Uma coluna sem blocos some; ao arrastar, vira uma área para soltar. O arranjo fica em `config.blocos` (`[ { id, coluna, aberto, recolhido, altura } ]`), `config.blocosLargura` (direita) e `config.blocosLarguraEsquerda`. Em telas médias, os blocos vão para baixo do painel, lado a lado; no celular, um embaixo do outro.
@@ -155,7 +164,10 @@ window.atalaiaConfig = {
 	filaAtiva: 'recentes',
 	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, aviso: 15, remocao: 15, nova: 5,
 		bloqueado: 40, bloqueio: 10, revertidas: 40, filtro: 3, etiquetas: { 'mw-blank': 40 } },
-	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…', warnSummary: '…' },
+	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…', warnSummary: '…',
+		confirmarGrupos: [ 'autoreviewer', 'rollbacker', 'sysop' ], confirmarGruposAdmin: [ 'sysop' ] },
+	protecao: { reversoes: 3, horas: 24, pedidos: 'Wikipédia:Pedidos/Proteção' },
+	estatisticas: true,
 	avisos: { janela: 30, marca: true, confirmar: true, aposVandalismo: 'automatico', boasVindas: true, sugerirBloqueio: true },
 	aprovar: { agradecer: true, boasVindas: false },
 	blocos: null, blocosLargura: 340, blocosLarguraEsquerda: 300,
@@ -173,7 +185,7 @@ window.atalaiaConfig = {
 `src/Atalaia-demo.js`: uma wiki de mentira, em memória, para experimentar e treinar sem tocar na wiki. Liga com `?atalaiademo=1` na página do Atalaia (também sem login; há um atalho nas Preferências) ou com `window.atalaiaConfig = { demo: true }`. `atalaia.api.get`/`postWithToken` passam a responder dela, as preferências não são gravadas e a integração com o Ronda fica desligada (os módulos dele usariam a wiki de verdade).
 
 - Cinco edições de exemplo logo de início e mais uma a cada 6 segundos: vandalismo, branqueamento, testes, remoção, spam, página nova, boas edições.
-- Usuários com histórico: avisos anteriores (um IP já no nível 3, para ver a sugestão de bloqueio), bloqueios, edições revertidas, filtro de abusos e uma conta bloqueada em outras wikis.
+- Usuários com histórico: avisos anteriores (uma conta já no nível 3, para ver a sugestão de bloqueio), bloqueios, edições revertidas, filtro de abusos e uma conta bloqueada em outras wikis.
 - As ações gravam nela: reverter cria a versão nova, avisar sobe o nível, bloquear aparece no bloco Usuário, a ER marca a página. O diff é gerado por linhas, com o trecho trocado realçado.
 
 ## Para desenvolvedores

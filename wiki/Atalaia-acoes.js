@@ -950,6 +950,112 @@ function avisarDepois( item, app, aviso ) {
 	} );
 }
 
+function gruposConfirmar() {
+	var c = atalaia.config.revert,
+		admin = ( mw.config.get( 'wgUserGroups' ) || [] ).indexOf( 'sysop' ) !== -1;
+
+	return ( admin ? c.confirmarGruposAdmin : c.confirmarGrupos ) || [];
+}
+
+function nomeGrupo( g ) {
+	var k = 'grupo-' + g;
+
+	return atalaia.messages[ k ] ? atalaia.msg( k ) : g;
+}
+
+function confirmarReversao( item, fn ) {
+	var lista = gruposConfirmar(),
+		dados;
+
+	if ( !lista.length || item.anonimo || item.temporario ) {
+		fn();
+		return;
+	}
+	dados = item.info ? $.Deferred().resolve( item.info ).promise() :
+		atalaia.fila.usuarios( [ item.usuario ] ).then( function ( m ) {
+			return m[ item.usuario ];
+		}, function () {
+			return $.Deferred().resolve( null ).promise();
+		} );
+	dados.then( function ( info ) {
+		var grupos = ( info && info.groups ) || [],
+			achados = lista.filter( function ( g ) {
+				return grupos.indexOf( g ) !== -1;
+			} ),
+			$dlg;
+
+		if ( !achados.length ) {
+			fn();
+			return;
+		}
+		$dlg = atalaia.dialogo( {
+			title: atalaia.msg( 'acoes-confirmar-reversao-titulo' ),
+			width: 440,
+			content: $( '<p class="atalaia-confirmar-reversao"></p>' ).text( atalaia.msg( 'acoes-confirmar-reversao',
+				item.usuario, achados.map( nomeGrupo ).join( atalaia.msg( 'grupo-ou' ) ) ) ),
+			buttons: [
+				{ text: atalaia.msg( 'acoes-confirmar-reverter' ), 'class': 'ui-priority-primary ui-button-red', click: function () {
+					atalaia.fechar( $dlg );
+					fn();
+				} },
+				{ text: atalaia.msg( 'core-cancelar' ), click: function () {
+					atalaia.fechar( $dlg );
+				} }
+			]
+		} );
+	} );
+}
+
+function ehReversao( r ) {
+	return ( r.tags || [] ).some( function ( t ) {
+		return t === 'mw-rollback' || t === 'mw-undo' || t === 'mw-manual-revert';
+	} );
+}
+
+function reversoesRecentes( revs, agora, horas ) {
+	var limite = agora - horas * 3600000;
+
+	return ( revs || [] ).filter( function ( r ) {
+		return Date.parse( r.timestamp ) >= limite && ehReversao( r );
+	} ).length;
+}
+
+function protegida( pagina ) {
+	return ( ( pagina && pagina.protection ) || [] ).some( function ( p ) {
+		return p.type === 'edit' && p.level;
+	} );
+}
+
+function sugerirProtecao( item ) {
+	var c = atalaia.config.protecao || {},
+		h = item.historicoPagina,
+		n, admin, $msg;
+
+	if ( !c.reversoes || !h || protegida( h.pagina ) || item.protecaoSugerida ) {
+		return false;
+	}
+	n = reversoesRecentes( h.revs, Date.now(), c.horas || 24 ) + 1;
+	if ( n < c.reversoes ) {
+		return false;
+	}
+	item.protecaoSugerida = true;
+	admin = ( mw.config.get( 'wgUserGroups' ) || [] ).indexOf( 'sysop' ) !== -1;
+	$msg = $( '<div class="atalaia-sugestao-protecao"></div>' ).append(
+		$( '<p></p>' ).text( atalaia.msg( 'protecao-sugerida', item.pagina, n, c.horas || 24 ) ),
+		$( '<a target="_blank" rel="noopener"></a>' )
+			.attr( 'href', admin ? mw.util.getUrl( item.pagina, { action: 'protect' } ) : mw.util.getUrl( c.pedidos ) )
+			.text( atalaia.msg( admin ? 'protecao-proteger' : 'protecao-pedir' ) )
+	);
+	mw.notify( $msg, { title: atalaia.msg( 'core-nome' ), type: 'warn', autoHide: false, tag: 'atalaia-protecao' } );
+	return true;
+}
+
+atalaia.protecao = {
+	reversoesRecentes: reversoesRecentes,
+	protegida: protegida,
+	sugerir: sugerirProtecao
+};
+
 function acaoReverter( modo ) {
 	return function ( item, app ) {
 		function vai( motivo ) {
@@ -959,6 +1065,7 @@ function acaoReverter( modo ) {
 
 				app.status( item, 'ok', atalaia.msg( 'acoes-revertido', p.contagem ) );
 				item.revertido = true;
+				sugerirProtecao( item );
 				if ( p.patrulhar && item.patrulhada === false ) {
 					patrulhar( item );
 				}
@@ -974,11 +1081,13 @@ function acaoReverter( modo ) {
 			} );
 		}
 
-		if ( modo === 'bf' ) {
-			perguntar( atalaia.msg( 'acoes-bf-titulo' ), atalaia.msg( 'acoes-motivo' ), '', false, vai );
-		} else {
-			vai( '' );
-		}
+		confirmarReversao( item, function () {
+			if ( modo === 'bf' ) {
+				perguntar( atalaia.msg( 'acoes-bf-titulo' ), atalaia.msg( 'acoes-motivo' ), '', false, vai );
+			} else {
+				vai( '' );
+			}
+		} );
 	};
 }
 
@@ -986,6 +1095,7 @@ function reverterEAvisar( item, app, aviso ) {
 	app.status( item, '', atalaia.msg( 'acoes-revertendo' ) );
 	reverter( item, aviso.id === 'vandalismo' ? 'vandalismo' : 'aviso', aviso.label.toLowerCase(), !!aviso.rollback ).then( function ( p ) {
 		item.revertido = true;
+		sugerirProtecao( item );
 		if ( p.patrulhar && item.patrulhada === false ) {
 			patrulhar( item );
 		}
@@ -1305,7 +1415,9 @@ atalaia.registrarAcao( {
 		return deOutro( item ) && !item.novo && atalaia.can( 'edit' );
 	},
 	executar: function ( item, app, $botao ) {
-		menuReverterAvisar( item, app, $botao );
+		confirmarReversao( item, function () {
+			menuReverterAvisar( item, app, $botao );
+		} );
 	}
 } );
 

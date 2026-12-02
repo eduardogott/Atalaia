@@ -161,8 +161,18 @@ function App( modo, $alvo ) {
 
 /** Definição completa de uma fila, com os valores padrão */
 function defFila( def ) {
-	return $.extend( { fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos', minimo: 0, ordem: cfg().fila.ordem || 'tempo', novas: true },
+	var d = $.extend( { fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos', minimo: 0, ordem: cfg().fila.ordem || 'tempo', novas: true },
 		def, { novato: cfg().fila.novato } );
+
+	// Filas salvas antes: a pt.wikipedia não tem mais edições de IPs nem de contas
+	// temporárias nas páginas, então esses filtros viram "todos"
+	if ( d.usuarios !== 'novatos' ) {
+		d.usuarios = 'todos';
+	}
+	if ( d.id === 'novatos' && d.nome === 'IPs e novatos' ) {
+		d.nome = 'Novatos';
+	}
+	return d;
 }
 
 /** Cria (ou recria) uma fila a partir da definição, sem iniciar a consulta */
@@ -532,7 +542,106 @@ App.prototype.estado = function ( texto, erro ) {
 	this.rodape();
 };
 
-/** Rodapé: totais da sessão e a hora da última consulta */
+/* ---------------- Estatísticas (hoje e 7 dias, no rodapé) ---------------- */
+
+var CHAVE_ESTATISTICAS = 'atalaia-estatisticas';
+
+function doisDigitos( n ) {
+	return ( n < 10 ? '0' : '' ) + n;
+}
+
+/** Dia local 'AAAA-MM-DD' de um instante (ms) */
+function diaLocal( t ) {
+	var d = new Date( t );
+
+	return d.getFullYear() + '-' + doisDigitos( d.getMonth() + 1 ) + '-' + doisDigitos( d.getDate() );
+}
+
+/** { 'AAAA-MM-DD': { a, r, v } } guardado no navegador; vazio se não der para ler */
+function lerEstatisticas() {
+	try {
+		return JSON.parse( window.localStorage.getItem( CHAVE_ESTATISTICAS ) ) || {};
+	} catch ( e ) {
+		return {};
+	}
+}
+
+/**
+ * Conta uma ação no dia de hoje: 'a' (analisada), 'r' (revertida) ou 'v' (aviso).
+ * Fica só neste navegador; a demonstração não conta. Guarda 30 dias.
+ */
+function contarEstatistica( campo ) {
+	var est, hoje, limite;
+
+	if ( !cfg().estatisticas || ( atalaia.demo && atalaia.demo.ativo ) ) {
+		return;
+	}
+	est = lerEstatisticas();
+	hoje = diaLocal( Date.now() );
+	limite = diaLocal( Date.now() - 30 * 864e5 );
+	est[ hoje ] = est[ hoje ] || { a: 0, r: 0, v: 0 };
+	est[ hoje ][ campo ] = ( est[ hoje ][ campo ] || 0 ) + 1;
+	Object.keys( est ).forEach( function ( d ) {
+		if ( d < limite ) {
+			delete est[ d ];
+		}
+	} );
+	try {
+		window.localStorage.setItem( CHAVE_ESTATISTICAS, JSON.stringify( est ) );
+	} catch ( e ) {}
+}
+
+/**
+ * Os últimos `n` dias (do mais antigo para hoje), com zeros onde não houve nada.
+ * @return {Object[]} [ { dia, a, r, v } ]
+ */
+function ultimosDias( est, agora, n ) {
+	var res = [],
+		i, d;
+
+	for ( i = n - 1; i >= 0; i-- ) {
+		d = diaLocal( agora - i * 864e5 );
+		res.push( $.extend( { dia: d, a: 0, r: 0, v: 0 }, est[ d ] ) );
+	}
+	return res;
+}
+
+atalaia.estatisticas = {
+	ler: lerEstatisticas,
+	contar: contarEstatistica,
+	ultimosDias: ultimosDias
+};
+
+/** Hoje e os 7 dias: totais e um gráfico de barras miúdo das revertidas por dia */
+function rodapeEstatisticas() {
+	var dias = ultimosDias( lerEstatisticas(), Date.now(), 7 ),
+		hoje = dias[ dias.length - 1 ],
+		semana = dias.reduce( function ( s, d ) {
+			return { r: s.r + d.r, v: s.v + d.v };
+		}, { r: 0, v: 0 } ),
+		maior = Math.max.apply( null, dias.map( function ( d ) {
+			return d.r;
+		} ).concat( 1 ) ),
+		$barras = el( 'span', 'atalaia-rodape-barras' ).attr( 'aria-hidden', 'true' );
+
+	dias.forEach( function ( d ) {
+		el( 'span', 'atalaia-rodape-barra' ).css( 'height', Math.max( 1, Math.round( d.r / maior * 14 ) ) + 'px' ).appendTo( $barras );
+	} );
+	return el( 'span', 'atalaia-rodape-estatisticas' ).attr( 'title', [ atalaia.msg( 'interface-estatisticas-dica' ) ].concat( dias.map( function ( d ) {
+		return atalaia.msg( 'interface-estatisticas-dia', d.dia.split( '-' ).reverse().join( '/' ), d.r, d.v, d.a );
+	} ) ).join( '\n' ) ).append(
+		document.createTextNode( atalaia.msg( 'interface-hoje' ) + ' ' ),
+		el( 'b', 'atalaia-rodape-r', String( hoje.r ) ), document.createTextNode( ' · ' ),
+		el( 'b', 'atalaia-rodape-v', String( hoje.v ) ),
+		el( 'span', 'atalaia-sep', '|' ),
+		document.createTextNode( atalaia.msg( 'interface-semana' ) + ' ' ),
+		el( 'b', 'atalaia-rodape-r', String( semana.r ) ), document.createTextNode( ' · ' ),
+		el( 'b', 'atalaia-rodape-v', String( semana.v ) ),
+		$barras
+	);
+}
+
+/** Rodapé: totais da sessão, de hoje e dos 7 dias, e a hora da última consulta */
 App.prototype.rodape = function () {
 	var c = this.contas,
 		ultima = this.consulta.ultima,
@@ -547,6 +656,7 @@ App.prototype.rodape = function () {
 		el( 'span', 'atalaia-rodape-revertidas' ).append( el( 'b', '', String( c.revertidas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-revertidas' ) ) ),
 		el( 'span', 'atalaia-rodape-avisos' ).append( el( 'b', '', String( c.avisos ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-avisos' ) ) ),
 		el( 'span', '' ).append( el( 'b', '', String( c.puladas ) ), document.createTextNode( ' ' + atalaia.msg( 'interface-puladas' ) ) ),
+		cfg().estatisticas ? rodapeEstatisticas() : null,
 		el( 'span', 'atalaia-rodape-direita', this.ultimoErro ? this.ultimoErro :
 			seg === null ? atalaia.msg( 'interface-consultando' ) : atalaia.msg( 'interface-atualizado', seg ) )
 			.toggleClass( 'atalaia-erro', !!this.ultimoErro )
@@ -706,6 +816,7 @@ App.prototype.abrir = function ( item ) {
 	}
 	this.pos = this.hist.length - 1;
 	this.contas.analisadas++;
+	contarEstatistica( 'a' );
 	// Aberta agora, da fila: se outra pessoa já editou a página, é pulada
 	item.fresca = true;
 	this.mostrar( item );
@@ -1122,9 +1233,11 @@ App.prototype.status = function ( item, tipo, texto ) {
 App.prototype.depois = function ( item, acao ) {
 	if ( /^reverter/.test( acao ) && !/^reverter/.test( item.tratado || '' ) ) {
 		this.contas.revertidas++;
+		contarEstatistica( 'r' );
 	}
 	if ( acao === 'avisar' || acao === 'reverter-avisar' ) {
 		this.contas.avisos++;
+		contarEstatistica( 'v' );
 	}
 	item.tratado = acao;
 	this.rodape();
@@ -1480,8 +1593,7 @@ function camposFila() {
 		[ 'robos', 'pref-robos', 'check' ],
 		[ 'proprias', 'pref-proprias', 'check' ],
 		{ secao: 'fila-ed-secao-quem' },
-		[ 'usuarios', 'pref-usuarios', 'select', [ [ 'todos', 'pref-usuarios-todos' ], [ 'anonimos', 'pref-usuarios-anonimos' ],
-			[ 'temporarios', 'pref-usuarios-temporarios' ], [ 'registrados', 'pref-usuarios-registrados' ], [ 'novatos', 'pref-usuarios-novatos' ] ] ],
+		[ 'usuarios', 'pref-usuarios', 'select', [ [ 'todos', 'pref-usuarios-todos' ], [ 'novatos', 'pref-usuarios-novatos' ] ] ],
 		[ 'gruposIncluir', 'fila-ed-grupos-incluir', 'grupos' ],
 		[ 'gruposExcluir', 'fila-ed-grupos-excluir', 'grupos' ],
 		[ 'edicoesMin', 'fila-ed-edicoes-min', 'numero?' ],

@@ -96,12 +96,12 @@ var TEXTOS = {
 };
 
 var USUARIOS = {
-	'189.45.12.7': { ip: true, avisos: [ [ 'vandalismo', 1, 5 ], [ 'vandalismo', 2, 2 ] ],
+	Zoeira123: { editcount: 14, dias: 9, groups: [ '*', 'user' ], avisos: [ [ 'vandalismo', 1, 5 ], [ 'vandalismo', 2, 2 ] ],
 		perfil: { bloqueios: [ 40 ], revertidas: 0.6, filtros: 2 } },
-	'177.92.3.201': { ip: true, avisos: [ [ 'teste', 1, 6 ], [ 'vandalismo', 2, 2 ], [ 'vandalismo', 3, 0.2 ] ],
+	TesteDoBairro: { editcount: 21, dias: 12, groups: [ '*', 'user' ], avisos: [ [ 'teste', 1, 6 ], [ 'vandalismo', 2, 2 ], [ 'vandalismo', 3, 0.2 ] ],
 		perfil: { revertidas: 0.8, filtros: 4 } },
-	'2804:14c:5b:8000::17': { ip: true, perfil: { revertidas: 0.1 } },
-	'~2026-50123-4': { temp: true, editcount: 2, dias: 0, perfil: {} },
+	'Joaozinho.2010': { editcount: 4, dias: 3, groups: [ '*', 'user' ], perfil: { revertidas: 0.1 } },
+	LuaNova88: { editcount: 2, dias: 0, groups: [ '*', 'user' ], perfil: {} },
 	NovatoBR: { editcount: 3, dias: 1, groups: [ '*', 'user' ], perfil: { revertidas: 0.34 } },
 	SpamLinks2026: { editcount: 6, dias: 2, groups: [ '*', 'user' ], avisos: [ [ 'spam', 1, 1 ] ],
 		perfil: { filtros: 3, outrasWikis: [ [ 'enwiki', 'https://en.wikipedia.org', 'Spam-only account' ], [ 'eswiki', 'https://es.wikipedia.org', 'Spam' ] ] } },
@@ -111,12 +111,12 @@ var USUARIOS = {
 };
 
 var CENARIOS = [
-	{ pagina: 'Brasil', usuario: '189.45.12.7', ores: [ 0.93, 0.12 ], comentario: '',
+	{ pagina: 'Brasil', usuario: 'Zoeira123', ores: [ 0.93, 0.12 ], comentario: '',
 		mudar: function ( l ) {
 			l[ 0 ] = l[ 0 ].replace( 'República Federativa do Brasil', 'LOL KKKKKKK' );
 			return l;
 		} },
-	{ pagina: 'Fotossíntese', usuario: '177.92.3.201', ores: [ 0.98, 0.04 ], tags: [ 'mw-replace' ], comentario: '',
+	{ pagina: 'Fotossíntese', usuario: 'TesteDoBairro', ores: [ 0.98, 0.04 ], tags: [ 'mw-replace' ], comentario: '',
 		mudar: function () {
 			return [ 'aaaaaaaaaaaaaaaaaaaaaaaaa' ];
 		} },
@@ -129,7 +129,7 @@ var CENARIOS = [
 			l[ 3 ] += ' O primeiro foi publicado em 1881.<ref>{{citar livro|título=Machado de Assis: vida e obra|ano=2008}}</ref>';
 			return l;
 		} },
-	{ pagina: 'Lisboa', usuario: '~2026-50123-4', ores: [ 0.71, 0.38 ], comentario: '',
+	{ pagina: 'Lisboa', usuario: 'LuaNova88', ores: [ 0.71, 0.38 ], comentario: '',
 		mudar: function ( l ) {
 			return l.slice( 0, 4 );
 		} },
@@ -142,7 +142,7 @@ var CENARIOS = [
 			return [ 'A banda \'\'\'Os Incríveis do Bairro\'\'\' é a MELHOR banda de rock do bairro!!!', '',
 				'Sigam a gente nas redes sociais e venham no show de sábado.' ];
 		} },
-	{ pagina: 'Revolução Francesa', usuario: '2804:14c:5b:8000::17', ores: [ 0.84, 0.22 ], comentario: '',
+	{ pagina: 'Revolução Francesa', usuario: 'Joaozinho.2010', ores: [ 0.84, 0.22 ], comentario: '',
 		mudar: function ( l ) {
 			l[ 3 ] += ' O professor de história é muito chato.';
 			return l;
@@ -152,7 +152,7 @@ var CENARIOS = [
 			l[ 3 ] = l[ 3 ].replace( 'Açucar', 'Açúcar' );
 			return l;
 		} },
-	{ pagina: 'Brasil', usuario: '189.45.12.7', ores: [ 0.9, 0.15 ], comentario: '',
+	{ pagina: 'Brasil', usuario: 'Zoeira123', ores: [ 0.9, 0.15 ], comentario: '',
 		mudar: function ( l ) {
 			l.push( 'MEU AMIGO JOÃO É O MAIOR' );
 			return l;
@@ -231,8 +231,8 @@ function preparar() {
 		gravar( titulo, texto( l.slice( 0, Math.max( 1, l.length - 2 ) ) ), 'Wikipedista', 'Criou a página', [], t0 + i * HORA );
 		gravar( titulo, texto( l ), 'Veterana', 'Expansão', [], t0 + 10 * DIA + i * HORA );
 	} );
-	gravar( 'Brasil', texto( TEXTOS.Brasil ).replace( 'maior país', 'pior país' ), '177.92.3.201', '', [], inicio - 2 * DIA );
-	gravar( 'Brasil', texto( TEXTOS.Brasil ), 'Veterana', 'Revertidas edições de 177.92.3.201', [ 'mw-rollback' ], inicio - 2 * DIA + 10 * MIN );
+	gravar( 'Brasil', texto( TEXTOS.Brasil ).replace( 'maior país', 'pior país' ), 'TesteDoBairro', '', [], inicio - 2 * DIA );
+	gravar( 'Brasil', texto( TEXTOS.Brasil ), 'Veterana', 'Revertidas edições de TesteDoBairro', [ 'mw-rollback' ], inicio - 2 * DIA + 10 * MIN );
 
 	Object.keys( USUARIOS ).forEach( function ( nome ) {
 		var u = USUARIOS[ nome ],

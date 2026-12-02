@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.1',
+		version: '0.1.2',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -52,7 +52,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			},
 			/*
 			 * Filas (abas). Cada uma: id, nome, fonte ('recentes' | 'novas' | 'vigiadas'),
-			 * dominios, usuarios ('todos' | 'anonimos' | 'registrados' | 'novatos' | 'temporarios'),
+			 * dominios, usuarios ('todos' | 'novatos'; a pt.wikipedia não tem mais edições de IPs
+			 * e as contas temporárias não editam páginas),
 			 * naoPatrulhadas, excluirAutopatrulhadas, novas, robos, proprias, minimo, ordem
 			 * ('pontuacao' | 'tempo') e os filtros finos: gruposIncluir, gruposExcluir,
 			 * edicoesMin, edicoesMax, idadeMax (dias), oresMin (%), deltaMin, deltaMax,
@@ -61,7 +62,7 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			filas: [
 				{ id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos',
 					naoPatrulhadas: true, novas: true },
-				{ id: 'novatos', nome: 'IPs e novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
+				{ id: 'novatos', nome: 'Novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
 					naoPatrulhadas: true, novas: true },
 				{ id: 'novas', nome: 'Páginas novas', fonte: 'novas', dominios: [ 0 ], usuarios: 'todos',
 					naoPatrulhadas: true, ordem: 'tempo' },
@@ -105,8 +106,21 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				warnSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] ($4)',
 				vandalSummary: 'Revertidas edições de [[Special:Contribs/$2|$2]] identificadas como vandalismo',
 				patrol: true,           // marcar como patrulhada ao reverter
-				proxima: true           // ir para a próxima edição depois de agir
+				proxima: true,          // ir para a próxima edição depois de agir
+				// Confirmar antes de reverter contas destes grupos; para quem é administrador,
+				// vale confirmarGruposAdmin (só outros administradores). [] = nunca confirmar
+				confirmarGrupos: [ 'autoreviewer', 'rollbacker', 'sysop' ],
+				confirmarGruposAdmin: [ 'sysop' ]
 			},
+			// Sugerir proteção quando a página teve ao menos `reversoes` reversões nas últimas
+			// `horas` (contando a sua). reversoes: 0 = nunca. Sem proteção, leva ao pedido;
+			// para administradores, à proteção da página
+			protecao: {
+				reversoes: 3,
+				horas: 24,
+				pedidos: 'Wikipédia:Pedidos/Proteção'
+			},
+			estatisticas: true,         // totais de hoje e dos últimos 7 dias no rodapé (guardados no navegador)
 			avisos: {
 				janela: 30,             // dias considerados para sugerir o nível do próximo aviso
 				marca: true,            // marca oculta <!-- ronda-aviso:… -->, a mesma do Ronda

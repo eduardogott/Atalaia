@@ -1968,3 +1968,52 @@ html[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {
 		box-shadow: inset 0 0 0 1px var( --a-acento );
 	}
 }
+
+/* Estatísticas de hoje e dos 7 dias, no rodapé */
+.atalaia-rodape-estatisticas {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding-left: 16px;
+	border-left: 1px solid var( --a-borda );
+	cursor: default;
+}
+
+.atalaia-rodape .atalaia-rodape-r {
+	color: var( --a-perigo );
+}
+
+.atalaia-rodape .atalaia-rodape-v {
+	color: var( --a-aviso );
+}
+
+.atalaia-rodape-estatisticas .atalaia-sep {
+	margin: 0 4px;
+	color: var( --a-borda-forte );
+}
+
+.atalaia-rodape-barras {
+	display: inline-flex;
+	align-items: flex-end;
+	gap: 2px;
+	height: 14px;
+	margin-left: 6px;
+}
+
+.atalaia-rodape-barra {
+	width: 4px;
+	border-radius: 1px;
+	background: var( --a-perigo );
+	opacity: .7;
+}
+
+@media ( max-width: 760px ) {
+	.atalaia-rodape-barras {
+		display: none;
+	}
+}
+
+/* Sugestão de proteção (notificação) */
+.atalaia-sugestao-protecao p {
+	margin: 0 0 6px;
+}

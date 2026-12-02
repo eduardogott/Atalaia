@@ -3,6 +3,12 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.2 — 02/12/2026
+- **Sem IPs nem contas temporárias** nas filas de fábrica e nos filtros: a pt.wikipedia não tem mais edições de IPs, e as contas temporárias não editam páginas. A fila "IPs e novatos" virou **Novatos**, e o filtro "De quem" ficou com "todos" ou "só contas novas" (filas salvas com os filtros antigos passam a valer como "todos"). A demonstração usa contas novas no lugar de IPs.
+- **Confirmação ao reverter contas de confiança**: autorrevisores, reversores e administradores. Para administradores, só ao reverter outro administrador (`revert.confirmarGrupos`, `revert.confirmarGruposAdmin`).
+- **Sugestão de proteção**: depois de reverter, se a página teve 3 reversões em 24 horas (contando a sua; `protecao.reversoes` e `protecao.horas`) e não está protegida, uma notificação leva a Wikipédia:Pedidos/Proteção (administradores: direto para proteger). O bloco Página mostra a contagem.
+- **Estatísticas no rodapé**: revertidas e avisos de hoje e dos últimos 7 dias, com um gráfico pequeno por dia (guardados no navegador).
+
 ## 0.1.1 — 02/12/2026
 - **Blocos dos dois lados**: qualquer bloco pode ir para a coluna da esquerda ou da direita (arrastando o título ou pela seta do cabeçalho), e a **Fila virou um bloco** (começa à esquerda, não fecha). A coluna sem blocos some e, ao arrastar, vira uma área para soltar; as duas colunas mudam de largura.
 - **Fila ao vivo**: consulta a cada **15 segundos** por padrão (ajustável nas Preferências), também com uma edição aberta. A ordem padrão passou a ser **por horário**, com as novas no topo e destacadas por alguns segundos (`fila.ordem`; cada fila ainda pode ordenar pela pontuação). A lista não volta ao topo sozinha se você a rolou.

@@ -179,7 +179,7 @@ test( 'várias filas: abas com contagem, troca e fila nova', async () => {
 		return $( this ).text();
 	} ).get();
 
-	assert.deepStrictEqual( json( nomes ), [ 'Mudanças recentes', 'IPs e novatos', 'Páginas novas', 'Páginas vigiadas' ] );
+	assert.deepStrictEqual( json( nomes ), [ 'Mudanças recentes', 'Novatos', 'Páginas novas', 'Páginas vigiadas' ] );
 	assert.ok( $( '.atalaia-aba' ).first().hasClass( 'atalaia-aba-ativa' ) );
 	// Cada fila consulta com os próprios filtros
 	assert.ok( amb.consultas.some( ( q ) => q.list === 'watchlist' ) );
@@ -279,4 +279,85 @@ test( 'blocos: sessão registra e desfaz; fechar e reabrir pelo menu fica salvo'
 	salvos = JSON.parse( amb.salvas.pop()[ 1 ] ).blocos;
 	assert.strictEqual( salvos.find( ( b ) => b.id === 'fila' ).coluna, 'direita' );
 	assert.strictEqual( salvos.find( ( b ) => b.id === 'usuario' ).coluna, 'esquerda' );
+} );
+
+test( 'reverter conta de confiança pede confirmação; administrador só confirma com outro administrador', async () => {
+	const usuarios = { Fulana: { editcount: 9000, groups: [ '*', 'user', 'autoreviewer' ] } };
+	const onPost = ( p ) => ( p.action === 'edit' && p.undo ? { edit: { result: 'Success', newrevid: 555 } } : undefined );
+	const edicao = rc( { user: 'Fulana', anon: false } );
+	let amb = criar( { pagina: APP, rc: [ edicao ], rights: [ 'edit' ], usuarios, onPost, atalaiaConfig: { avisos: { aposVandalismo: 'nunca' } } } );
+	let { $ } = amb;
+
+	await amb.iniciar();
+	amb.tecla( 'r' );
+	await amb.ate( () => /autorrevisor\(a\)/.test( amb.dialogo().text() ) );
+	assert.match( amb.dialogo().text(), /Fulana é autorrevisor\(a\)\. Reverter mesmo assim\?/ );
+	amb.botao( 'Cancelar' ).trigger( 'click' );
+	await amb.esperar( 50 );
+	assert.ok( !amb.calls.some( ( c ) => c.action === 'edit' ) );
+	amb.tecla( 'r' );
+	await amb.ate( () => amb.botao( 'Reverter' ).length );
+	amb.botao( 'Reverter' ).trigger( 'click' );
+	await amb.ate( () => amb.calls.some( ( c ) => c.action === 'edit' && c.undo ) );
+
+	// Administrador revertendo um autorrevisor: sem pergunta
+	amb = criar( { pagina: APP, rc: [ edicao ], rights: [ 'edit' ], usuarios, onPost, config: { wgUserGroups: [ '*', 'user', 'sysop' ] },
+		atalaiaConfig: { avisos: { aposVandalismo: 'nunca' } } } );
+	( { $ } = amb );
+	await amb.iniciar();
+	amb.tecla( 'r' );
+	await amb.ate( () => amb.calls.some( ( c ) => c.action === 'edit' && c.undo ) );
+	assert.strictEqual( $( '.ui-dialog' ).length, 0 );
+} );
+
+test( 'proteção: conta reversões recentes e sugere o pedido depois de reverter', async () => {
+	const agora = Date.now();
+	const ts = ( h ) => new Date( agora - h * 36e5 ).toISOString();
+	const amb = criar( {
+		pagina: APP, rc: [ rc( { timestamp: ts( 0.01 ) } ) ], rights: [ 'edit' ], atalaiaConfig: { avisos: { aposVandalismo: 'nunca' } },
+		onPost: ( p ) => ( p.action === 'edit' && p.undo ? { edit: { result: 'Success', newrevid: 555 } } : undefined ),
+		historicos: { Brasil: [
+			{ revid: 101, user: '200.1.2.3', timestamp: ts( 0.01 ), size: 900, tags: [] },
+			{ revid: 100, user: 'Reversora', timestamp: ts( 2 ), size: 1000, tags: [ 'mw-rollback' ] },
+			{ revid: 99, user: 'Vândalo', timestamp: ts( 2.1 ), size: 10, tags: [] },
+			{ revid: 98, user: 'Outra', timestamp: ts( 5 ), size: 1000, tags: [ 'mw-undo' ] },
+			{ revid: 97, user: 'Velha', timestamp: ts( 50 ), size: 1000, tags: [ 'mw-undo' ] }
+		] }
+	} );
+	const P = amb.A.protecao;
+
+	assert.strictEqual( P.reversoesRecentes( [ { timestamp: ts( 1 ), tags: [ 'mw-manual-revert' ] }, { timestamp: ts( 30 ), tags: [ 'mw-undo' ] } ], agora, 24 ), 1 );
+	assert.strictEqual( P.protegida( { protection: [ { type: 'move', level: 'sysop' } ] } ), false );
+	assert.strictEqual( P.protegida( { protection: [ { type: 'edit', level: 'autoconfirmed' } ] } ), true );
+
+	await amb.iniciar();
+	// O bloco Página mostra as 2 reversões das últimas 24 h
+	await amb.ate( () => /Reversões\s*2 em 24 h/.test( amb.$( '.atalaia-bloco[data-id=pagina]' ).text() ) );
+	amb.tecla( 'r' );
+	// Com a sua, são 3: sugere pedir proteção
+	await amb.ate( () => amb.notificacoes.some( ( n ) => /Brasil teve 3 reversões nas últimas 24 horas/.test( n ) ) );
+	assert.ok( amb.notificacoes.some( ( n ) => /Pedir proteção/.test( n ) ) );
+} );
+
+test( 'estatísticas: hoje e 7 dias no rodapé, guardadas no navegador', async () => {
+	const amb = criar( { pagina: APP, rc: [ rc() ], rights: [ 'edit' ], atalaiaConfig: { avisos: { aposVandalismo: 'nunca' } },
+		onPost: ( p ) => ( p.action === 'edit' && p.undo ? { edit: { result: 'Success', newrevid: 555 } } : undefined ) } );
+	const E = amb.A.estatisticas;
+	const dias = E.ultimosDias( { '2026-12-01': { a: 3, r: 2, v: 1 } }, new Date( 2026, 11, 2, 12 ).getTime(), 7 );
+
+	assert.strictEqual( dias.length, 7 );
+	assert.strictEqual( dias[ 6 ].dia, '2026-12-02' );
+	assert.strictEqual( dias[ 5 ].r, 2 );
+	assert.strictEqual( dias[ 0 ].r, 0 );
+
+	await amb.iniciar();
+	amb.tecla( 'r' );
+	await amb.ate( () => amb.calls.some( ( c ) => c.undo ) );
+	await amb.ate( () => amb.$( '.atalaia-rodape-estatisticas .atalaia-rodape-r' ).first().text() === '1' );
+	const est = E.ler();
+	const hoje = Object.keys( est ).pop();
+
+	assert.strictEqual( est[ hoje ].r, 1 );
+	assert.ok( est[ hoje ].a >= 1 );
+	assert.strictEqual( amb.$( '.atalaia-rodape-barra' ).length, 7 );
 } );

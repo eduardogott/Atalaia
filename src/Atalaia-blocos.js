@@ -676,7 +676,7 @@ registrar( {
 	id: 'pagina',
 	titulo: 'blocos-pagina',
 	render: function ( $c, app, item ) {
-		var h, p, revs, prot, $l;
+		var h, p, revs, prot, $l, cp, nRev, $rev;
 
 		if ( !item ) {
 			$c.append( vazio( atalaia.msg( 'blocos-sem-edicao' ) ) );
@@ -692,9 +692,21 @@ registrar( {
 		prot = ( p.protection || [] ).map( function ( x ) {
 			return x.type + ': ' + x.level;
 		} );
+		// Reversões recentes; no limite e sem proteção, o atalho para pedir (ou proteger)
+		cp = atalaia.config.protecao || {};
+		nRev = atalaia.protecao ? atalaia.protecao.reversoesRecentes( revs, Date.now(), cp.horas || 24 ) : 0;
+		$rev = $( '<span></span>' ).append( el( 'b', nRev && cp.reversoes && nRev >= cp.reversoes ? 'atalaia-menos' : '', String( nRev ) ),
+			document.createTextNode( ' ' + atalaia.msg( 'blocos-reversoes-em', cp.horas || 24 ) ) );
+		if ( cp.reversoes && nRev >= cp.reversoes && !atalaia.protecao.protegida( p ) ) {
+			$rev = $( '<span></span>' ).append( $rev, document.createTextNode( ' · ' ),
+				( mw.config.get( 'wgUserGroups' ) || [] ).indexOf( 'sysop' ) !== -1 ?
+					link( atalaia.msg( 'protecao-proteger' ), item.pagina, { action: 'protect' } ) :
+					link( atalaia.msg( 'protecao-pedir' ), cp.pedidos ) );
+		}
 		$c.append(
 			el( 'div', 'atalaia-bloco-titulo-usuario' ).append( atalaia.icone( 'pagina' ), link( item.pagina, item.pagina, null, 'atalaia-bloco-nome' ) ),
 			campo( atalaia.msg( 'blocos-protecao' ), document.createTextNode( prot.length ? prot.join( ', ' ) : atalaia.msg( 'blocos-sem-protecao' ) ) ),
+			campo( atalaia.msg( 'blocos-reversoes-recentes' ), $rev ),
 			typeof p.watchers === 'number' ? campo( atalaia.msg( 'blocos-vigilantes' ), document.createTextNode( String( p.watchers ) ) ) : null,
 			revs.length && revs.length < 50 ? campo( atalaia.msg( 'blocos-criada' ), document.createTextNode(
 				atalaia.msg( 'blocos-criada-por', data( revs[ revs.length - 1 ].timestamp ), revs[ revs.length - 1 ].user || '?' ) ) ) : null,

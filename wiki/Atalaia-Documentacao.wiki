@@ -4,7 +4,7 @@
 |autor              = [[Usuário:Hyperxzy|Hyperxzy]]
 |estado             = beta
 |temas              = Todos
-|versão             = [[/Changelog#0.1.1|0.1.1]]
+|versão             = [[/Changelog#0.1.2|0.1.2]]
 |código             = [[Usuário:Hyperxzy/Scripts/Atalaia-loader.js]]
 |github             = eduardogott/Atalaia
 }}
@@ -31,19 +31,19 @@ O Atalaia ocupa a janela inteira, como um aplicativo (o botão '''Wikipédia''',
 * No centro, a '''ficha''' da edição aberta (página, bytes, ORES, risco, usuário, nível do último aviso, resumo e etiquetas), a '''barra de ícones''' e o '''diff''', lado a lado ou unificado.
 * Nas laterais, os '''blocos''': Fila (à esquerda), Usuário, Pontuação, Página, Contribuições e Sessão (à direita). Todos podem trocar de lado (veja abaixo).
 * No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), '''Blocos''', '''Personalizar a barra''', '''Preferências''' e o '''tema''' (automático, como na wiki, claro ou escuro).
-* No rodapé: quantas edições estão na fila e quantas você analisou, reverteu, avisou e pulou nesta sessão.
+* No rodapé: quantas edições estão na fila e quantas você analisou, reverteu, avisou e pulou nesta sessão; e quantas reverteu e avisou hoje e nos últimos 7 dias, com um gráfico pequeno por dia (passe o mouse para ver cada dia). Esses totais ficam só no seu navegador.
 
 Ao abrir uma edição, o Atalaia confere o histórico da página: se alguém já editou depois (por exemplo, já reverteu), ela é pulada. Várias edições seguidas do mesmo usuário viram uma só, com o diff de todas, inclusive as que ele fez antes de a fila começar.
 
 === Filas ===
-De fábrica há quatro filas: '''Mudanças recentes''', '''IPs e novatos''', '''Páginas novas''' e '''Páginas vigiadas'''. Clique numa aba para trocar; o número é quantas edições estão nela. O '''+''' cria uma fila nova; o funil (ou um clique duplo na aba) edita a fila:
+De fábrica há quatro filas: '''Mudanças recentes''', '''Novatos''', '''Páginas novas''' e '''Páginas vigiadas'''. Clique numa aba para trocar; o número é quantas edições estão nela. O '''+''' cria uma fila nova; o funil (ou um clique duplo na aba) edita a fila:
 * '''Fonte''': mudanças recentes, páginas novas ou as suas páginas vigiadas; domínios; só não patrulhadas; excluir as autopatrulhadas; páginas novas, robôs e as suas edições.
-* '''De quem''': todos, só IPs, só contas temporárias, só contas registradas ou novatos; só (ou nunca) usuários de certos grupos, como ''extendedconfirmed'' ou ''autoreviewer''; número de edições; idade da conta.
+* '''De quem''': todos ou só contas novas; só (ou nunca) usuários de certos grupos, como ''extendedconfirmed'' ou ''autoreviewer''; número de edições; idade da conta.
 * '''O quê''': dano provável mínimo pelo ORES, bytes mudados, etiquetas (com ou sem ''mw-blank'', ''mw-replace''…) e títulos (expressões regulares).
 * '''Ordem''': pontuação mínima e ordem (mais suspeitas ou mais recentes primeiro).
 
 === Pontuação ===
-A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é IP, conta temporária ou conta nova, os avisos que ele já recebeu, se está ou já foi bloqueado, quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
+A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é uma conta nova, os avisos que ele já recebeu, se está ou já foi bloqueado, quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
 
 === Ações e teclas ===
 {| class="wikitable"
@@ -83,6 +83,10 @@ A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|OR
 * No '''primeiro aviso''' a um usuário (nível 1, sem página de discussão), as boas-vindas ({{tl|bv}}) vão junto, como pede [[WP:AU]].
 * Se o usuário '''já recebeu o último aviso''' (nível 3), o Atalaia não avisa de novo: sugere o '''bloqueio''' (para quem pode bloquear) ou a '''notificação de vandalismo'''. O bloqueio pode notificar o usuário na discussão, com a predefinição da mesma série.
 * O Atalaia não reverte se outra pessoa editou a página depois da edição em análise, e não repete um aviso deixado nas últimas 24 horas.
+
+=== Ao reverter ===
+* Antes de reverter um '''autorrevisor''', '''reversor''' ou '''administrador''', o Atalaia pergunta se é isso mesmo. Se você é administrador, só pergunta ao reverter outro administrador.
+* Se a página já teve '''3 reversões nas últimas 24 horas''' (contando a sua) e não está protegida, aparece uma notificação com o link para [[Wikipédia:Pedidos/Proteção]] (para administradores, direto para proteger). O bloco '''Página''' mostra quantas reversões houve. O número e o prazo mudam nas configurações (<code>protecao</code>).
 
 === Blocos ===
 Os blocos podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título), '''trocados de lado''' (arraste o título para a outra coluna ou use a seta do cabeçalho) e '''redimensionados''' (arraste a divisória entre eles, ou a borda interna da coluna). A Fila também é um bloco: pode ir para a direita, mas não fecha. O arranjo fica salvo.
