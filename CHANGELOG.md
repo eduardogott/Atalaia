@@ -4,7 +4,7 @@ O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
 ## 0.1.6 — 02/12/2026
-- A integração passa a seguir o **Ronda oficial ([LittSun/Ronda](https://github.com/LittSun/Ronda))**: a API de integração entra no Ronda **0.15.0** (antes, 0.7.25, numa cópia desatualizada). A barra do Ronda dentro do Atalaia precisa do 0.15.0 ou mais novo.
+- A integração passa a seguir o **Ronda oficial ([LittSun/Ronda](https://github.com/LittSun/Ronda))**: a API de integração entra no Ronda **0.16.0** (antes, 0.7.25, numa cópia desatualizada). A barra do Ronda dentro do Atalaia precisa do 0.16.0 ou mais novo.
 - O CI baixa o Ronda do LittSun/Ronda; enquanto a integração não estiver no main de lá, usa o ramo do pull request.
 
 ## 0.1.5 — 02/12/2026

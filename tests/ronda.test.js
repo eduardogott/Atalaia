@@ -15,11 +15,11 @@ const { criar, rc, temRonda } = require( './ambiente.js' );
 
 const APP = 'Especial:Página_em_branco/Atalaia';
 
-/** Ronda mínimo, com a API de integração da 0.15.0 */
+/** Ronda mínimo, com a API de integração da 0.16.0 */
 function rondaFalso( registro ) {
 	return function ( w, $ ) {
 		const r = {
-			version: '0.15.0',
+			version: '0.16.0',
 			ctx: { rights: [ 'edit', 'rollback' ] },
 			modules: [],
 			registerModule: ( m ) => r.modules.push( m ),
@@ -246,7 +246,7 @@ test( 'Ronda real: barra montada na tela do Atalaia, com Reverter e Avisar do di
 	const R = amb.w.ronda;
 
 	if ( typeof R.mountToolbar !== 'function' ) {
-		return; // Ronda anterior à 0.15.0
+		return; // Ronda anterior à 0.16.0
 	}
 	// Na página hospedeira, nada no topo: a única barra é a de dentro do Atalaia
 	assert.strictEqual( $( '#ronda-toolbar' ).length, 1 );

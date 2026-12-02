@@ -181,7 +181,7 @@ if ( opcao( 'ronda.usar', true ) !== false && opcao( 'ronda.botao', true ) !== f
 				} );
 			}
 		} );
-		// Ronda 0.15.0 ou mais novo: a barra já montada ganha o botão
+		// Ronda 0.16.0 ou mais novo: a barra já montada ganha o botão
 		if ( ronda.refreshToolbar ) {
 			ronda.refreshToolbar();
 		}

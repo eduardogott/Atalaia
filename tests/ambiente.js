@@ -24,7 +24,7 @@ const SRC = path.join( __dirname, '..', 'src' );
 const RONDA_SRC = process.env.RONDA_SRC || path.join( __dirname, '..', '..', 'ronda', 'src' );
 const RONDA_ARQUIVOS = [ 'Ronda-mensagens.js', 'Ronda-core.js', 'Ronda-catalogo.js', 'Ronda-patrulha.js', 'Ronda-paginas.js', 'Ronda-admin.js' ];
 
-/** O código do Ronda está disponível e tem a API de integração (0.15.0 ou mais novo) */
+/** O código do Ronda está disponível e tem a API de integração (0.16.0 ou mais novo) */
 function temRonda() {
 	return RONDA_ARQUIVOS.every( ( f ) => fs.existsSync( path.join( RONDA_SRC, f ) ) ) &&
 		/ronda\.mountToolbar\s*=/.test( fs.readFileSync( path.join( RONDA_SRC, 'Ronda-core.js' ), 'utf8' ) );

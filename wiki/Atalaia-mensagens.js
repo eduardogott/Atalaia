@@ -242,7 +242,7 @@ window.atalaiaMessages = {
 	'interface-modo-barra': 'Barra de ações',
 	'interface-modo-icones': 'Ícones (Atalaia e Ronda)',
 	'interface-modo-ronda': 'Barra do Ronda',
-	'interface-sem-ronda': 'Para usar a barra do Ronda aqui, instale o Ronda (versão 0.15.0 ou mais nova).',
+	'interface-sem-ronda': 'Para usar a barra do Ronda aqui, instale o Ronda (versão 0.16.0 ou mais nova).',
 	'interface-rotulos': 'Mostrar o nome de cada ação junto do ícone',
 	'interface-personalizar-dica': 'Marque as ações que aparecem na barra, mude a ordem com as setas e clique no campo da tecla para escolher um atalho (Backspace apaga).',
 	'interface-mostrar': 'Mostrar',

@@ -114,7 +114,7 @@ O Atalaia e o [[Usuário:Little Sunshine/Ronda|Ronda]] funcionam sozinhos, mas s
 * '''Sessão e estatísticas''': o que você reverte ou avisa pelos botões do Ronda, na tela do Atalaia, também entra no bloco Sessão, nos totais do rodapé e na sugestão de proteção. O Reverter do Ronda também pede confirmação antes de reverter contas de confiança.
 * '''Avisos reconhecidos''': as duas ferramentas usam os mesmos resumos e a mesma marca oculta, então cada uma sabe o nível dos avisos deixados pela outra.
 
-A barra do Ronda dentro do Atalaia precisa do Ronda 0.15.0 ou mais novo.
+A barra do Ronda dentro do Atalaia precisa do Ronda 0.16.0 ou mais novo.
 
 == Preferências ==
 Ficam salvas na sua conta e valem em qualquer navegador:

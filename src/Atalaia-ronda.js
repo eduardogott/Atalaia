@@ -13,7 +13,7 @@
  *   faixa logo abaixo da barra (registrado pelo carregador, que só baixa o resto
  *   do Atalaia no primeiro clique).
  *
- * Do lado do Ronda, a integração usa (desde a versão 0.15.0):
+ * Do lado do Ronda, a integração usa (desde a versão 0.16.0):
  *   ronda.mountToolbar( $container, ctx ) — monta a barra num contêiner, para um contexto;
  *   ronda.contextFor( { page, ns, oldId, newId, user } ) — contexto de um diff;
  *   ronda.useContext( ctx ) — troca o contexto usado pelos módulos;
@@ -36,7 +36,7 @@ function ativo() {
 	return !!R() && !!R().modules && atalaia.config.ronda.usar !== false && !( atalaia.demo && atalaia.demo.ativo );
 }
 
-/** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.15.0 ou mais novo) */
+/** Dá para montar a barra do Ronda dentro do Atalaia (Ronda 0.16.0 ou mais novo) */
 function barraDisponivel() {
 	return ativo() && typeof R().mountToolbar === 'function';
 }
@@ -224,7 +224,7 @@ atalaia.ronda = {
 };
 
 /**
- * O que o Ronda gravou (hook ronda.saved, Ronda 0.15.0): reversões da página em análise
+ * O que o Ronda gravou (hook ronda.saved, Ronda 0.16.0): reversões da página em análise
  * e edições na discussão do usuário dela contam na sessão, nas estatísticas e na
  * sugestão de proteção, como as feitas pelos ícones do Atalaia. Não muda de edição:
  * o Ronda pode seguir com o Avisar depois de reverter.

@@ -64,7 +64,7 @@ jobs:
 
       # Código do Ronda (LittSun/Ronda) para os testes de integração com o Ronda real.
       # Enquanto a integração não estiver no main de lá, usa o ramo do pull request
-      # (no fork eduardogott/Ronda). Sem a API de integração (Ronda < 0.15.0), esses
+      # (no fork eduardogott/Ronda). Sem a API de integração (Ronda < 0.16.0), esses
       # testes são pulados.
       - name: Baixar o Ronda
         run: |

@@ -1128,7 +1128,7 @@ App.prototype.modoRonda = function () {
 	return cfg().barra.modo === 'ronda' && this.rondaNaTela();
 };
 
-/** A barra do Ronda pode ser montada aqui (tela cheia, Ronda 0.15.0 ou mais novo) */
+/** A barra do Ronda pode ser montada aqui (tela cheia, Ronda 0.16.0 ou mais novo) */
 App.prototype.rondaNaTela = function () {
 	return comRonda( this.modo ) && atalaia.ronda.barraDisponivel();
 };
