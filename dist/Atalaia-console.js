@@ -76,7 +76,8 @@ window.atalaiaMessages = {
 	'fila-motivo-bloqueio-global': 'bloqueio global',
 	'fila-motivo-outras-wikis': 'bloqueado em {{PLURAL:$1|outra wiki|$1 outras wikis}}',
 	'fila-motivo-bloqueado': 'bloqueado agora',
-	'fila-motivo-bloqueios': '{{PLURAL:$1|já foi bloqueado|$1 bloqueios anteriores}}',
+	'fila-motivo-bloqueio-anterior': 'bloqueado há $1 {{PLURAL:$1|dia|dias}}',
+	'fila-motivo-bloqueio-anterior-hoje': 'bloqueado hoje (já encerrado)',
 	'fila-motivo-revertidas': '$1% das últimas edições revertidas',
 	'fila-motivo-filtros': '$1 {{PLURAL:$1|registro|registros}} no filtro de abusos (30 dias)',
 
@@ -459,7 +460,7 @@ window.atalaiaMessages = {
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.2',
+		version: '0.1.3',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -519,7 +520,15 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				nova: 5,                // criação de página
 				// Do histórico do usuário (bloco Usuário, carregado ao abrir uma edição dele)
 				bloqueado: 40,          // bloqueado agora (bloqueio parcial, por exemplo)
-				bloqueio: 10,           // por bloqueio anterior (até 3)
+				// Por bloqueio anterior, conforme a idade (até 3, os que valem mais): com menos de
+				// `dias` dias, soma `pontos`. Mais antigos que a última faixa (1 ano) não somam.
+				// O bloqueio em vigor não entra aqui (vale o "bloqueado" acima)
+				bloqueiosAnteriores: [
+					{ dias: 7, pontos: 40 },
+					{ dias: 30, pontos: 25 },
+					{ dias: 90, pontos: 15 },
+					{ dias: 365, pontos: 10 }
+				],
 				revertidas: 40,         // × fração das últimas 50 edições que foram revertidas (a partir de 20%)
 				filtro: 3,              // por registro no filtro de abusos nos últimos 30 dias (até 5)
 				global: 40,             // conta travada globalmente ou bloqueio global
@@ -1528,7 +1537,7 @@ function pct( p ) {
  * @param {Object} [perfil] Histórico do usuário (atalaia.perfis): { bloqueios, bloqueado, revertidas, filtros }
  * @return {Object} { pontos, motivos: [ texto ], detalhes: [ { texto, pontos } ] }
  */
-function pontuar( item, info, pesos, nivel, novato, perfil ) {
+function pontuar( item, info, pesos, nivel, novato, perfil, agora ) {
 	var p = 0,
 		motivos = [],
 		detalhes = [],
@@ -1566,9 +1575,9 @@ function pontuar( item, info, pesos, nivel, novato, perfil ) {
 		if ( perfil.bloqueado ) {
 			soma( pesos.bloqueado || 0, atalaia.msg( 'fila-motivo-bloqueado' ), true );
 		}
-		if ( perfil.bloqueios ) {
-			soma( Math.min( perfil.bloqueios, 3 ) * ( pesos.bloqueio || 0 ), atalaia.msg( 'fila-motivo-bloqueios', perfil.bloqueios ), true );
-		}
+		pontosBloqueios( perfil.datasBloqueios || [], pesos.bloqueiosAnteriores || [], agora || Date.now() ).forEach( function ( b ) {
+			soma( b.pontos, b.dias ? atalaia.msg( 'fila-motivo-bloqueio-anterior', b.dias ) : atalaia.msg( 'fila-motivo-bloqueio-anterior-hoje' ), true );
+		} );
 		if ( perfil.revertidas >= 0.2 ) {
 			soma( perfil.revertidas * ( pesos.revertidas || 0 ), atalaia.msg( 'fila-motivo-revertidas', pct( perfil.revertidas ) ), true );
 		}
@@ -1596,6 +1605,33 @@ function pontuar( item, info, pesos, nivel, novato, perfil ) {
 	} );
 
 	return { pontos: Math.max( 0, Math.round( p ) ), motivos: motivos, detalhes: detalhes };
+}
+
+/**
+ * Pontos de cada bloqueio anterior pela idade: a primeira faixa (em ordem crescente de
+ * dias) em que ele cabe. Só os 3 que valem mais; os que não somam nada ficam fora.
+ * @param {number[]} datas ms
+ * @param {Object[]} faixas [ { dias, pontos } ]
+ * @param {number} agora ms
+ * @return {Object[]} [ { dias, pontos } ], do que vale mais para o que vale menos
+ */
+function pontosBloqueios( datas, faixas, agora ) {
+	var ordem = faixas.slice().sort( function ( a, b ) {
+		return a.dias - b.dias;
+	} );
+
+	return datas.map( function ( t ) {
+		var dias = Math.max( 0, Math.floor( ( agora - t ) / 864e5 ) ),
+			f = ordem.filter( function ( x ) {
+				return ( agora - t ) < x.dias * 864e5;
+			} )[ 0 ];
+
+		return { dias: dias, pontos: f ? f.pontos : 0 };
+	} ).filter( function ( b ) {
+		return b.pontos > 0;
+	} ).sort( function ( a, b ) {
+		return b.pontos - a.pontos || a.dias - b.dias;
+	} ).slice( 0, 3 );
 }
 
 /** Lista de textos (vírgulas, quebras de linha ou |) normalizada, em minúsculas */
@@ -2082,6 +2118,7 @@ Consulta.prototype.buscar = function () {
 atalaia.fila = {
 	parametros: parametros,
 	normalizar: normalizar,
+	pontosBloqueios: pontosBloqueios,
 	pontuar: pontuar,
 	passa: passa,
 	conferir: conferir,
@@ -2391,6 +2428,14 @@ function calcularPerfil( d, agora ) {
 		bloqueado: !!atual,
 		bloqueioAtual: atual,
 		bloqueios: bloqueiosFeitos.length,
+		// Datas (ms) dos bloqueios anteriores, para a pontuação pela idade; o em vigor fica fora
+		datasBloqueios: bloqueiosFeitos.filter( function ( e ) {
+			return !atual || e.timestamp !== atual.timestamp;
+		} ).map( function ( e ) {
+			return Date.parse( e.timestamp );
+		} ).filter( function ( t ) {
+			return !isNaN( t );
+		} ),
 		ultimoBloqueio: bloqueiosFeitos[ 0 ] || null,
 		registroBloqueios: log.slice( 0, 5 ),
 		revertidas: contribs.length >= 5 ? revertidas / contribs.length : 0,

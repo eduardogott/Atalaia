@@ -1,6 +1,6 @@
 # Atalaia
 
-Versão **0.1.2** — veja o [histórico de versões](CHANGELOG.md).
+Versão **0.1.3** — veja o [histórico de versões](CHANGELOG.md).
 
 Patrulha de **mudanças recentes em tempo real** para a **Wikipédia em português**, no estilo do [Huggle](https://www.mediawiki.org/wiki/Huggle) e do [RTRC](https://meta.wikimedia.org/wiki/User:Krinkle/Tools/Real-Time_Recent_Changes). Filas ao vivo, em abas e com filtros próprios, ordenadas pela pontuação de cada edição (ORES, idade da conta, avisos e bloqueios anteriores, edições revertidas, filtro de abusos, etiquetas), com o diff, uma barra de ações em ícones (reverter e avisar com os avisos de WP:AU, avisar no nível sugerido, notificar ou bloquear, boa edição, patrulhar, agradecer, ignorar), teclas de atalho e blocos à direita, como os do Huggle: usuário, pontuação, página, contribuições e a sessão, com desfazer.
 

@@ -139,7 +139,7 @@ function pct( p ) {
  * @param {Object} [perfil] Histórico do usuário (atalaia.perfis): { bloqueios, bloqueado, revertidas, filtros }
  * @return {Object} { pontos, motivos: [ texto ], detalhes: [ { texto, pontos } ] }
  */
-function pontuar( item, info, pesos, nivel, novato, perfil ) {
+function pontuar( item, info, pesos, nivel, novato, perfil, agora ) {
 	var p = 0,
 		motivos = [],
 		detalhes = [],
@@ -177,9 +177,9 @@ function pontuar( item, info, pesos, nivel, novato, perfil ) {
 		if ( perfil.bloqueado ) {
 			soma( pesos.bloqueado || 0, atalaia.msg( 'fila-motivo-bloqueado' ), true );
 		}
-		if ( perfil.bloqueios ) {
-			soma( Math.min( perfil.bloqueios, 3 ) * ( pesos.bloqueio || 0 ), atalaia.msg( 'fila-motivo-bloqueios', perfil.bloqueios ), true );
-		}
+		pontosBloqueios( perfil.datasBloqueios || [], pesos.bloqueiosAnteriores || [], agora || Date.now() ).forEach( function ( b ) {
+			soma( b.pontos, b.dias ? atalaia.msg( 'fila-motivo-bloqueio-anterior', b.dias ) : atalaia.msg( 'fila-motivo-bloqueio-anterior-hoje' ), true );
+		} );
 		if ( perfil.revertidas >= 0.2 ) {
 			soma( perfil.revertidas * ( pesos.revertidas || 0 ), atalaia.msg( 'fila-motivo-revertidas', pct( perfil.revertidas ) ), true );
 		}
@@ -207,6 +207,33 @@ function pontuar( item, info, pesos, nivel, novato, perfil ) {
 	} );
 
 	return { pontos: Math.max( 0, Math.round( p ) ), motivos: motivos, detalhes: detalhes };
+}
+
+/**
+ * Pontos de cada bloqueio anterior pela idade: a primeira faixa (em ordem crescente de
+ * dias) em que ele cabe. Só os 3 que valem mais; os que não somam nada ficam fora.
+ * @param {number[]} datas ms
+ * @param {Object[]} faixas [ { dias, pontos } ]
+ * @param {number} agora ms
+ * @return {Object[]} [ { dias, pontos } ], do que vale mais para o que vale menos
+ */
+function pontosBloqueios( datas, faixas, agora ) {
+	var ordem = faixas.slice().sort( function ( a, b ) {
+		return a.dias - b.dias;
+	} );
+
+	return datas.map( function ( t ) {
+		var dias = Math.max( 0, Math.floor( ( agora - t ) / 864e5 ) ),
+			f = ordem.filter( function ( x ) {
+				return ( agora - t ) < x.dias * 864e5;
+			} )[ 0 ];
+
+		return { dias: dias, pontos: f ? f.pontos : 0 };
+	} ).filter( function ( b ) {
+		return b.pontos > 0;
+	} ).sort( function ( a, b ) {
+		return b.pontos - a.pontos || a.dias - b.dias;
+	} ).slice( 0, 3 );
 }
 
 /** Lista de textos (vírgulas, quebras de linha ou |) normalizada, em minúsculas */
@@ -693,6 +720,7 @@ Consulta.prototype.buscar = function () {
 atalaia.fila = {
 	parametros: parametros,
 	normalizar: normalizar,
+	pontosBloqueios: pontosBloqueios,
 	pontuar: pontuar,
 	passa: passa,
 	conferir: conferir,

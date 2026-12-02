@@ -206,7 +206,7 @@ test( 'blocos: usuário (bloqueios, revertidas, filtros, avisos) entra na pontua
 	const amb = criar( {
 		pagina: APP, rc: [ rc() ],
 		perfis: { '200.1.2.3': {
-			logevents: [ { type: 'block', action: 'block', timestamp: '2026-10-01T00:00:00Z', params: { duration: '31 hours' } } ],
+			logevents: [ { type: 'block', action: 'block', timestamp: new Date( Date.now() - 20.5 * 864e5 ).toISOString(), params: { duration: '31 hours' } } ],
 			usercontribs: [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ].map( ( n ) => ( { revid: n, title: 'P' + n, timestamp: '2026-11-20T00:00:00Z',
 				tags: n <= 6 ? [ 'mw-reverted' ] : [] } ) ),
 			abuselog: [ { timestamp: new Date().toISOString() }, { timestamp: new Date().toISOString() } ]
@@ -222,10 +222,10 @@ test( 'blocos: usuário (bloqueios, revertidas, filtros, avisos) entra na pontua
 	assert.match( usuario, /6 de 10 \(60%\)/ );
 	assert.match( usuario, /último em/ );
 	assert.match( usuario, /Vandalismo/ );
-	// Pontuação: bloqueio anterior (10), 60% revertidas (24) e 2 filtros (6) somam ao resto
+	// Pontuação: bloqueio anterior há 20 dias (25), 60% revertidas (24) e 2 filtros (6) somam ao resto
 	const det = amb.A.app.atual.detalhes.map( ( d ) => d.texto + '=' + d.pontos ).join( ' | ' );
 
-	assert.match( det, /já foi bloqueado=10/ );
+	assert.match( det, /bloqueado há 20 dias=25/ );
 	assert.match( det, /60% das últimas edições revertidas=24/ );
 	assert.match( det, /2 registros no filtro de abusos \(30 dias\)=6/ );
 	assert.match( $( '.atalaia-bloco[data-id=pontuacao]' ).text(), /Total/ );

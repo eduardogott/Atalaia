@@ -292,6 +292,14 @@ function calcularPerfil( d, agora ) {
 		bloqueado: !!atual,
 		bloqueioAtual: atual,
 		bloqueios: bloqueiosFeitos.length,
+		// Datas (ms) dos bloqueios anteriores, para a pontuação pela idade; o em vigor fica fora
+		datasBloqueios: bloqueiosFeitos.filter( function ( e ) {
+			return !atual || e.timestamp !== atual.timestamp;
+		} ).map( function ( e ) {
+			return Date.parse( e.timestamp );
+		} ).filter( function ( t ) {
+			return !isNaN( t );
+		} ),
 		ultimoBloqueio: bloqueiosFeitos[ 0 ] || null,
 		registroBloqueios: log.slice( 0, 5 ),
 		revertidas: contribs.length >= 5 ? revertidas / contribs.length : 0,

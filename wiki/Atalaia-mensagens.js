@@ -62,7 +62,8 @@ window.atalaiaMessages = {
 	'fila-motivo-bloqueio-global': 'bloqueio global',
 	'fila-motivo-outras-wikis': 'bloqueado em {{PLURAL:$1|outra wiki|$1 outras wikis}}',
 	'fila-motivo-bloqueado': 'bloqueado agora',
-	'fila-motivo-bloqueios': '{{PLURAL:$1|já foi bloqueado|$1 bloqueios anteriores}}',
+	'fila-motivo-bloqueio-anterior': 'bloqueado há $1 {{PLURAL:$1|dia|dias}}',
+	'fila-motivo-bloqueio-anterior-hoje': 'bloqueado hoje (já encerrado)',
 	'fila-motivo-revertidas': '$1% das últimas edições revertidas',
 	'fila-motivo-filtros': '$1 {{PLURAL:$1|registro|registros}} no filtro de abusos (30 dias)',
 

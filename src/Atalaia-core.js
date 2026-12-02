@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.2',
+		version: '0.1.3',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -82,7 +82,15 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				nova: 5,                // criação de página
 				// Do histórico do usuário (bloco Usuário, carregado ao abrir uma edição dele)
 				bloqueado: 40,          // bloqueado agora (bloqueio parcial, por exemplo)
-				bloqueio: 10,           // por bloqueio anterior (até 3)
+				// Por bloqueio anterior, conforme a idade (até 3, os que valem mais): com menos de
+				// `dias` dias, soma `pontos`. Mais antigos que a última faixa (1 ano) não somam.
+				// O bloqueio em vigor não entra aqui (vale o "bloqueado" acima)
+				bloqueiosAnteriores: [
+					{ dias: 7, pontos: 40 },
+					{ dias: 30, pontos: 25 },
+					{ dias: 90, pontos: 15 },
+					{ dias: 365, pontos: 10 }
+				],
 				revertidas: 40,         // × fração das últimas 50 edições que foram revertidas (a partir de 20%)
 				filtro: 3,              // por registro no filtro de abusos nos últimos 30 dias (até 5)
 				global: 40,             // conta travada globalmente ou bloqueio global

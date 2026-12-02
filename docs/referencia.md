@@ -44,7 +44,7 @@ A consulta (`atalaia.fila.parametros`) pede só o que veio desde a anterior, com
 | Conta com até `fila.novato` edições (50) | + 10 |
 | Nível do último aviso recebido | + 15 por nível |
 | Bloqueado agora | + 40 |
-| Bloqueios anteriores | + 10 cada (até 3) |
+| Bloqueios anteriores, pela idade (`bloqueiosAnteriores`): menos de 7 dias +40, de 7 a 30 dias +25, de 30 a 90 dias +15, de 90 dias a 1 ano +10, mais de 1 ano 0. Contam os 3 que valem mais; o bloqueio em vigor fica fora (vale o "bloqueado agora") | até + 120 |
 | Fração das últimas 50 edições revertidas (a partir de 20%) | × 40 |
 | Registros no filtro de abusos nos últimos 30 dias | + 3 cada (até 5) |
 | Conta travada globalmente ou bloqueio global | + 40 |
@@ -163,7 +163,8 @@ window.atalaiaConfig = {
 	filas: [ { id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], naoPatrulhadas: true, … } ],
 	filaAtiva: 'recentes',
 	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, aviso: 15, remocao: 15, nova: 5,
-		bloqueado: 40, bloqueio: 10, revertidas: 40, filtro: 3, etiquetas: { 'mw-blank': 40 } },
+		bloqueado: 40, bloqueiosAnteriores: [ { dias: 7, pontos: 40 }, { dias: 30, pontos: 25 }, { dias: 90, pontos: 15 }, { dias: 365, pontos: 10 } ],
+		revertidas: 40, filtro: 3, etiquetas: { 'mw-blank': 40 } },
 	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…', warnSummary: '…',
 		confirmarGrupos: [ 'autoreviewer', 'rollbacker', 'sysop' ], confirmarGruposAdmin: [ 'sysop' ] },
 	protecao: { reversoes: 3, horas: 24, pedidos: 'Wikipédia:Pedidos/Proteção' },

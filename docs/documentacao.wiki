@@ -43,7 +43,7 @@ De fábrica há quatro filas: '''Mudanças recentes''', '''Novatos''', '''Págin
 * '''Ordem''': pontuação mínima e ordem (mais suspeitas ou mais recentes primeiro).
 
 === Pontuação ===
-A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é uma conta nova, os avisos que ele já recebeu, se está ou já foi bloqueado, quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
+A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é uma conta nova, os avisos que ele já recebeu, se está ou já foi bloqueado (bloqueios recentes pesam mais: menos de uma semana +40, até um mês +25, até três meses +15, até um ano +10; mais antigos não contam), quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
 
 === Ações e teclas ===
 {| class="wikitable"

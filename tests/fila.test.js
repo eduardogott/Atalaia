@@ -153,3 +153,29 @@ test( 'fila: ordem por pontuação ou por horário, com limite', () => {
 	assert.deepStrictEqual( json( fila.itens.map( ( i ) => i.pagina ) ), [ 'D', 'C', 'B' ] );
 	assert.strictEqual( fila.removerUsuario( '200.1.2.3' ), 3 );
 } );
+
+test( 'bloqueios anteriores pesam mais quanto mais recentes (até 3; mais de 1 ano não soma)', () => {
+	const amb = criar();
+	const F = amb.A.fila;
+	const faixas = amb.A.config.pontuacao.bloqueiosAnteriores;
+	const agora = Date.parse( '2026-12-02T12:00:00Z' );
+	const dia = 864e5;
+	const pts = ( dias ) => JSON.parse( JSON.stringify( F.pontosBloqueios( dias.map( ( d ) => agora - d * dia ), faixas, agora ) ) );
+
+	assert.deepStrictEqual( pts( [ 2 ] ), [ { dias: 2, pontos: 40 } ] );
+	assert.deepStrictEqual( pts( [ 7 ] ), [ { dias: 7, pontos: 25 } ] );
+	assert.deepStrictEqual( pts( [ 29 ] ), [ { dias: 29, pontos: 25 } ] );
+	assert.deepStrictEqual( pts( [ 31 ] ), [ { dias: 31, pontos: 15 } ] );
+	assert.deepStrictEqual( pts( [ 200 ] ), [ { dias: 200, pontos: 10 } ] );
+	assert.deepStrictEqual( pts( [ 400 ] ), [] );
+	// Só os 3 que valem mais
+	assert.deepStrictEqual( pts( [ 400, 200, 60, 10, 1 ] ).map( ( b ) => b.pontos ), [ 40, 25, 15 ] );
+
+	// Na pontuação: uma linha por bloqueio
+	const it = F.normalizar( rc( { user: 'Fulano', anon: false } ) );
+	const r = F.pontuar( it, { editcount: 500 }, amb.A.config.pontuacao, 0, 50, { datasBloqueios: [ agora - 3 * dia, agora - 100 * dia ] }, agora );
+	const det = r.detalhes.map( ( d ) => d.texto + '=' + d.pontos ).join( ' | ' );
+
+	assert.match( det, /bloqueado há 3 dias=40/ );
+	assert.match( det, /bloqueado há 100 dias=10/ );
+} );

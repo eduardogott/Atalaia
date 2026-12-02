@@ -1,6 +1,6 @@
 {
 	"name": "atalaia",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"private": true,
 	"description": "Atalaia: patrulha de mudanças recentes em tempo real (no estilo do Huggle e do RTRC) para a Wikipédia em português, integrada ao Ronda",
 	"license": "MIT",

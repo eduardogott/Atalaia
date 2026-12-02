@@ -3,6 +3,9 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.3 — 02/12/2026
+- **Bloqueios anteriores pesam pela idade**: menos de 7 dias +40, de 7 a 30 dias +25, de 30 a 90 dias +15, de 90 dias a 1 ano +10, mais de 1 ano 0 (antes, +10 cada). Contam os 3 que valem mais, um por linha no bloco Pontuação ("bloqueado há 20 dias"). O bloqueio em vigor não conta de novo como anterior (`pontuacao.bloqueiosAnteriores`).
+
 ## 0.1.2 — 02/12/2026
 - **Sem IPs nem contas temporárias** nas filas de fábrica e nos filtros: a pt.wikipedia não tem mais edições de IPs, e as contas temporárias não editam páginas. A fila "IPs e novatos" virou **Novatos**, e o filtro "De quem" ficou com "todos" ou "só contas novas" (filas salvas com os filtros antigos passam a valer como "todos"). A demonstração usa contas novas no lugar de IPs.
 - **Confirmação ao reverter contas de confiança**: autorrevisores, reversores e administradores. Para administradores, só ao reverter outro administrador (`revert.confirmarGrupos`, `revert.confirmarGruposAdmin`).

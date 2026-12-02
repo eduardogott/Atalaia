@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.2',
+		version: '0.1.3',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -64,7 +64,12 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				remocao: 15,
 				nova: 5,
 				bloqueado: 40,
-				bloqueio: 10,
+				bloqueiosAnteriores: [
+					{ dias: 7, pontos: 40 },
+					{ dias: 30, pontos: 25 },
+					{ dias: 90, pontos: 15 },
+					{ dias: 365, pontos: 10 }
+				],
 				revertidas: 40,
 				filtro: 3,
 				global: 40,
