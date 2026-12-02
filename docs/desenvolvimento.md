@@ -14,7 +14,7 @@ Como o repositório está organizado e como gerar, testar e publicar o Atalaia. 
 | `src/Atalaia-fila.js` | Consulta às mudanças recentes, normalização, pontuação, filtros e a fila |
 | `src/Atalaia-acoes.js` | Reverter, avisar (com o nível sugerido), notificar vandalismo, patrulhar, agradecer, ignorar e navegar; os diálogos dessas ações |
 | `src/Atalaia-interface.js` | A tela (cheia ou em faixa): filas em abas e o editor de filas, ficha da edição, barra de ações, diff, teclado, "Personalizar a barra" e preferências |
-| `src/Atalaia-blocos.js` | Os blocos da direita (Usuário, Pontuação, Página, Contribuições, Sessão) e o arranjo deles |
+| `src/Atalaia-blocos.js` | Os blocos das colunas laterais (Fila, Usuário, Pontuação, Página, Contribuições, Sessão) e o arranjo deles |
 | `src/Atalaia-demo.js` | Modo de demonstração: wiki de mentira em memória (edições de exemplo, usuários com histórico, diff por linhas) |
 | `src/Atalaia-ronda.js` | Integração com o Ronda (só age quando ele está instalado) |
 | `src/Atalaia.css` | Estilo, com as variáveis de cor do Codex (modo escuro) |
@@ -47,7 +47,7 @@ Precisa do [Node.js](https://nodejs.org/) 18 ou mais novo: `npm install`.
 | `tests/acoes.test.js` | Plano de reversão, nível de aviso (marcas do Ronda e resumos), texto do aviso igual ao do Ronda, pedido de notificação, rollback × desfazer, reverter e avisar no nível seguinte, notificar depois do terceiro aviso, simulação, preferências |
 | `tests/interface.test.js` | Tela só na página certa, fila e diff, navegação, atalhos, ignorar, "Personalizar a barra", aviso de edição desatualizada, preferências |
 | `tests/ronda.test.js` | Sem o Ronda; com um Ronda falso (ícones, modo "barra do Ronda", Avisar do Ronda, botão no carregador, faixa); com o código real do Ronda, se ele estiver em `../ronda/src` ou em `RONDA_SRC` |
-| `tests/recursos.test.js` | Conferência ao abrir e edições compactadas, filtros finos, "Reverter e avisar" com WP:AU e boas-vindas, sugestão de bloqueio e bloqueio (também com os limites de reversor), boa edição, várias filas e o editor, blocos (perfil na pontuação, sessão com desfazer, fechar, reabrir e reordenar) |
+| `tests/recursos.test.js` | Conferência ao abrir e edições compactadas, filtros finos, "Reverter e avisar" com WP:AU e boas-vindas, sugestão de bloqueio e bloqueio (também com os limites de reversor), boa edição, várias filas e o editor, blocos (perfil na pontuação, sessão com desfazer, fechar, reabrir, reordenar e trocar de coluna, inclusive a Fila) |
 | `tests/er-demo.test.js` | Regras de ER por domínio, marca e aviso ao criador, página já marcada; bloqueios em outras wikis no bloco Usuário e na pontuação; modo de demonstração (sem rede, ações gravando nele, nível de aviso subindo) |
 | `tests/desktop.test.js` | Script injetado pelo aplicativo de desktop |
 

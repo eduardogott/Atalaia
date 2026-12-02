@@ -3,6 +3,13 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.1 — 02/12/2026
+- **Blocos dos dois lados**: qualquer bloco pode ir para a coluna da esquerda ou da direita (arrastando o título ou pela seta do cabeçalho), e a **Fila virou um bloco** (começa à esquerda, não fecha). A coluna sem blocos some e, ao arrastar, vira uma área para soltar; as duas colunas mudam de largura.
+- **Fila ao vivo**: consulta a cada **15 segundos** por padrão (ajustável nas Preferências), também com uma edição aberta. A ordem padrão passou a ser **por horário**, com as novas no topo e destacadas por alguns segundos (`fila.ordem`; cada fila ainda pode ordenar pela pontuação). A lista não volta ao topo sozinha se você a rolou.
+- O atalho de pausar a fila passou de Espaço para **Z** (o Espaço rolava a página e pausava a fila sem querer). Atalhos não disparam com um menu aberto.
+- **Diálogos cabem na tela**, também com zoom no navegador: o conteúdo rola e os botões ficam à vista (editor de fila, Preferências, Personalizar e os demais).
+- **Sem ligaduras**: nenhum caractere é juntado pela fonte, então `==` (nível de seção), `->`, `!=` e afins aparecem como digitados.
+
 ## 0.1.0 — 01/12/2026
 Primeira versão.
 - **Tela própria** em [Especial:Página em branco/Atalaia](https://pt.wikipedia.org/wiki/Especial:Página_em_branco/Atalaia), que ocupa a janela inteira, como um aplicativo: a fila à esquerda (duas linhas por edição, com uma faixa de cor pelo risco) e, à direita, a ficha da edição com pílulas (bytes, ORES, risco, nível de aviso), a barra de ícones e o diff, lado a lado ou unificado. Rodapé com os totais da sessão. Visual próprio, claro ou escuro (automático, como na wiki, ou escolhido no botão de tema), também nos diálogos.
@@ -17,7 +24,7 @@ Primeira versão.
 - **Boa edição** (tecla A): patrulha e agradece; opcionalmente, dá boas-vindas a contas novas.
 - **Blocos à direita**, como os painéis do Huggle, que abrem, fecham, recolhem, mudam de altura, de ordem e de largura: **Usuário** (bloqueios atuais e anteriores, edições revertidas, filtro de abusos, avisos recentes, que também entram na pontuação), **Pontuação** (cada parcela), **Página** (proteção e últimas edições), **Contribuições** e **Sessão** (o que você fez, com desfazer).
 - **Ações**: reverter vandalismo e avisar (com a reversão rápida, para quem tem o direito), reverter, reverter de boa-fé (com motivo), avisar (com o nível sugerido), notificar vandalismo, marcar como patrulhada, agradecer, ignorar o usuário (lista branca), anterior/próxima e atalhos para a página, o histórico e as contribuições.
-- **Barra personalizável**: escolha quais ícones aparecem, a ordem, se mostram o nome e as teclas de atalho (Q, R, G, W, V, P, T, I, ← e → por padrão; Espaço pausa a fila).
+- **Barra personalizável**: escolha quais ícones aparecem, a ordem, se mostram o nome e as teclas de atalho (Q, R, G, W, V, P, T, I, ← e → por padrão; Z pausa a fila).
 - **Avisos compatíveis com o Ronda**: os mesmos resumos e a mesma marca oculta; o nível de um aviso deixado por uma ferramenta é reconhecido pela outra.
 - **Integração com o Ronda**: com o Ronda instalado, os módulos dele viram ícones na barra do Atalaia; a barra pode ser a do próprio Ronda; o Avisar do Ronda pode ser usado no lugar do diálogo do Atalaia; e, nas outras páginas, a barra do Ronda ganha o botão **Atalaia**, que abre a fila numa faixa logo abaixo dela.
 - **Preferências** salvas na conta, **modo de simulação** e notificação do sistema para edições muito suspeitas.

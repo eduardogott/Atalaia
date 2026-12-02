@@ -605,7 +605,7 @@ Consulta.prototype.pausar = function ( valor ) {
 
 Consulta.prototype.agendar = function () {
 	var self = this,
-		espera = Math.max( 3, Number( atalaia.config.fila.intervalo ) || 8 ) * 1000 *
+		espera = Math.max( 3, Number( atalaia.config.fila.intervalo ) || 15 ) * 1000 *
 			( this.falhas ? Math.min( Math.pow( 2, this.falhas ), 8 ) : 1 ) *
 			( this.opts.fator ? this.opts.fator() : 1 );
 

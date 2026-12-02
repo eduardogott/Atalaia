@@ -96,6 +96,14 @@ function definicao( id ) {
 	} )[ 0 ] || null;
 }
 
+function colunaPadrao( id ) {
+	var c = atalaia.catalogo.blocos.filter( function ( b ) {
+		return b.id === id;
+	} )[ 0 ];
+
+	return c && c.coluna ? c.coluna : ( id === 'fila' ? 'esquerda' : 'direita' );
+}
+
 function arranjo() {
 	var salvo = cfg().blocos || atalaia.catalogo.blocos,
 		res = [],
@@ -104,12 +112,20 @@ function arranjo() {
 	salvo.forEach( function ( b ) {
 		if ( definicao( b.id ) && !vistos[ b.id ] ) {
 			vistos[ b.id ] = true;
-			res.push( $.extend( { aberto: true, recolhido: false, altura: null }, b ) );
+			res.push( $.extend( { aberto: true, recolhido: false, altura: null, coluna: colunaPadrao( b.id ) }, b ) );
 		}
 	} );
 	registro.forEach( function ( d ) {
 		if ( !vistos[ d.id ] ) {
-			res.push( { id: d.id, aberto: false, recolhido: false, altura: null } );
+			res.push( { id: d.id, aberto: !!d.fixo, recolhido: false, altura: null, coluna: colunaPadrao( d.id ) } );
+		}
+	} );
+	res.forEach( function ( b ) {
+		if ( definicao( b.id ).fixo ) {
+			b.aberto = true;
+		}
+		if ( b.coluna !== 'esquerda' && b.coluna !== 'direita' ) {
+			b.coluna = colunaPadrao( b.id );
 		}
 	} );
 	return res;
@@ -119,7 +135,7 @@ function salvarArranjo( lista ) {
 	cfg().blocos = lista;
 	clearTimeout( salvarDepois );
 	salvarDepois = setTimeout( function () {
-		atalaia.salvarPreferencias( { blocos: lista, blocosLargura: cfg().blocosLargura } );
+		atalaia.salvarPreferencias( { blocos: lista, blocosLargura: cfg().blocosLargura, blocosLarguraEsquerda: cfg().blocosLarguraEsquerda } );
 	}, 600 );
 }
 
@@ -130,13 +146,15 @@ function lerArranjo( app ) {
 	arranjo().forEach( function ( b ) {
 		antigo[ b.id ] = b;
 	} );
-	app.$blocos.children( '.atalaia-bloco' ).each( function () {
-		var id = this.getAttribute( 'data-id' ),
-			b = $.extend( {}, antigo[ id ] );
+	[ 'esquerda', 'direita' ].forEach( function ( lado ) {
+		app.$colunas[ lado ].children( '.atalaia-bloco' ).each( function () {
+			var id = this.getAttribute( 'data-id' ),
+				b = $.extend( {}, antigo[ id ], { coluna: lado } );
 
-		b.altura = this.style.flexBasis && this.style.flexGrow === '0' ? Math.round( parseFloat( this.style.flexBasis ) ) : null;
-		lista.push( b );
-		delete antigo[ id ];
+			b.altura = this.style.flexBasis && this.style.flexGrow === '0' ? Math.round( parseFloat( this.style.flexBasis ) ) : null;
+			lista.push( b );
+			delete antigo[ id ];
+		} );
 	} );
 	Object.keys( antigo ).forEach( function ( id ) {
 		lista.push( antigo[ id ] );
@@ -144,22 +162,34 @@ function lerArranjo( app ) {
 	salvarArranjo( lista );
 }
 
-function aplicarLargura( app ) {
-	var w = Math.max( 260, Math.min( 680, Number( cfg().blocosLargura ) || 340 ) );
+var LARGURA = {
+	esquerda: { chave: 'blocosLarguraEsquerda', padrao: 300, variavel: '--atalaia-esquerda-largura' },
+	direita: { chave: 'blocosLargura', padrao: 340, variavel: '--atalaia-blocos-largura' }
+};
 
-	app.$root.css( '--atalaia-blocos-largura', w + 'px' );
+function aplicarLargura( app ) {
+	[ 'esquerda', 'direita' ].forEach( function ( lado ) {
+		var l = LARGURA[ lado ],
+			w = Math.max( 220, Math.min( 680, Number( cfg()[ l.chave ] ) || l.padrao ) );
+
+		app.$root.css( l.variavel, w + 'px' );
+	} );
 }
 
-function alcaLargura( app ) {
-	var $alca = el( 'div', 'atalaia-blocos-alca' ).attr( { role: 'separator', 'aria-orientation': 'vertical', title: atalaia.msg( 'blocos-largura' ) } );
+function alcaLargura( app, lado ) {
+	var $alca = el( 'div', 'atalaia-blocos-alca atalaia-blocos-alca-' + lado )
+		.attr( { role: 'separator', 'aria-orientation': 'vertical', title: atalaia.msg( 'blocos-largura' ) } );
 
 	$alca.on( 'mousedown', function ( e ) {
 		var x0 = e.clientX,
-			w0 = app.$blocos.outerWidth();
+			w0 = app.$colunas[ lado ].outerWidth(),
+			l = LARGURA[ lado ];
 
 		e.preventDefault();
 		$( document ).on( 'mousemove.atalaia-largura', function ( ev ) {
-			cfg().blocosLargura = Math.round( Math.max( 260, Math.min( 680, w0 + ( x0 - ev.clientX ) ) ) );
+			var dx = lado === 'direita' ? x0 - ev.clientX : ev.clientX - x0;
+
+			cfg()[ l.chave ] = Math.round( Math.max( 220, Math.min( 680, w0 + dx ) ) );
 			aplicarLargura( app );
 		} ).on( 'mouseup.atalaia-largura', function () {
 			$( document ).off( '.atalaia-largura' );
@@ -193,9 +223,15 @@ function divisoria( app ) {
 	return $d;
 }
 
+function limparAlvos( app ) {
+	app.$root.find( '.atalaia-bloco' ).removeClass( 'atalaia-alvo-antes atalaia-alvo-depois' );
+	app.$root.find( '.atalaia-coluna' ).removeClass( 'atalaia-coluna-alvo' );
+}
+
 function moldura( app, b ) {
 	var d = definicao( b.id ),
-		$bloco = el( 'section', 'atalaia-bloco' ).attr( 'data-id', b.id ).toggleClass( 'atalaia-bloco-recolhido', !!b.recolhido ),
+		outro = b.coluna === 'esquerda' ? 'direita' : 'esquerda',
+		$bloco = el( 'section', 'atalaia-bloco atalaia-bloco-' + b.id ).attr( 'data-id', b.id ).toggleClass( 'atalaia-bloco-recolhido', !!b.recolhido ),
 		$cab = el( 'header', 'atalaia-bloco-cab' ).attr( 'draggable', 'true' ),
 		$corpo = el( 'div', 'atalaia-bloco-corpo' );
 
@@ -205,11 +241,15 @@ function moldura( app, b ) {
 	$cab.append(
 		el( 'span', 'atalaia-bloco-arrastar' ).attr( 'aria-hidden', 'true' ).append( atalaia.icone( 'arrastar' ) ),
 		el( 'span', 'atalaia-bloco-titulo', atalaia.msg( d.titulo ) ),
+		atalaia.pressionavel( el( 'span', 'atalaia-bloco-botao atalaia-bloco-lado' ).attr( 'title', atalaia.msg( outro === 'esquerda' ? 'blocos-mover-esquerda' : 'blocos-mover-direita' ) )
+			.append( atalaia.icone( outro === 'esquerda' ? 'anterior' : 'proxima' ) ), function () {
+			moverParaColuna( app, b.id, outro );
+		} ),
 		atalaia.pressionavel( el( 'span', 'atalaia-bloco-botao' ).attr( 'title', atalaia.msg( b.recolhido ? 'blocos-expandir' : 'blocos-recolher' ) )
 			.append( atalaia.icone( b.recolhido ? 'expandir' : 'recolher' ) ), function () {
 			alternar( app, b.id, 'recolhido' );
 		} ),
-		atalaia.pressionavel( el( 'span', 'atalaia-bloco-botao' ).attr( 'title', atalaia.msg( 'blocos-fechar' ) )
+		d.fixo ? null : atalaia.pressionavel( el( 'span', 'atalaia-bloco-botao atalaia-bloco-fechar' ).attr( 'title', atalaia.msg( 'blocos-fechar' ) )
 			.append( atalaia.icone( 'fechar' ) ), function () {
 			alternar( app, b.id, 'aberto' );
 		} )
@@ -223,16 +263,19 @@ function moldura( app, b ) {
 			dt.effectAllowed = 'move';
 		}
 		$bloco.addClass( 'atalaia-bloco-arrastando' );
+		app.$root.addClass( 'atalaia-arrastando-bloco' );
 	} ).on( 'dragend', function () {
 		$bloco.removeClass( 'atalaia-bloco-arrastando' );
-		app.$blocos.find( '.atalaia-bloco' ).removeClass( 'atalaia-alvo-antes atalaia-alvo-depois' );
+		app.$root.removeClass( 'atalaia-arrastando-bloco' );
+		limparAlvos( app );
 	} );
 	$bloco.on( 'dragover', function ( e ) {
 		var r = this.getBoundingClientRect(),
 			antes = e.originalEvent.clientY < r.top + r.height / 2;
 
 		e.preventDefault();
-		app.$blocos.find( '.atalaia-bloco' ).removeClass( 'atalaia-alvo-antes atalaia-alvo-depois' );
+		e.stopPropagation();
+		limparAlvos( app );
 		$bloco.addClass( antes ? 'atalaia-alvo-antes' : 'atalaia-alvo-depois' );
 	} ).on( 'drop', function ( e ) {
 		var dt = e.originalEvent && e.originalEvent.dataTransfer,
@@ -240,6 +283,8 @@ function moldura( app, b ) {
 			antes = $bloco.hasClass( 'atalaia-alvo-antes' );
 
 		e.preventDefault();
+		e.stopPropagation();
+		app.$root.removeClass( 'atalaia-arrastando-bloco' );
 		if ( id && id !== b.id ) {
 			mover( app, id, b.id, antes );
 		}
@@ -253,15 +298,38 @@ function mover( app, id, alvo, antes ) {
 		b = lista.filter( function ( x ) {
 			return x.id === id;
 		} )[ 0 ],
+		a = lista.filter( function ( x ) {
+			return x.id === alvo;
+		} )[ 0 ],
 		i;
 
+	if ( !b || !a ) {
+		return;
+	}
 	lista = lista.filter( function ( x ) {
 		return x.id !== id;
 	} );
+	b = $.extend( {}, b, { coluna: a.coluna, altura: b.coluna === a.coluna ? b.altura : null } );
 	i = lista.map( function ( x ) {
 		return x.id;
 	} ).indexOf( alvo );
 	lista.splice( antes ? i : i + 1, 0, b );
+	salvarArranjo( lista );
+	construir( app );
+}
+
+function moverParaColuna( app, id, coluna ) {
+	var lista = arranjo(),
+		b = lista.filter( function ( x ) {
+			return x.id === id;
+		} )[ 0 ];
+
+	if ( !b ) {
+		return;
+	}
+	lista = lista.filter( function ( x ) {
+		return x.id !== id;
+	} ).concat( [ $.extend( {}, b, { coluna: coluna, altura: null, aberto: true } ) ] );
 	salvarArranjo( lista );
 	construir( app );
 }
@@ -282,23 +350,59 @@ function alternar( app, id, chave ) {
 	construir( app );
 }
 
-function construir( app ) {
-	var abertos = arranjo().filter( function ( b ) {
-		return b.aberto;
-	} );
-
-	app.$blocos.empty().append( alcaLargura( app ) );
-	aplicarLargura( app );
-	abertos.forEach( function ( b, i ) {
-		if ( i ) {
-			app.$blocos.append( divisoria( app ) );
+function prepararColuna( app, lado ) {
+	app.$colunas[ lado ].off( '.atalaia-coluna' ).on( 'dragover.atalaia-coluna', function ( e ) {
+		e.preventDefault();
+		limparAlvos( app );
+		$( this ).addClass( 'atalaia-coluna-alvo' );
+	} ).on( 'dragleave.atalaia-coluna', function ( e ) {
+		if ( !$.contains( this, e.relatedTarget ) ) {
+			$( this ).removeClass( 'atalaia-coluna-alvo' );
 		}
-		app.$blocos.append( moldura( app, b ) );
+	} ).on( 'drop.atalaia-coluna', function ( e ) {
+		var dt = e.originalEvent && e.originalEvent.dataTransfer,
+			id = dt && dt.getData( 'text/plain' );
+
+		e.preventDefault();
+		app.$root.removeClass( 'atalaia-arrastando-bloco' );
+		limparAlvos( app );
+		if ( id ) {
+			moverParaColuna( app, id, lado );
+		}
 	} );
-	if ( !abertos.length ) {
-		app.$blocos.append( vazio( atalaia.msg( 'blocos-nenhum' ) ) );
-	}
-	app.$root.toggleClass( 'atalaia-sem-blocos', !abertos.length );
+}
+
+function construir( app ) {
+	var lista = arranjo(),
+		vazias = {};
+
+	registro.forEach( function ( d ) {
+		if ( d.fixo && d.$conteudo ) {
+			d.$conteudo.detach();
+		}
+	} );
+	[ 'esquerda', 'direita' ].forEach( function ( lado ) {
+		var abertos = lista.filter( function ( b ) {
+				return b.aberto && b.coluna === lado;
+			} ),
+			$col = app.$colunas[ lado ];
+
+		$col.empty().append( alcaLargura( app, lado ) );
+		abertos.forEach( function ( b, i ) {
+			if ( i ) {
+				$col.append( divisoria( app ) );
+			}
+			$col.append( moldura( app, b ) );
+		} );
+		if ( !abertos.length ) {
+			$col.append( el( 'div', 'atalaia-coluna-vazia', atalaia.msg( 'blocos-coluna-vazia' ) ) );
+		}
+		vazias[ lado ] = !abertos.length;
+		prepararColuna( app, lado );
+	} );
+	aplicarLargura( app );
+	app.$root.toggleClass( 'atalaia-esquerda-vazia', vazias.esquerda ).toggleClass( 'atalaia-direita-vazia', vazias.direita );
+	app.$root.toggleClass( 'atalaia-sem-blocos', vazias.esquerda && vazias.direita );
 	atualizar( app );
 }
 
@@ -312,6 +416,12 @@ function atualizar( app ) {
 			$corpo = $b.children( '.atalaia-bloco-corpo' );
 
 		if ( !d || $b.hasClass( 'atalaia-bloco-recolhido' ) ) {
+			return;
+		}
+		if ( d.fixo ) {
+			if ( d.$conteudo && !$.contains( $corpo[ 0 ], d.$conteudo[ 0 ] ) ) {
+				$corpo.empty().append( d.$conteudo );
+			}
 			return;
 		}
 		try {
@@ -335,7 +445,7 @@ function menu( app, $botao ) {
 
 	el( 'div', 'atalaia-menu-titulo', atalaia.msg( 'interface-blocos' ) ).appendTo( $menu );
 	arranjo().forEach( function ( b ) {
-		var $c = $( '<input type="checkbox">' ).prop( 'checked', !!b.aberto );
+		var $c = $( '<input type="checkbox">' ).prop( { checked: !!b.aberto, disabled: !!definicao( b.id ).fixo } );
 
 		$( '<label class="atalaia-menu-item"></label>' ).append( $c, el( 'span', '', atalaia.msg( definicao( b.id ).titulo ) ) )
 			.on( 'change', function () {
@@ -345,6 +455,7 @@ function menu( app, $botao ) {
 	$( '<button type="button" class="atalaia-menu-item atalaia-menu-rodape"></button>' ).text( atalaia.msg( 'blocos-restaurar' ) )
 		.on( 'click', function () {
 			cfg().blocosLargura = atalaia.padrao.blocosLargura;
+			cfg().blocosLarguraEsquerda = atalaia.padrao.blocosLarguraEsquerda;
 			salvarArranjo( atalaia.catalogo.blocos.slice() );
 			construir( app );
 			fechar();
@@ -399,6 +510,13 @@ function foraDaqui( p, u ) {
 		.attr( 'href', mw.util.getUrl( 'Special:CentralAuth/' + u ) ).text( atalaia.msg( 'blocos-ver' ) ) );
 	return $v;
 }
+
+registrar( {
+	id: 'fila',
+	titulo: 'blocos-fila',
+	fixo: true,
+	render: function () {}
+} );
 
 registrar( {
 	id: 'usuario',
@@ -661,10 +779,13 @@ mw.hook( 'atalaia.feito' ).add( function ( r ) {
 atalaia.blocos = {
 	registrar: registrar,
 	arranjo: arranjo,
-	montar: function ( $coluna, app ) {
-		app.$blocos = $coluna;
+	montar: function ( $esquerda, $direita, app, $fila ) {
+		app.$colunas = { esquerda: $esquerda, direita: $direita };
+		app.$blocos = $esquerda.add( $direita );
+		definicao( 'fila' ).$conteudo = $fila;
 		construir( app );
 	},
+	moverParaColuna: moverParaColuna,
 	atualizar: atualizar,
 	menu: menu,
 	mover: mover,

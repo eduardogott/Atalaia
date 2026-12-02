@@ -247,6 +247,8 @@ window.atalaiaMessages = {
 	'interface-nova-fila': 'Nova fila',
 	'interface-editar-fila': 'Editar os filtros desta fila',
 	'interface-blocos': 'Blocos',
+	'interface-coluna-esquerda': 'Blocos da esquerda',
+	'interface-coluna-direita': 'Blocos da direita',
 	'interface-demo': 'Demonstração',
 	'interface-demo-sair': 'sair',
 	'interface-demo-dica': 'Wiki de mentira: as edições são exemplos e nada é gravado na Wikipédia',
@@ -288,7 +290,11 @@ window.atalaiaMessages = {
 	'fila-ed-titulo-excluir': 'Título: excluir os que combinam com (expressão regular)',
 
 	/* ---------------- Blocos ---------------- */
+	'blocos-fila': 'Fila',
 	'blocos-usuario': 'Usuário',
+	'blocos-mover-esquerda': 'Mover para a coluna da esquerda',
+	'blocos-mover-direita': 'Mover para a coluna da direita',
+	'blocos-coluna-vazia': 'Arraste um bloco para cá',
 	'blocos-pontuacao': 'Pontuação',
 	'blocos-pagina': 'Página',
 	'blocos-contribuicoes-titulo': 'Contribuições do usuário',

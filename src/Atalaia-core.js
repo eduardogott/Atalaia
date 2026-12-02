@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.0',
+		version: '0.1.1',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -42,7 +42,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			watchlist: 'nochange',
 			// Opções gerais das filas
 			fila: {
-				intervalo: 8,           // segundos entre as consultas (filas em segundo plano: 4×)
+				intervalo: 15,          // segundos entre as consultas (filas em segundo plano: 4×)
+				ordem: 'tempo',         // ordem padrão das filas sem uma: 'tempo' (as novas no topo) ou 'pontuacao'
 				limite: 100,            // edições pedidas por consulta (rclimit)
 				novato: 50,             // contas com até este número de edições contam como novatas
 				maximo: 300,            // tamanho máximo de cada fila; as de menor pontuação saem
@@ -59,9 +60,9 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			 */
 			filas: [
 				{ id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos',
-					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+					naoPatrulhadas: true, novas: true },
 				{ id: 'novatos', nome: 'IPs e novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
-					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+					naoPatrulhadas: true, novas: true },
 				{ id: 'novas', nome: 'Páginas novas', fonte: 'novas', dominios: [ 0 ], usuarios: 'todos',
 					naoPatrulhadas: true, ordem: 'tempo' },
 				{ id: 'vigiadas', nome: 'Páginas vigiadas', fonte: 'vigiadas', dominios: [], usuarios: 'todos',
@@ -129,7 +130,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			},
 			// Blocos à direita da tela: [ { id, aberto, altura } ] na ordem; null = padrão do catálogo
 			blocos: null,
-			blocosLargura: 340,
+			blocosLargura: 340,         // largura da coluna da direita
+			blocosLarguraEsquerda: 300, // largura da coluna da esquerda
 			barra: {
 				modo: 'icones',
 				rotulos: false,         // texto junto dos ícones
@@ -425,11 +427,15 @@ atalaia.pressionavel = function ( $el, fn ) {
 
 /** Diálogo modal (jQuery UI), como o ronda.ui.dialog */
 atalaia.dialogo = function ( opts ) {
-	var largura = opts.width || 520,
+	var id = ++dialogos,
+		largura = opts.width || 520,
 		estreito = $( window ).width() < largura + 32,
 		$dlg = $( '<div class="atalaia-form"></div>' ).append( opts.content );
 
 	$dlg.dialog( {
+		open: function () {
+			ajustarDialogo( $dlg );
+		},
 		title: opts.title,
 		dialogClass: 'atalaia-dialogo' + ( estreito ? ' atalaia-dialogo-estreito' : '' ),
 		modal: true,
@@ -442,14 +448,49 @@ atalaia.dialogo = function ( opts ) {
 			}
 		} ],
 		close: function () {
+			$( window ).off( 'resize.atalaiaDlg' + id );
 			if ( opts.close ) {
 				opts.close();
 			}
 			$dlg.dialog( 'destroy' ).remove();
 		}
 	} );
+	// Com zoom ou janela pequena, o diálogo segue cabendo: o conteúdo rola
+	$( window ).on( 'resize.atalaiaDlg' + id, function () {
+		ajustarDialogo( $dlg );
+	} );
 	return $dlg;
 };
+
+var dialogos = 0;
+
+/**
+ * Faz o diálogo caber na janela: limita a altura do conteúdo (que passa a rolar) ao
+ * que sobra da janela tirando o título e os botões, e o reposiciona. O maxHeight do
+ * jQuery UI 1.9 só vale ao redimensionar com o mouse, por isso o ajuste é feito aqui.
+ */
+function ajustarDialogo( $dlg ) {
+	var $ui = $dlg.closest( '.ui-dialog' ),
+		janela = window.innerHeight || $( window ).height(),
+		largura = window.innerWidth || $( window ).width(),
+		resto, alto;
+
+	if ( !$ui.length ) {
+		return;
+	}
+	if ( $ui.outerWidth() > largura - 16 ) {
+		$ui.css( 'width', Math.max( 200, largura - 16 ) + 'px' );
+	}
+	resto = ( $ui.outerHeight() - $dlg.outerHeight() ) || 110;
+	alto = Math.max( 120, janela - resto - 24 );
+	$dlg.css( { maxHeight: alto + 'px', overflowY: 'auto', height: 'auto' } );
+	$ui.css( {
+		top: Math.max( 8, ( window.pageYOffset || 0 ) + ( janela - $ui.outerHeight() ) / 2 ) + 'px',
+		left: Math.max( 8, ( window.pageXOffset || 0 ) + ( largura - $ui.outerWidth() ) / 2 ) + 'px'
+	} );
+}
+
+atalaia.ajustarDialogo = ajustarDialogo;
 
 atalaia.fechar = function ( $dlg ) {
 	$dlg.dialog( 'close' );

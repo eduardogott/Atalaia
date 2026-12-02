@@ -259,7 +259,24 @@ test( 'blocos: sessão registra e desfaz; fechar e reabrir pelo menu fica salvo'
 	assert.strictEqual( $( '.atalaia-bloco[data-id=pagina]' ).length, 1 );
 	// Mudar a ordem (como o arrastar faz)
 	amb.A.blocos.mover( amb.A.app, 'sessao', 'usuario', true );
-	assert.strictEqual( $( '.atalaia-bloco' ).first().attr( 'data-id' ), 'sessao' );
+	assert.strictEqual( $( '.atalaia-coluna-direita > .atalaia-bloco' ).first().attr( 'data-id' ), 'sessao' );
 	await amb.esperar( 700 );
-	assert.strictEqual( JSON.parse( amb.salvas.pop()[ 1 ] ).blocos[ 0 ].id, 'sessao' );
+	let salvos = JSON.parse( amb.salvas.pop()[ 1 ] ).blocos;
+	assert.deepStrictEqual( salvos.filter( ( b ) => b.coluna === 'direita' )[ 0 ].id, 'sessao' );
+
+	// A Fila também é um bloco: vai para a direita, e o Usuário para a esquerda
+	assert.strictEqual( $( '.atalaia-coluna-esquerda > .atalaia-bloco' ).first().attr( 'data-id' ), 'fila' );
+	amb.A.blocos.moverParaColuna( amb.A.app, 'fila', 'direita' );
+	amb.A.blocos.moverParaColuna( amb.A.app, 'usuario', 'esquerda' );
+	assert.strictEqual( $( '.atalaia-coluna-direita > .atalaia-bloco[data-id=fila] .atalaia-lista' ).length, 1 );
+	assert.strictEqual( $( '.atalaia-coluna-esquerda > .atalaia-bloco' ).map( function () {
+		return $( this ).attr( 'data-id' );
+	} ).get().join( ' ' ), 'usuario' );
+	// A lista segue viva depois de mudar de coluna
+	amb.A.app.renderLista();
+	assert.ok( $( '.atalaia-bloco[data-id=fila] .atalaia-lista > li' ).length >= 1 );
+	await amb.esperar( 700 );
+	salvos = JSON.parse( amb.salvas.pop()[ 1 ] ).blocos;
+	assert.strictEqual( salvos.find( ( b ) => b.id === 'fila' ).coluna, 'direita' );
+	assert.strictEqual( salvos.find( ( b ) => b.id === 'usuario' ).coluna, 'esquerda' );
 } );

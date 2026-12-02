@@ -94,6 +94,9 @@ html[ data-atalaia-tema='escuro' ] .atalaia-dialogo {
 .atalaia-dialogo *,
 .atalaia-dialogo *::before,
 .atalaia-dialogo *::after {
+
+	font-variant-ligatures: none;
+	font-feature-settings: 'liga' 0, 'clig' 0, 'dlig' 0, 'calt' 0;
 	box-sizing: border-box;
 }
 
@@ -1737,5 +1740,177 @@ html[ data-atalaia-tema='escuro' ] .atalaia-dica-flutuante {
 .atalaia-bloco-global .atalaia-bloco-resumo {
 	flex-basis: 100%;
 	white-space: normal;
+}
+
+.atalaia,
+.atalaia-dialogo,
+.atalaia-ronda {
+	font-variant-ligatures: none;
+	font-feature-settings: 'liga' 0, 'clig' 0, 'dlig' 0, 'calt' 0;
+}
+
+.ui-dialog.atalaia-dialogo {
+	max-width: calc( 100vw - 16px );
+}
+
+.atalaia-dialogo .ui-dialog-content {
+	max-height: calc( 100vh - 150px ) !important;
+	overflow-y: auto !important;
+	overscroll-behavior: contain;
+}
+
+.atalaia-corpo.atalaia-com-colunas {
+	grid-template-columns: var( --atalaia-esquerda-largura, 300px ) minmax( 0, 1fr ) var( --atalaia-blocos-largura, 340px );
+}
+
+.atalaia-esquerda-vazia .atalaia-corpo.atalaia-com-colunas {
+	grid-template-columns: 0 minmax( 0, 1fr ) var( --atalaia-blocos-largura, 340px );
+}
+
+.atalaia-direita-vazia .atalaia-corpo.atalaia-com-colunas {
+	grid-template-columns: var( --atalaia-esquerda-largura, 300px ) minmax( 0, 1fr ) 0;
+}
+
+.atalaia-esquerda-vazia.atalaia-direita-vazia .atalaia-corpo.atalaia-com-colunas {
+	grid-template-columns: 0 minmax( 0, 1fr ) 0;
+}
+
+.atalaia-arrastando-bloco.atalaia-esquerda-vazia .atalaia-corpo.atalaia-com-colunas {
+	grid-template-columns: 160px minmax( 0, 1fr ) var( --atalaia-blocos-largura, 340px );
+}
+
+.atalaia-arrastando-bloco.atalaia-direita-vazia .atalaia-corpo.atalaia-com-colunas {
+	grid-template-columns: var( --atalaia-esquerda-largura, 300px ) minmax( 0, 1fr ) 160px;
+}
+
+.atalaia-coluna {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 0;
+}
+
+.atalaia-coluna-vazia {
+	display: none;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+	padding: 12px;
+	border: 2px dashed var( --a-borda-forte );
+	border-radius: var( --a-raio );
+	text-align: center;
+	color: var( --a-suave );
+}
+
+.atalaia-arrastando-bloco .atalaia-coluna-vazia {
+	display: flex;
+}
+
+.atalaia-coluna-alvo .atalaia-coluna-vazia {
+	border-color: var( --a-acento );
+	color: var( --a-acento );
+	background: var( --a-acento-suave );
+}
+
+.atalaia-blocos-alca-esquerda {
+	left: auto;
+	right: -9px;
+}
+
+.atalaia-bloco-fila {
+	flex: 3 1 0;
+	min-height: 200px;
+}
+
+.atalaia-bloco-fila .atalaia-bloco-corpo {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	overflow: hidden;
+}
+
+.atalaia-fila {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.atalaia-bloco-lado svg {
+	width: 13px;
+	height: 13px;
+}
+
+@media ( max-width: 1180px ) {
+	.atalaia-corpo.atalaia-com-colunas,
+	.atalaia-esquerda-vazia .atalaia-corpo.atalaia-com-colunas,
+	.atalaia-direita-vazia .atalaia-corpo.atalaia-com-colunas {
+		grid-template-columns: var( --atalaia-esquerda-largura, 280px ) minmax( 0, 1fr );
+		grid-template-rows: minmax( 0, 1fr ) minmax( 0, 38vh );
+	}
+
+	.atalaia-esquerda-vazia .atalaia-corpo.atalaia-com-colunas {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	.atalaia-direita-vazia .atalaia-corpo.atalaia-com-colunas {
+		grid-template-rows: minmax( 0, 1fr );
+	}
+
+	.atalaia-coluna-direita {
+		grid-column: 1 / -1;
+		flex-direction: row;
+		gap: 8px;
+	}
+
+	.atalaia-coluna-direita > .atalaia-bloco {
+		flex: 1 1 0 !important;
+		min-width: 220px;
+	}
+
+	.atalaia-blocos-alca,
+	.atalaia-coluna-direita .atalaia-bloco-divisoria {
+		display: none;
+	}
+}
+
+@media ( max-width: 760px ) {
+	.atalaia-corpo.atalaia-com-colunas,
+	.atalaia-esquerda-vazia .atalaia-corpo.atalaia-com-colunas,
+	.atalaia-direita-vazia .atalaia-corpo.atalaia-com-colunas {
+		grid-template-columns: minmax( 0, 1fr );
+		grid-template-rows: auto minmax( 60vh, auto ) auto;
+		overflow-y: auto;
+	}
+
+	.atalaia-coluna-direita {
+		flex-direction: column;
+	}
+
+	.atalaia-coluna > .atalaia-bloco {
+		flex: 0 0 auto !important;
+		max-height: 50vh;
+	}
+
+	.atalaia-bloco-fila {
+		max-height: 40vh;
+	}
+}
+
+@keyframes atalaia-chegou {
+	from { background: var( --a-acento-suave ); }
+	to { background: transparent; }
+}
+
+.atalaia-entrada-chegou {
+	animation: atalaia-chegou 6s ease-out;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.atalaia-entrada-chegou {
+		animation: none;
+		box-shadow: inset 0 0 0 1px var( --a-acento );
+	}
 }
 /* </nowiki> */

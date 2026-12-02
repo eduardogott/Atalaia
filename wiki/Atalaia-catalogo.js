@@ -208,15 +208,16 @@ atalaia.catalogo.atalhos = {
 	pagina: 'o',
 	historico: 'h',
 	contribuicoes: 'c',
-	pausar: ' '
+	pausar: 'z'
 };
 
 atalaia.catalogo.blocos = [
-	{ id: 'usuario', aberto: true },
-	{ id: 'pontuacao', aberto: true },
-	{ id: 'pagina', aberto: true },
-	{ id: 'contribuicoes', aberto: false },
-	{ id: 'sessao', aberto: true }
+	{ id: 'fila', coluna: 'esquerda', aberto: true },
+	{ id: 'usuario', coluna: 'direita', aberto: true },
+	{ id: 'pontuacao', coluna: 'direita', aberto: true },
+	{ id: 'pagina', coluna: 'direita', aberto: true },
+	{ id: 'contribuicoes', coluna: 'direita', aberto: false },
+	{ id: 'sessao', coluna: 'direita', aberto: true }
 ];
 
 atalaia.catalogo.gruposSugeridos = [ 'autoconfirmed', 'extendedconfirmed', 'autoreviewer', 'rollbacker',

@@ -29,7 +29,7 @@ O '''aplicativo de desktop''' abre a mesma tela numa janela própria, com notifi
 O Atalaia ocupa a janela inteira, como um aplicativo (o botão '''Wikipédia''', no canto, volta para a wiki).
 * À esquerda, as '''filas''', em abas: cada edição em duas linhas (a página; o usuário, os bytes e a hora), com uma faixa de cor pelo risco: vermelha, amarela ou cinza. A edição aberta fica no topo, marcada.
 * No centro, a '''ficha''' da edição aberta (página, bytes, ORES, risco, usuário, nível do último aviso, resumo e etiquetas), a '''barra de ícones''' e o '''diff''', lado a lado ou unificado.
-* À direita, os '''blocos''': Usuário, Pontuação, Página, Contribuições e Sessão (veja abaixo).
+* Nas laterais, os '''blocos''': Fila (à esquerda), Usuário, Pontuação, Página, Contribuições e Sessão (à direita). Todos podem trocar de lado (veja abaixo).
 * No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), '''Blocos''', '''Personalizar a barra''', '''Preferências''' e o '''tema''' (automático, como na wiki, claro ou escuro).
 * No rodapé: quantas edições estão na fila e quantas você analisou, reverteu, avisou e pulou nesta sessão.
 
@@ -77,7 +77,7 @@ A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|OR
 |-
 | Página, histórico, contribuições || O, H, C || Abrem em outra aba.
 |-
-| Pausar || Espaço || Para e retoma as filas.
+| Pausar || Z || Para e retoma as filas.
 |}
 
 * No '''primeiro aviso''' a um usuário (nível 1, sem página de discussão), as boas-vindas ({{tl|bv}}) vão junto, como pede [[WP:AU]].
@@ -85,7 +85,9 @@ A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|OR
 * O Atalaia não reverte se outra pessoa editou a página depois da edição em análise, e não repete um aviso deixado nas últimas 24 horas.
 
 === Blocos ===
-Os blocos da direita podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título) e '''redimensionados''' (arraste a divisória entre eles, ou a borda esquerda da coluna). O arranjo fica salvo.
+Os blocos podem ser '''fechados''' (×) e reabertos pelo botão '''Blocos''' do topo, '''recolhidos''', '''reordenados''' (arraste o título), '''trocados de lado''' (arraste o título para a outra coluna ou use a seta do cabeçalho) e '''redimensionados''' (arraste a divisória entre eles, ou a borda interna da coluna). A Fila também é um bloco: pode ir para a direita, mas não fecha. O arranjo fica salvo.
+
+A fila consulta a wiki a cada 15 segundos (ajustável nas Preferências), mesmo com uma edição aberta: as edições novas aparecem no topo, destacadas por alguns segundos. Cada fila pode ser ordenada por horário (padrão) ou pela pontuação.
 * '''Usuário''': conta, edições, grupos, bloqueio atual e anteriores, bloqueios em '''outras wikis''' (trava e bloqueio global, e em quais wikis a conta está bloqueada, com o motivo), quantas das últimas edições foram revertidas, registros no filtro de abusos e os avisos recentes.
 * '''Pontuação''': por que a edição tem aquela pontuação.
 * '''Página''': proteção, vigilantes, criação e as últimas edições.

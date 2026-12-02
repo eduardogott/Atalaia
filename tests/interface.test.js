@@ -114,10 +114,10 @@ test( 'atalhos de teclado (fora de campos de texto) e ações da barra', async (
 	assert.strictEqual( amb.calls.length, n );
 
 	// Espaço pausa a fila
-	amb.tecla( ' ' );
+	amb.tecla( 'z' );
 	assert.strictEqual( amb.A.app.consulta.pausada, true );
 	assert.strictEqual( $( '.atalaia-vivo' ).text(), 'Pausado' );
-	amb.tecla( ' ' );
+	amb.tecla( 'z' );
 	assert.strictEqual( amb.A.app.consulta.pausada, false );
 
 	// Clique no ícone de contribuições abre em outra aba

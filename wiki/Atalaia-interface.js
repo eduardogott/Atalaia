@@ -137,7 +137,7 @@ function App( modo, $alvo ) {
 }
 
 function defFila( def ) {
-	return $.extend( { fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos', minimo: 0, ordem: 'pontuacao', novas: true },
+	return $.extend( { fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos', minimo: 0, ordem: cfg().fila.ordem || 'tempo', novas: true },
 		def, { novato: cfg().fila.novato } );
 }
 
@@ -386,7 +386,7 @@ App.prototype.construir = function () {
 			self.salvarFilas();
 		} );
 	$filaCab = el( 'div', 'atalaia-cartao-cab' ).append(
-		el( 'span', 'atalaia-rotulo', atalaia.msg( 'interface-fila-titulo' ) ),
+		this.modo === 'tela' && atalaia.blocos ? null : el( 'span', 'atalaia-rotulo', atalaia.msg( 'interface-fila-titulo' ) ),
 		this.$contagem,
 		this.$ordem,
 		this.botaoTopo( 'filtrar', atalaia.msg( 'interface-editar-fila' ), function () {
@@ -421,13 +421,17 @@ App.prototype.construir = function () {
 	this.$diff = el( 'div', 'atalaia-diff' ).appendTo( this.$painel );
 	this.$diffCab = $diffCab;
 
-	el( 'div', 'atalaia-corpo' ).append(
-		el( 'section', 'atalaia-cartao atalaia-fila' ).append( this.$abas, $filaCab, this.$lista ),
-		this.$painel,
-		this.$blocos = this.modo === 'tela' && atalaia.blocos ? el( 'aside', 'atalaia-blocos' ).attr( 'aria-label', atalaia.msg( 'interface-blocos' ) ) : null
-	).toggleClass( 'atalaia-com-blocos', !!this.$blocos ).appendTo( this.$root );
-	if ( this.$blocos ) {
-		atalaia.blocos.montar( this.$blocos, this );
+	this.$filaConteudo = el( 'div', 'atalaia-fila' ).append( this.$abas, $filaCab, this.$lista );
+	if ( this.modo === 'tela' && atalaia.blocos ) {
+		this.$esquerda = el( 'aside', 'atalaia-coluna atalaia-coluna-esquerda' ).attr( 'aria-label', atalaia.msg( 'interface-coluna-esquerda' ) );
+		this.$direita = el( 'aside', 'atalaia-coluna atalaia-coluna-direita atalaia-blocos' ).attr( 'aria-label', atalaia.msg( 'interface-coluna-direita' ) );
+		el( 'div', 'atalaia-corpo atalaia-com-colunas' ).append( this.$esquerda, this.$painel, this.$direita ).appendTo( this.$root );
+		atalaia.blocos.montar( this.$esquerda, this.$direita, this, this.$filaConteudo );
+	} else {
+		el( 'div', 'atalaia-corpo' ).append(
+			el( 'section', 'atalaia-cartao' ).append( this.$filaConteudo ),
+			this.$painel
+		).appendTo( this.$root );
 	}
 	this.renderAbas();
 
@@ -555,6 +559,7 @@ App.prototype.chegaram = function ( fq, itens ) {
 			return;
 		}
 		pontuarItem( it );
+		it.chegou = Date.now();
 		aceitos.push( it );
 		if ( c.fila.alerta > 0 && it.pontos >= c.fila.alerta && ( !alerta || it.pontos > alerta.pontos ) ) {
 			alerta = it;
@@ -594,6 +599,9 @@ App.prototype.entrada = function ( it, atual ) {
 	if ( it.novo ) {
 		el( 'span', 'atalaia-pilula atalaia-pilula-acento', atalaia.msg( 'interface-nova' ) ).appendTo( $titulo );
 	}
+	if ( !atual && it.chegou && Date.now() - it.chegou < CHEGADA ) {
+		$li.addClass( 'atalaia-entrada-chegou' );
+	}
 	$sub.append(
 		el( 'span', 'atalaia-entrada-usuario', it.usuario ),
 		el( 'span', 'atalaia-sep', '·' ),
@@ -610,8 +618,11 @@ App.prototype.entrada = function ( it, atual ) {
 	return $li;
 };
 
+var CHEGADA = 6000;
+
 App.prototype.renderLista = function () {
-	var self = this;
+	var self = this,
+		rolagem = this.$lista.scrollTop();
 
 	this.$lista.empty();
 	if ( this.atual ) {
@@ -623,6 +634,7 @@ App.prototype.renderLista = function () {
 	if ( !this.fila.tamanho() && !this.atual ) {
 		el( 'li', 'atalaia-lista-vazia', atalaia.msg( 'interface-fila-vazia' ) ).appendTo( this.$lista );
 	}
+	this.$lista.scrollTop( rolagem );
 };
 
 App.prototype.abrir = function ( item ) {
@@ -1048,7 +1060,7 @@ App.prototype.ligarTeclado = function () {
 		if ( /^(input|textarea|select)$/i.test( alvo.tagName ) || alvo.isContentEditable ) {
 			return;
 		}
-		if ( $( '.ui-dialog:visible' ).length ) {
+		if ( $( '.ui-dialog:visible, .atalaia-menu' ).length ) {
 			return;
 		}
 		if ( self.modo === 'faixa' && !$.contains( self.$root[ 0 ], alvo ) ) {

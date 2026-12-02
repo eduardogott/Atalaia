@@ -13,7 +13,7 @@ Como o Atalaia funciona por dentro. Para gerar, testar e publicar, veja [desenvo
 
 ## Filas
 
-As filas ficam em abas (`config.filas`, ativa em `config.filaAtiva`). Cada uma tem a sua consulta e os seus filtros; a ativa consulta a cada `fila.intervalo` segundos (8 por padrão) e as outras, 4 vezes mais devagar, só para a contagem das abas. Uma versão vista numa fila não volta em outra.
+As filas ficam em abas (`config.filas`, ativa em `config.filaAtiva`). Cada uma tem a sua consulta e os seus filtros; a ativa consulta a cada `fila.intervalo` segundos (15 por padrão, como o RTRC; ajustável nas Preferências) e as outras, 4 vezes mais devagar, só para a contagem das abas. A consulta segue rodando com uma edição aberta: as novas entram na lista na hora, destacadas por alguns segundos, e sem puxar a rolagem de volta. A ordem padrão é por horário (as mais novas no topo; `fila.ordem`), e cada fila pode trocar para a pontuação. Uma versão vista numa fila não volta em outra.
 
 Filas de fábrica: **Mudanças recentes**, **IPs e novatos**, **Páginas novas** e **Páginas vigiadas**. O botão de funil (ou um clique duplo na aba) abre o editor; o **+** cria uma fila nova.
 
@@ -85,7 +85,7 @@ Registradas com `atalaia.registrarAcao( { id, grupo, label, title, icon, tipo, d
 | Ignorar usuário | I | Lista branca (salva nas preferências); as edições dele saem de todas as filas |
 | Anterior / Próxima | ← / → | Histórico do que já foi visto; a próxima é a primeira da fila |
 | Página, histórico, contribuições | O, H, C | Abrem em outra aba (no desktop, no navegador padrão) |
-| Pausar / continuar | Espaço | Para de consultar (todas as filas) |
+| Pausar / continuar | Z | Para de consultar (todas as filas) |
 
 As reversões usam o mesmo plano da reversão rápida do Ronda: a última edição tem de ser do usuário; se não for, nada é gravado. Desfazer (sem rollback) marca as versões como patrulhadas depois (`revert.patrol`).
 
@@ -101,11 +101,11 @@ O catálogo (`atalaia.catalogo.avisos`) segue [WP:AU](https://pt.wikipedia.org/w
 
 ## Tela
 
-Em `Especial:Página em branco/Atalaia`, a tela ocupa a janela inteira (posição fixa por cima da página da wiki; os diálogos do jQuery UI ficam por cima dela): filas em abas à esquerda, a edição no centro e os blocos à direita. Visual próprio, inspirado no awb-rs: as cores ficam em variáveis `--a-*` em `src/Atalaia.css`, com um tema claro e um escuro. O tema vale para a tela e para os diálogos (classe `atalaia-dialogo`) pelo atributo `data-atalaia-tema` em `<html>`: em "automático", segue o modo escuro do skin (`skin-theme-clientpref-night`, ou `-os` com o sistema escuro); o botão de tema guarda a escolha no navegador (`localStorage`, chave `atalaia-tema`). O diff vem do próprio MediaWiki (`action=compare`, `difftype=table` ou `inline`, conforme `config.diff.estilo`), com as cores do Atalaia por cima das do skin.
+Em `Especial:Página em branco/Atalaia`, a tela ocupa a janela inteira (posição fixa por cima da página da wiki; os diálogos do jQuery UI ficam por cima dela): os blocos nas colunas da esquerda e da direita (a Fila, com as abas, é um deles e começa à esquerda) e a edição no centro. Os diálogos cabem sempre na janela, também com zoom no navegador: o conteúdo rola e os botões ficam à vista. Nenhuma ligadura tipográfica é usada (`font-variant-ligatures: none`), para que `==`, `->` e afins apareçam como foram digitados. Visual próprio, inspirado no awb-rs: as cores ficam em variáveis `--a-*` em `src/Atalaia.css`, com um tema claro e um escuro. O tema vale para a tela e para os diálogos (classe `atalaia-dialogo`) pelo atributo `data-atalaia-tema` em `<html>`: em "automático", segue o modo escuro do skin (`skin-theme-clientpref-night`, ou `-os` com o sistema escuro); o botão de tema guarda a escolha no navegador (`localStorage`, chave `atalaia-tema`). O diff vem do próprio MediaWiki (`action=compare`, `difftype=table` ou `inline`, conforme `config.diff.estilo`), com as cores do Atalaia por cima das do skin.
 
 ## Blocos
 
-A coluna da direita (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada bloco abre e fecha (o × e o botão **Blocos** do topo), recolhe, muda de altura (arrastando a divisória), de ordem (arrastando o título) e a coluna muda de largura (arrastando a borda esquerda). O arranjo fica em `config.blocos` (`[ { id, aberto, recolhido, altura } ]`) e `config.blocosLargura`. Em telas médias, os blocos vão para baixo do painel, lado a lado; no celular, um embaixo do outro.
+As colunas laterais (`src/Atalaia-blocos.js`), como os painéis do Huggle. Cada bloco abre e fecha (o × e o botão **Blocos** do topo), recolhe, muda de altura (arrastando a divisória), de ordem e de coluna (arrastando o título para a outra coluna, ou pela seta do cabeçalho), e as colunas mudam de largura (arrastando a borda de dentro). A Fila também é um bloco, mas não fecha. Uma coluna sem blocos some; ao arrastar, vira uma área para soltar. O arranjo fica em `config.blocos` (`[ { id, coluna, aberto, recolhido, altura } ]`), `config.blocosLargura` (direita) e `config.blocosLarguraEsquerda`. Em telas médias, os blocos vão para baixo do painel, lado a lado; no celular, um embaixo do outro.
 
 | Bloco | Conteúdo |
 |---|---|
@@ -150,7 +150,7 @@ Tudo opcional. As preferências ficam na conta (opção `userjs-atalaia`); `wind
 window.atalaiaConfig = {
 	dryRun: false,
 	demo: false,                              // modo de demonstração (também ?atalaiademo=1)
-	fila: { intervalo: 8, limite: 100, novato: 50, maximo: 300, alerta: 0, pularSuperadas: true },
+	fila: { intervalo: 15, ordem: 'tempo', limite: 100, novato: 50, maximo: 300, alerta: 0, pularSuperadas: true },
 	filas: [ { id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], naoPatrulhadas: true, … } ],
 	filaAtiva: 'recentes',
 	pontuacao: { dano: 60, maFe: 30, anonimo: 15, temporario: 15, novato: 10, aviso: 15, remocao: 15, nova: 5,
@@ -158,7 +158,7 @@ window.atalaiaConfig = {
 	revert: { patrol: true, proxima: true, summary: '…', agfSummary: '…', vandalSummary: '…', warnSummary: '…' },
 	avisos: { janela: 30, marca: true, confirmar: true, aposVandalismo: 'automatico', boasVindas: true, sugerirBloqueio: true },
 	aprovar: { agradecer: true, boasVindas: false },
-	blocos: null, blocosLargura: 340,
+	blocos: null, blocosLargura: 340, blocosLarguraEsquerda: 300,
 	barra: { modo: 'icones', rotulos: false, itens: null },
 	diff: { estilo: 'lado' },                // 'lado' | 'unificado'
 	atalhos: { reverter: 'x' },
@@ -187,7 +187,7 @@ O Atalaia expõe `window.atalaia` e dispara os hooks `atalaia.ready` (depois de 
 | `atalaia.registrarAcao( acao )` / `atalaia.acao( id )` | Ações da barra |
 | `atalaia.fila.parametros / normalizar / pontuar / passa / conferir / Fila / Consulta` | Filas |
 | `atalaia.perfil.calcular / avisos` | Perfil do usuário (bloqueios, revertidas, filtro de abusos) e avisos recebidos |
-| `atalaia.blocos.registrar / arranjo / menu` | Blocos da direita |
+| `atalaia.blocos.registrar / arranjo / menu / moverParaColuna` | Blocos das colunas laterais |
 | `atalaia.reversao.plano / resumo` | Plano e resumo da reversão |
 | `atalaia.avisos.anterior / maior / sugerir / montar / resumo / confirmacoes` | Avisos |
 | `atalaia.operacoes.reverter / enviarAviso / notificarVandalismo / bloquear / patrulhar / agradecer / boasVindas / desfazer / discussao / perfil / historicoPagina` | Operações na wiki |

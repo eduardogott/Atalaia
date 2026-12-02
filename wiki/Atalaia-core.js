@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.0',
+		version: '0.1.1',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -35,7 +35,8 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			pagina: 'Atalaia',
 			watchlist: 'nochange',
 			fila: {
-				intervalo: 8,
+				intervalo: 15,
+				ordem: 'tempo',
 				limite: 100,
 				novato: 50,
 				maximo: 300,
@@ -44,9 +45,9 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			},
 			filas: [
 				{ id: 'recentes', nome: 'Mudanças recentes', fonte: 'recentes', dominios: [ 0 ], usuarios: 'todos',
-					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+					naoPatrulhadas: true, novas: true },
 				{ id: 'novatos', nome: 'IPs e novatos', fonte: 'recentes', dominios: [ 0 ], usuarios: 'novatos',
-					naoPatrulhadas: true, novas: true, ordem: 'pontuacao' },
+					naoPatrulhadas: true, novas: true },
 				{ id: 'novas', nome: 'Páginas novas', fonte: 'novas', dominios: [ 0 ], usuarios: 'todos',
 					naoPatrulhadas: true, ordem: 'tempo' },
 				{ id: 'vigiadas', nome: 'Páginas vigiadas', fonte: 'vigiadas', dominios: [], usuarios: 'todos',
@@ -101,6 +102,7 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 			},
 			blocos: null,
 			blocosLargura: 340,
+			blocosLarguraEsquerda: 300,
 			barra: {
 				modo: 'icones',
 				rotulos: false,
@@ -343,11 +345,15 @@ atalaia.pressionavel = function ( $el, fn ) {
 };
 
 atalaia.dialogo = function ( opts ) {
-	var largura = opts.width || 520,
+	var id = ++dialogos,
+		largura = opts.width || 520,
 		estreito = $( window ).width() < largura + 32,
 		$dlg = $( '<div class="atalaia-form"></div>' ).append( opts.content );
 
 	$dlg.dialog( {
+		open: function () {
+			ajustarDialogo( $dlg );
+		},
 		title: opts.title,
 		dialogClass: 'atalaia-dialogo' + ( estreito ? ' atalaia-dialogo-estreito' : '' ),
 		modal: true,
@@ -360,14 +366,43 @@ atalaia.dialogo = function ( opts ) {
 			}
 		} ],
 		close: function () {
+			$( window ).off( 'resize.atalaiaDlg' + id );
 			if ( opts.close ) {
 				opts.close();
 			}
 			$dlg.dialog( 'destroy' ).remove();
 		}
 	} );
+	$( window ).on( 'resize.atalaiaDlg' + id, function () {
+		ajustarDialogo( $dlg );
+	} );
 	return $dlg;
 };
+
+var dialogos = 0;
+
+function ajustarDialogo( $dlg ) {
+	var $ui = $dlg.closest( '.ui-dialog' ),
+		janela = window.innerHeight || $( window ).height(),
+		largura = window.innerWidth || $( window ).width(),
+		resto, alto;
+
+	if ( !$ui.length ) {
+		return;
+	}
+	if ( $ui.outerWidth() > largura - 16 ) {
+		$ui.css( 'width', Math.max( 200, largura - 16 ) + 'px' );
+	}
+	resto = ( $ui.outerHeight() - $dlg.outerHeight() ) || 110;
+	alto = Math.max( 120, janela - resto - 24 );
+	$dlg.css( { maxHeight: alto + 'px', overflowY: 'auto', height: 'auto' } );
+	$ui.css( {
+		top: Math.max( 8, ( window.pageYOffset || 0 ) + ( janela - $ui.outerHeight() ) / 2 ) + 'px',
+		left: Math.max( 8, ( window.pageXOffset || 0 ) + ( largura - $ui.outerWidth() ) / 2 ) + 'px'
+	} );
+}
+
+atalaia.ajustarDialogo = ajustarDialogo;
 
 atalaia.fechar = function ( $dlg ) {
 	$dlg.dialog( 'close' );

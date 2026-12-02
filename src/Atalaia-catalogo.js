@@ -234,16 +234,17 @@ atalaia.catalogo.atalhos = {
 	pagina: 'o',
 	historico: 'h',
 	contribuicoes: 'c',
-	pausar: ' '
+	pausar: 'z'
 };
 
-/* Blocos da coluna da direita, na ordem padrão, e se começam abertos */
+/* Blocos das colunas laterais, na ordem padrão: coluna e se começam abertos */
 atalaia.catalogo.blocos = [
-	{ id: 'usuario', aberto: true },
-	{ id: 'pontuacao', aberto: true },
-	{ id: 'pagina', aberto: true },
-	{ id: 'contribuicoes', aberto: false },
-	{ id: 'sessao', aberto: true }
+	{ id: 'fila', coluna: 'esquerda', aberto: true },
+	{ id: 'usuario', coluna: 'direita', aberto: true },
+	{ id: 'pontuacao', coluna: 'direita', aberto: true },
+	{ id: 'pagina', coluna: 'direita', aberto: true },
+	{ id: 'contribuicoes', coluna: 'direita', aberto: false },
+	{ id: 'sessao', coluna: 'direita', aberto: true }
 ];
 
 /* Grupos de usuários sugeridos no editor de filas (a lista aceita qualquer nome) */

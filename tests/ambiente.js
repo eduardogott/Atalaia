@@ -290,7 +290,7 @@ function criar( opts ) {
 		return null;
 	};
 	w.confirm = () => true;
-	w.atalaiaConfig = Object.assign( { fila: { intervalo: 3600 } }, opts.atalaiaConfig || {} );
+	w.atalaiaConfig = Object.assign( { fila: { intervalo: 3600, ordem: 'pontuacao' } }, opts.atalaiaConfig || {} );
 
 	// Ronda: falso (objeto pronto) ou o verdadeiro (src do repositório do Ronda)
 	if ( opts.ronda === true ) {
