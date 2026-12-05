@@ -3,6 +3,10 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.7 — 05/12/2026
+- **Botão Atalaia no menu Complementos do Ronda**: com o Ronda 0.17.8 ou mais novo, o carregador registra o botão com `ronda.addons.add` (origem "Atalaia"), e ele passa a ficar no menu **Complementos** da barra, em vez de entre os botões do Ronda. Com um Ronda anterior, continua como antes (`registerModule` + `refreshToolbar`).
+- Na tela do Atalaia, os complementos do Ronda (de outras ferramentas) não viram ícones da barra, como já acontecia com o botão Atalaia.
+
 ## 0.1.6 — 02/12/2026
 - A integração passa a seguir o **Ronda oficial ([LittSun/Ronda](https://github.com/LittSun/Ronda))**: a API de integração entra no Ronda **0.16.0** (antes, 0.7.25, numa cópia desatualizada). A barra do Ronda dentro do Atalaia precisa do 0.16.0 ou mais novo.
 - O CI baixa o Ronda do LittSun/Ronda; enquanto a integração não estiver no main de lá, usa o ramo do pull request.

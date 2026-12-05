@@ -6,7 +6,7 @@ Como o repositório está organizado e como gerar, testar e publicar o Atalaia. 
 
 | Pasta ou arquivo | Conteúdo |
 |---|---|
-| `src/Atalaia-loader.js` | Carregador para uso como script de usuário. Na página Especial:Página em branco/Atalaia, carrega tudo e monta a tela; nas demais, só põe o item no menu Ferramentas e o botão Atalaia na barra do Ronda (o resto é baixado no primeiro clique) |
+| `src/Atalaia-loader.js` | Carregador para uso como script de usuário. Na página Especial:Página em branco/Atalaia, carrega tudo e monta a tela; nas demais, só põe o item no menu Ferramentas e o botão Atalaia na barra do Ronda, no menu Complementos com o Ronda 0.17.8 ou mais novo (`ronda.addons.add`), ou direto na barra com os anteriores (o resto é baixado no primeiro clique) |
 | `src/Atalaia-mensagens.js` | Todos os textos da interface, por chave. Roda antes do núcleo |
 | `src/Atalaia-core.js` | Versão, configuração e preferências (`userjs-atalaia`), mensagens, API (sufixo do resumo, etiqueta, simulação), direitos, ícones, diálogos, registro das ações e a inicialização (`atalaia.iniciar`) |
 | `src/Atalaia-icones.js` | **Gerado** por `npm run icones`: os ícones do Codex usados, como SVG |
