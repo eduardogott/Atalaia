@@ -182,7 +182,7 @@ test( 'edição de outra pessoa na página aberta: aviso de desatualizada', asyn
 
 	await amb.iniciar();
 	amb.A.app.consulta.ciclo();
-	await amb.esperar( 30 );
+	await amb.ate( () => /Reversor editou/.test( amb.$( '.atalaia-status' ).text() ) );
 	assert.strictEqual( amb.A.app.atual.desatualizado, 'Reversor' );
 	assert.match( amb.$( '.atalaia-status' ).text(), /Reversor editou a página depois desta edição/ );
 } );

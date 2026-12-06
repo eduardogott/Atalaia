@@ -155,7 +155,7 @@ test( 'carregador: botão Atalaia na barra do Ronda, que abre a fila numa faixa'
 	assert.strictEqual( reg.atualizacoes, 1 );
 	// Sem os arquivos na wiki simulada, o clique mostra a falha sem quebrar
 	mod.open();
-	await amb.esperar( 30 );
+	await amb.ate( () => /Não foi possível/.test( amb.$( '.atalaia-faixa-ronda' ).text() ) );
 	assert.match( amb.$( '.atalaia-faixa-ronda' ).text(), /Não foi possível carregar o Atalaia/ );
 } );
 
@@ -187,7 +187,7 @@ test( 'faixa: a tela compacta monta dentro do painel do Ronda', async () => {
 	await amb.esperar( 20 );
 	assert.strictEqual( amb.calls.length, 0 );
 	amb.tecla( 'r', $p.find( '.atalaia-lista' )[ 0 ] );
-	await amb.esperar( 20 );
+	await amb.ate( () => amb.calls.length > 0 );
 	assert.strictEqual( amb.calls[ 0 ].action, 'edit' );
 	assert.strictEqual( amb.calls[ 0 ].title, 'Brasil' );
 } );
