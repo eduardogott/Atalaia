@@ -466,6 +466,8 @@ atalaia.dialogo = function ( opts ) {
 
 	$dlg.dialog( {
 		open: function () {
+			// O fundo escurecido (overlay) do diálogo recebe as cores do Codex
+			$( '.ui-widget-overlay' ).last().addClass( 'atalaia-dialogo-fundo' );
 			ajustarDialogo( $dlg );
 		},
 		title: opts.title,

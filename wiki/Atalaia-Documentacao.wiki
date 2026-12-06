@@ -4,7 +4,7 @@
 |autor              = [[Usuário:Hyperxzy|Hyperxzy]]
 |estado             = beta
 |temas              = Todos
-|versão             = [[/Changelog#0.1.6|0.1.6]]
+|versão             = [[/Changelog#0.1.7|0.1.7]]
 |código             = [[Usuário:Hyperxzy/Scripts/Atalaia-loader.js]]
 |github             = eduardogott/Atalaia
 }}
@@ -30,7 +30,7 @@ O Atalaia ocupa a janela inteira, como um aplicativo (o botão '''Wikipédia''',
 * À esquerda, as '''filas''', em abas: cada edição em duas linhas (a página; o usuário, os bytes e a hora), com uma faixa de cor pelo risco: vermelha, amarela ou cinza. A edição aberta fica no topo, marcada.
 * No centro, a '''ficha''' da edição aberta (página, bytes, ORES, risco, usuário, nível do último aviso, resumo e etiquetas), a '''barra de ícones''' e o '''diff''', lado a lado ou unificado.
 * Nas laterais, os '''blocos''': Fila (à esquerda), Usuário, Pontuação, Página, Contribuições e Sessão (à direita). Todos podem trocar de lado (veja abaixo).
-* No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), '''Blocos''', '''Personalizar a barra''', '''Preferências''' e o '''tema''' (automático, como na wiki, claro ou escuro).
+* No topo: o estado da fila ('''Ao vivo''' ou '''Pausado'''), '''Blocos''', '''Personalizar a barra''', '''Preferências''' e o '''tema''' (automático, como na wiki, claro ou escuro). O visual segue o [[mw:Codex|Codex]], o sistema de design da Wikimedia.
 * No rodapé: quantas edições estão na fila e quantas você analisou, reverteu, avisou e pulou nesta sessão; e quantas reverteu e avisou hoje e nos últimos 7 dias, com um gráfico pequeno por dia (passe o mouse para ver cada dia). Esses totais ficam só no seu navegador.
 
 Ao abrir uma edição, o Atalaia confere o histórico da página: se alguém já editou depois (por exemplo, já reverteu), ela é pulada. Várias edições seguidas do mesmo usuário viram uma só, com o diff de todas, inclusive as que ele fez antes de a fila começar.

@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.6',
+		version: '0.1.7',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -374,6 +374,7 @@ atalaia.dialogo = function ( opts ) {
 
 	$dlg.dialog( {
 		open: function () {
+			$( '.ui-widget-overlay' ).last().addClass( 'atalaia-dialogo-fundo' );
 			ajustarDialogo( $dlg );
 		},
 		title: opts.title,
