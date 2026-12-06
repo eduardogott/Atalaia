@@ -1,6 +1,10 @@
-Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.7]]</nowiki></code>.
+Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.8]]</nowiki></code>.
 
 <small>Página gerada automaticamente a partir do [https://github.com/eduardogott/Atalaia/blob/main/CHANGELOG.md CHANGELOG.md] do repositório; edições feitas aqui são substituídas na próxima atualização.</small>
+
+== <span id="0.1.8"></span>0.1.8 — 06/12/2026 ==
+* '''Botão Atalaia no menu Complementos do Ronda''': com o Ronda 0.17.8 ou mais novo, o carregador registra o botão com <code><nowiki>ronda.addons.add</nowiki></code> (origem "Atalaia"), e ele passa a ficar no menu '''Complementos''' da barra, em vez de entre os botões do Ronda. Com um Ronda anterior, continua como antes (<code><nowiki>registerModule</nowiki></code> + <code><nowiki>refreshToolbar</nowiki></code>).
+* Na tela do Atalaia, os complementos do Ronda (de outras ferramentas) não viram ícones da barra, como já acontecia com o botão Atalaia.
 
 == <span id="0.1.7"></span>0.1.7 — 06/12/2026 ==
 * '''Visual no Codex''', o sistema de design da Wikimedia: cores, fontes, tamanhos, cantos, bordas e sombras passam a ser os tokens do Codex (modo claro e escuro), e os componentes seguem os do Codex: botões (normal, principal azul, destrutivo vermelho, discretos só com ícone), campos de texto, listas de seleção e caixas de seleção, abas, chips (pílulas), mensagens de estado com ícone, menus, dicas e diálogos (título grande, ações à direita, a principal por último). Rótulos em negrito e em caixa de frase, sem caixa alta. O diff usa as cores dos diffs da wiki.

@@ -4,7 +4,7 @@
 |autor              = [[Usuário:Hyperxzy|Hyperxzy]]
 |estado             = beta
 |temas              = Todos
-|versão             = [[/Changelog#0.1.7|0.1.7]]
+|versão             = [[/Changelog#0.1.8|0.1.8]]
 |código             = [[Usuário:Hyperxzy/Scripts/Atalaia-loader.js]]
 |github             = eduardogott/Atalaia
 }}

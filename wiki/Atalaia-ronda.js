@@ -90,7 +90,7 @@ function acoes() {
 		return [];
 	}
 	return R().modules.filter( function ( m ) {
-		return !m.hidden && m.id !== 'atalaia';
+		return !m.hidden && !m.addon && m.id !== 'atalaia';
 	} ).map( function ( m ) {
 		var id = chave( m );
 

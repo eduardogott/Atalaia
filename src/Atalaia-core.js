@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.7',
+		version: '0.1.8',
 		api: api,
 		acoes: [],
 		rights: [],

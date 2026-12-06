@@ -154,10 +154,12 @@ $.when( mw.loader.using( [ 'mediawiki.util' ] ), $.ready ).then( function () {
 
 if ( opcao( 'ronda.usar', true ) !== false && opcao( 'ronda.botao', true ) !== false ) {
 	mw.hook( 'ronda.ready' ).add( function ( ronda ) {
+		var botao;
+
 		if ( !ronda || !ronda.registerModule || ( ronda.getModule && ronda.getModule( 'atalaia' ) ) ) {
 			return;
 		}
-		ronda.registerModule( {
+		botao = {
 			id: 'atalaia',
 			label: 'Atalaia',
 			title: 'Fila de mudanças recentes em tempo real (Atalaia), aberta logo abaixo da barra',
@@ -175,7 +177,13 @@ if ( opcao( 'ronda.usar', true ) !== false && opcao( 'ronda.botao', true ) !== f
 					} );
 				} );
 			}
-		} );
+		};
+		if ( ronda.addons && typeof ronda.addons.add === 'function' ) {
+			botao.source = 'Atalaia';
+			ronda.addons.add( botao );
+			return;
+		}
+		ronda.registerModule( botao );
 		if ( ronda.refreshToolbar ) {
 			ronda.refreshToolbar();
 		}
