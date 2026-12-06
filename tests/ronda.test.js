@@ -159,6 +159,43 @@ test( 'carregador: botão Atalaia na barra do Ronda, que abre a fila numa faixa'
 	assert.match( amb.$( '.atalaia-faixa-ronda' ).text(), /Não foi possível carregar o Atalaia/ );
 } );
 
+test( 'carregador: com o Ronda 0.17.8 ou mais novo, o botão Atalaia vai para o menu Complementos', async () => {
+	const reg = registro();
+	const adicionados = [];
+	const amb = criar( { carregador: true, ronda: ( w, $ ) => {
+		const r = rondaFalso( reg )( w, $ );
+
+		r.addons = { add: ( def ) => {
+			adicionados.push( def );
+			r.modules.push( Object.assign( { addon: true }, def ) );
+			return true;
+		} };
+		return r;
+	} } );
+
+	await amb.ate( () => amb.$( '#t-atalaia a' ).length > 0 );
+	amb.w.mw.hook( 'ronda.ready' ).fire( amb.w.ronda );
+	assert.strictEqual( adicionados.length, 1 );
+	assert.strictEqual( adicionados[ 0 ].id, 'atalaia' );
+	assert.strictEqual( adicionados[ 0 ].source, 'Atalaia' );
+	// Sem registerModule direto nem refreshToolbar: o Ronda cuida da barra
+	assert.strictEqual( reg.atualizacoes, 0 );
+	assert.ok( amb.w.ronda.getModule( 'atalaia' ).addon );
+	// Disparado de novo, não registra duas vezes
+	amb.w.mw.hook( 'ronda.ready' ).fire( amb.w.ronda );
+	assert.strictEqual( adicionados.length, 1 );
+} );
+
+test( 'complementos do Ronda (de outras ferramentas) não viram ícones do Atalaia', async () => {
+	const reg = registro();
+	const amb = criar( { pagina: APP, rc: [ rc() ], ronda: rondaFalso( reg ) } );
+
+	amb.w.ronda.registerModule( { id: 'outra', addon: true, label: 'Outra', isAvailable: () => true, open: () => {} } );
+	await amb.ate( () => amb.A.app && amb.A.app.atual );
+	assert.ok( !amb.A.ronda.acoes().some( ( a ) => a.id === 'ronda-outra' ) );
+	assert.ok( amb.A.ronda.acoes().some( ( a ) => a.id === 'ronda-avisar' ) );
+} );
+
 test( 'carregador: com ronda.botao desligado, nada na barra do Ronda', async () => {
 	const reg = registro();
 	const amb = criar( { carregador: true, ronda: rondaFalso( reg ), options: { 'userjs-atalaia': JSON.stringify( { ronda: { botao: false } } ) } } );
@@ -267,6 +304,14 @@ test( 'Ronda real: o botão Atalaia aparece na barra já montada de uma página 
 		return;
 	}
 	assert.strictEqual( amb.$( '#ronda-toolbar .ronda-btn-atalaia' ).length, 1 );
+	// Ronda 0.17.8 ou mais novo: no menu Complementos, escondido até ele ser aberto
+	if ( amb.w.ronda.addons ) {
+		const $menu = amb.$( '#ronda-toolbar .ronda-btn-complementos' );
+
+		assert.strictEqual( $menu.length, 1 );
+		assert.ok( amb.$( '#ronda-toolbar .ronda-btn-atalaia' ).hasClass( 'ronda-btn-addon-item' ) );
+		assert.strictEqual( amb.w.ronda.addons.list()[ 0 ].source, 'Atalaia' );
+	}
 } );
 
 test( 'Ronda real: reversão gravada pelo Ronda entra na sessão do Atalaia', real, async () => {

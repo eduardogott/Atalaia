@@ -156,13 +156,16 @@ $.when( mw.loader.using( [ 'mediawiki.util' ] ), $.ready ).then( function () {
 		'Patrulha de mudanças recentes em tempo real (Atalaia)' );
 } );
 
-// Com o Ronda: botão Atalaia na barra, que abre a fila numa faixa abaixo dela
+// Com o Ronda: botão Atalaia na barra, que abre a fila numa faixa abaixo dela. No Ronda
+// 0.17.8 ou mais novo, o botão fica no menu Complementos (ronda.addons); antes, na barra
 if ( opcao( 'ronda.usar', true ) !== false && opcao( 'ronda.botao', true ) !== false ) {
 	mw.hook( 'ronda.ready' ).add( function ( ronda ) {
+		var botao;
+
 		if ( !ronda || !ronda.registerModule || ( ronda.getModule && ronda.getModule( 'atalaia' ) ) ) {
 			return;
 		}
-		ronda.registerModule( {
+		botao = {
 			id: 'atalaia',
 			label: 'Atalaia',
 			title: 'Fila de mudanças recentes em tempo real (Atalaia), aberta logo abaixo da barra',
@@ -180,7 +183,14 @@ if ( opcao( 'ronda.usar', true ) !== false && opcao( 'ronda.botao', true ) !== f
 					} );
 				} );
 			}
-		} );
+		};
+		// Ronda 0.17.8 ou mais novo: complemento (o Ronda remonta a barra sozinho)
+		if ( ronda.addons && typeof ronda.addons.add === 'function' ) {
+			botao.source = 'Atalaia';
+			ronda.addons.add( botao );
+			return;
+		}
+		ronda.registerModule( botao );
 		// Ronda 0.16.0 ou mais novo: a barra já montada ganha o botão
 		if ( ronda.refreshToolbar ) {
 			ronda.refreshToolbar();

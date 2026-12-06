@@ -11,7 +11,8 @@
  *   de avisos do Atalaia (opção ronda.avisar);
  * - nas demais páginas, a barra do Ronda ganha o botão Atalaia, que abre a fila numa
  *   faixa logo abaixo da barra (registrado pelo carregador, que só baixa o resto
- *   do Atalaia no primeiro clique).
+ *   do Atalaia no primeiro clique). No Ronda 0.17.8 ou mais novo, o botão fica no
+ *   menu Complementos da barra (ronda.addons.add); antes, direto na barra.
  *
  * Do lado do Ronda, a integração usa (desde a versão 0.16.0):
  *   ronda.mountToolbar( $container, ctx ) — monta a barra num contêiner, para um contexto;
@@ -20,7 +21,9 @@
  *   ronda.refreshToolbar() — remonta a barra depois de um módulo registrado tarde;
  *   ronda.HOST_PAGES — páginas em que a barra é montada por outra ferramenta.
  *   mw.hook( 'ronda.saved' ) — edições e reversões gravadas pelos botões do Ronda, que
- *     contam na sessão, nas estatísticas e na sugestão de proteção do Atalaia.
+ *     contam na sessão, nas estatísticas e na sugestão de proteção do Atalaia;
+ *   ronda.addons.add( { id, label, title, source, isAvailable, open } ) (0.17.8) — o
+ *     botão Atalaia no menu Complementos.
  * Com um Ronda mais antigo, só a reversão e o Avisar dele são usados.
  */
 ( function ( atalaia ) {
@@ -102,8 +105,9 @@ function acoes() {
 	if ( !ativo() ) {
 		return [];
 	}
+	// Complementos (m.addon) são de outras ferramentas, como o próprio botão Atalaia
 	return R().modules.filter( function ( m ) {
-		return !m.hidden && m.id !== 'atalaia';
+		return !m.hidden && !m.addon && m.id !== 'atalaia';
 	} ).map( function ( m ) {
 		var id = chave( m );
 
