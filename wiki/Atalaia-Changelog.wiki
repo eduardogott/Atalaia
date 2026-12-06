@@ -1,6 +1,10 @@
-Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.6]]</nowiki></code>.
+Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.7]]</nowiki></code>.
 
 <small>Página gerada automaticamente a partir do [https://github.com/eduardogott/Atalaia/blob/main/CHANGELOG.md CHANGELOG.md] do repositório; edições feitas aqui são substituídas na próxima atualização.</small>
+
+== <span id="0.1.7"></span>0.1.7 — 06/12/2026 ==
+* '''Visual no Codex''', o sistema de design da Wikimedia: cores, fontes, tamanhos, cantos, bordas e sombras passam a ser os tokens do Codex (modo claro e escuro), e os componentes seguem os do Codex: botões (normal, principal azul, destrutivo vermelho, discretos só com ícone), campos de texto, listas de seleção e caixas de seleção, abas, chips (pílulas), mensagens de estado com ícone, menus, dicas e diálogos (título grande, ações à direita, a principal por último). Rótulos em negrito e em caixa de frase, sem caixa alta. O diff usa as cores dos diffs da wiki.
+* Celular: a fila não fica mais por cima da barra de ícones; a tela vira uma coluna só, que rola.
 
 == <span id="0.1.6"></span>0.1.6 — 02/12/2026 ==
 * A integração passa a seguir o '''Ronda oficial ([https://github.com/LittSun/Ronda LittSun/Ronda])''': a API de integração entra no Ronda '''0.16.0''' (antes, 0.7.25, numa cópia desatualizada). A barra do Ronda dentro do Atalaia precisa do 0.16.0 ou mais novo.

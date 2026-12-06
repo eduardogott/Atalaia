@@ -17,7 +17,7 @@ Como o repositório está organizado e como gerar, testar e publicar o Atalaia. 
 | `src/Atalaia-blocos.js` | Os blocos das colunas laterais (Fila, Usuário, Pontuação, Página, Contribuições, Sessão) e o arranjo deles |
 | `src/Atalaia-demo.js` | Modo de demonstração: wiki de mentira em memória (edições de exemplo, usuários com histórico, diff por linhas) |
 | `src/Atalaia-ronda.js` | Integração com o Ronda (só age quando ele está instalado) |
-| `src/Atalaia.css` | Estilo, com as variáveis de cor do Codex (modo escuro) |
+| `src/Atalaia.css` | Estilo no Codex: variáveis `--a-*` com os tokens do Codex (modos claro e escuro) e componentes no formato dos do Codex |
 | `ferramentas/` | Lista dos arquivos (`arquivos.js`), verificação, geração das páginas da wiki, pacote de console, carregamento pelo console, publicação e geração dos ícones |
 | `tests/` | Testes em Node (`node:test`) e jsdom |
 | `desktop/` | Aplicativo de desktop (Tauri 2); veja [desktop/README.md](../desktop/README.md) |
