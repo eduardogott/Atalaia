@@ -162,6 +162,20 @@ var CENARIOS = [
 		} }
 ];
 
+/*
+ * Filtros de edições de exemplo (Atalaia-filtros.js), na página de filtros de quem
+ * experimenta: um destaca e fixa os sites de apostas, com som; outro destaca a
+ * gritaria em maiúsculas; o último oculta as correções ortográficas.
+ */
+var FILTROS = { filtros: [
+	{ id: 'apostas', nome: 'Sites de apostas', adicionado: 'https?://[^\\s\\]]*(aposta|bet|casino|cassino)',
+		acoes: { destacar: 'vermelho', fixar: true, som: 'bipe', notificar: true } },
+	{ id: 'maiusculas', nome: 'Gritaria', adicionado: '\\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}(\\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}){2,}', maiusculas: true,
+		dominios: [ 0 ], acoes: { destacar: 'laranja' } },
+	{ id: 'ortografia', nome: 'Correções ortográficas', resumo: '^corre(ção|ções) ortográfica', isentos: [ 'sysop' ],
+		acoes: { ocultar: true } }
+] };
+
 /* ================================================================== *
  * Wiki em memória
  * ================================================================== */
@@ -259,6 +273,9 @@ function preparar() {
 		} );
 		perfis[ nome ] = $.extend( { bloqueado: false }, u.perfil );
 	} );
+	if ( atalaia.filtros && atalaia.filtros.propria() ) {
+		gravar( atalaia.filtros.propria(), JSON.stringify( FILTROS, null, '\t' ), EU, 'Filtros de exemplo', [], inicio - DIA );
+	}
 
 	gravar( 'Wikipédia:Pedidos/Notificações de vandalismo/Padrão',
 		'<includeonly>=== [[Special:Contributions/Nome ou IP|Nome ou IP]] ===\n* Razão ~~' + '~~</includeonly>', 'Wikipedista', '', [], t0 );

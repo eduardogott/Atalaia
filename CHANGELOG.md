@@ -3,6 +3,12 @@
 O número da versão fica em `atalaia.version` (em `src/Atalaia-core.js`) e no `package.json`, e aparece na dica do nome "Atalaia" no topo da tela.
 Esquema: `0.MENOR.CORREÇÃO` até a versão 1.0. Veja como subir a versão em [docs/desenvolvimento.md](docs/desenvolvimento.md#versões).
 
+## 0.1.9 — 10/12/2026
+- **Filtros de edições**, por expressões regulares, no estilo do [wikifilters](https://github.com/eduardogott/wikifilters): cada filtro tem as suas condições (título, resumo, usuário, etiquetas e o **texto acrescentado ou removido** pela edição, com domínios, grupos isentos e um limite de edições) e as suas ações: **ocultar** (a edição não entra na fila), **destacar** com uma cor, **fixar no topo** (é a próxima a abrir), **tocar um som** (bipe, bipe duplo, alarme, suave ou um arquivo de áudio) e **notificação do sistema**. Valem para todas as filas, depois dos filtros de cada fila.
+- Os filtros ficam numa página JSON da wiki, **Usuário:<você>/Atalaia-filtros.json**, editada à mão ou pelo novo botão **Filtros de edições** do topo (lista, editor com teste na edição aberta, edição em JSON). Dá para seguir as listas de outras pessoas (só leitura; cada filtro pode ser desligado só para você). As páginas são relidas a cada 5 minutos.
+- O diff só é baixado para os filtros que olham o texto e para as edições que já passaram nas outras condições deles; é o mesmo diff (em cache) que a tela mostra. Essas edições entram na fila assim que o texto chega, e a primeira a abrir continua sendo a mais suspeita do lote.
+- A demonstração traz três filtros de exemplo (sites de apostas, gritaria em maiúsculas e correções ortográficas ocultadas).
+
 ## 0.1.8 — 06/12/2026
 - **Botão Atalaia no menu Complementos do Ronda**: com o Ronda 0.17.8 ou mais novo, o carregador registra o botão com `ronda.addons.add` (origem "Atalaia"), e ele passa a ficar no menu **Complementos** da barra, em vez de entre os botões do Ronda. Com um Ronda anterior, continua como antes (`registerModule` + `refreshToolbar`).
 - Na tela do Atalaia, os complementos do Ronda (de outras ferramentas) não viram ícones da barra, como já acontecia com o botão Atalaia.

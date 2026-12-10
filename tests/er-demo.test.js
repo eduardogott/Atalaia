@@ -152,7 +152,9 @@ test( 'demonstração: avisos sobem de nível e o último aviso leva à sugestã
 	// Zoeira123 já tem o nível 2 de vandalismo na demonstração: o próximo é o 3
 	const brasil = A.demo._eventos.find( ( e ) => e.title === 'Brasil' );
 
-	await amb.ate( () => A.app.fila.itens.length || A.app.atual );
+	// Os filtros de edições de exemplo olham o texto: as edições entram assim que o diff
+	// chega, e a mais suspeita abre quando o lote inteiro entrou
+	await amb.ate( () => A.app.atual );
 	const item = A.app.atual && A.app.atual.pagina === 'Brasil' ? A.app.atual : A.app.fila.itens.find( ( i ) => i.pagina === 'Brasil' );
 
 	assert.ok( brasil && item );

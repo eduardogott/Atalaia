@@ -71,6 +71,11 @@ const ICONES = {
 	filtrar: 'Funnel',
 	tema: 'HalfBright',
 	voltar: 'ArrowPrevious',
+	// Filtros de edições (Atalaia-filtros.js)
+	filtros: 'SearchRegularExpression',
+	fixar: 'PushPin',
+	som: 'VolumeUp',
+	destacar: 'Highlight',
 	// Módulos do Ronda (ronda-<id>; ronda-admin-<id> para as ações administrativas)
 	'ronda-reverter': 'Undo',
 	'ronda-avisar': 'UserTalk',

@@ -56,6 +56,52 @@ A consulta (`atalaia.fila.parametros`) pede só o que veio desde a anterior, com
 
 O nível de aviso e o histórico do usuário (bloqueios, revertidas, filtro de abusos) são carregados quando uma edição dele é aberta (`atalaia.operacoes.discussao` e `perfil`); a partir daí, as edições dele em todas as filas são pontuadas de novo.
 
+## Filtros de edições
+
+Em `src/Atalaia-filtros.js` (`atalaia.filtros`), no estilo do [wikifilters](https://github.com/eduardogott/wikifilters): filtros por expressões regulares, cada um com as suas condições e as suas ações. Valem para todas as filas, depois dos filtros da fila (`atalaia.fila.passa`): uma edição que a fila não aceita não chega aos filtros.
+
+**Onde ficam.** Numa página JSON da wiki, por padrão `Usuário:<você>/Atalaia-filtros.json` (`filtros.pagina`; `$1` = você). As páginas `.json` no domínio do usuário só podem ser editadas pelo dono e pelos administradores de interface. O botão **Filtros de edições** do topo edita a lista (nada é gravado até **Salvar**, numa edição só, com o resumo "Filtros do Atalaia (n)"), e também se pode editar a página à mão. `filtros.paginas` são listas de outras pessoas que você segue, só para leitura; cada filtro delas pode ser desligado só para você (`filtros.desligados`, com as chaves `Página#id`). `filtros.lista`, no common.js, acrescenta filtros sem página. As páginas são lidas numa consulta só (`prop=revisions`) antes de as filas começarem (ou depois de 5 s sem resposta) e relidas a cada `filtros.recarregar` minutos (5); se a lista mudou, as edições das filas são avaliadas de novo.
+
+```json
+{
+	"filtros": [
+		{
+			"id": "spotify",
+			"nome": "Ligações do Spotify",
+			"adicionado": [ "open\\.spotify\\.com", "spotify:(track|album|artist)" ],
+			"dominios": [ 0 ],
+			"isentos": [ "extendedconfirmed" ],
+			"acoes": { "destacar": "laranja", "fixar": true, "som": "bipe" }
+		}
+	]
+}
+```
+
+| Campo | Condição |
+|---|---|
+| `titulo`, `resumo`, `usuario`, `etiquetas` | Expressão regular (ou lista delas) sobre o título (com o domínio), o resumo, o nome do usuário e as etiquetas (basta uma etiqueta casar) |
+| `adicionado`, `removido` | Sobre o texto que a edição acrescentou ou tirou. Do diff (`action=compare`, `difftype=table`): nas linhas mudadas, só os trechos marcados (`<ins>`/`<del>`); as linhas novas ou tiradas inteiras contam inteiras; numa página nova, o texto todo. `^` e `$` valem por linha |
+| `todos` | Numa lista, todas as expressões precisam casar (padrão: basta uma) |
+| `maiusculas` | Diferenciar maiúsculas de minúsculas (padrão: não) |
+| `dominios` | Só estes domínios |
+| `isentos` | Quem tem algum destes grupos não é filtrado (IPs contam como `*`) |
+| `edicoesMax` | Só contas com até N edições |
+| `ativo` | `false` desliga o filtro |
+
+Todas as condições preenchidas precisam casar. Um filtro sem nenhuma condição de texto (título, resumo, usuário, etiquetas, acrescentado ou removido) é recusado, porque casaria com tudo. Expressões inválidas, cores e sons desconhecidos aparecem como erros no diálogo, e o filtro fica parado até ser corrigido.
+
+| Ação (`acoes`) | O que faz |
+|---|---|
+| `ocultar` | A edição não entra na fila. Vale mais que as outras ações: se um filtro que oculta casou, os outros nem baixam o diff |
+| `destacar` | `vermelho`, `laranja`, `amarelo`, `verde`, `azul` ou `roxo` (`true` = amarelo): a entrada da fila ganha a faixa e o fundo da cor; a pílula com o nome do filtro aparece na fila e na ficha da edição |
+| `fixar` | Fica no topo da fila, acima da ordem escolhida, e é a próxima a abrir (a aberta continua aberta). Entra mesmo abaixo da pontuação mínima da fila (vale para qualquer edição marcada por um filtro) |
+| `som` | `bipe`, `duplo`, `alarme`, `suave` (gerados pelo Web Audio, sem baixar nada) ou um endereço `https://` de um arquivo de áudio. Um som por vez, uma vez por versão, mesmo que a edição entre em várias filas. Volume em `filtros.volume`. Os navegadores só tocam depois do primeiro clique ou tecla na página |
+| `notificar` | Notificação do sistema (do navegador ou do aplicativo de desktop) quando a janela não está à vista |
+
+**Custo.** O diff só é baixado para os filtros que olham o texto (`adicionado`, `removido`) e só para as edições que já passaram nas outras condições deles; no máximo 4 ao mesmo tempo. É o mesmo diff que a tela mostra (`atalaia.fila.diff`, em cache): abrir a edição depois não baixa de novo. Um filtro só com `adicionado` baixa o diff de toda edição que entra nas filas. Essas edições entram na fila assim que o texto chega; abrir a próxima sozinha (com o painel vazio) espera o lote inteiro, para abrir a mais suspeita.
+
+Funções: `normalizar`, `ler`, `serializar`, `textos`, `avaliar`, `verificar` (puras, em `tests/filtros.test.js`); `carregar`, `salvar`, `completar`, `testar`, `tocar`, `ativos`, `acertos` (edições que casaram com cada filtro nesta sessão); `dialogo( app )` e `editor( filtro, app, pronto )`.
+
 ## Conferência e edições compactadas
 
 Na fila, edições seguidas do mesmo usuário na mesma página viram uma entrada só; uma edição de outra pessoa na mesma página tira a anterior. Ao **abrir** uma edição, o Atalaia lê o histórico atual da página (`atalaia.fila.conferir`):
@@ -183,6 +229,7 @@ window.atalaiaConfig = {
 	atalhos: { reverter: 'x' },
 	ronda: { usar: true, avisar: true, botao: true },
 	listaBranca: [],
+	filtros: { ativo: true, pagina: null, paginas: [], desligados: [], lista: [], recarregar: 5, volume: 0.5 },
 	messages: { 'acao-reverter': 'Desfazer' }
 };
 ```
@@ -204,7 +251,8 @@ O Atalaia expõe `window.atalaia` e dispara os hooks `atalaia.ready` (depois de 
 | `atalaia.iniciar()` | Busca os direitos e, na página certa, monta a tela (idempotente) |
 | `atalaia.montar( 'tela' \| 'faixa', [$alvo] )` / `atalaia.desmontar()` | Monta/desmonta a tela |
 | `atalaia.registrarAcao( acao )` / `atalaia.acao( id )` | Ações da barra |
-| `atalaia.fila.parametros / normalizar / pontuar / passa / conferir / Fila / Consulta` | Filas |
+| `atalaia.fila.parametros / normalizar / pontuar / passa / conferir / diff / Fila / Consulta` | Filas |
+| `atalaia.filtros.carregar / salvar / ler / avaliar / verificar / completar / ativos / dialogo` | Filtros de edições |
 | `atalaia.perfil.calcular / avisos` | Perfil do usuário (bloqueios, revertidas, filtro de abusos) e avisos recebidos |
 | `atalaia.blocos.registrar / arranjo / menu / moverParaColuna` | Blocos das colunas laterais |
 | `atalaia.reversao.plano / resumo` | Plano e resumo da reversão |

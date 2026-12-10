@@ -429,10 +429,27 @@ function juntar( a, b ) {
 			boaFe: Math.min( a.ores.boaFe === null ? 2 : a.ores.boaFe, b.ores.boaFe === null ? 2 : b.ores.boaFe )
 		},
 		pontos: Math.max( a.pontos || 0, b.pontos || 0 ),
+		// Filtros de edições (Atalaia-filtros.js): valem os das duas
+		filtros: unirFiltros( a.filtros, b.filtros ),
+		cor: b.cor || a.cor || '',
+		fixado: !!( a.fixado || b.fixado ),
 		motivos: ( b.motivos || [] ).concat( ( a.motivos || [] ).filter( function ( m ) {
 			return ( b.motivos || [] ).indexOf( m ) === -1;
 		} ) )
 	} );
+}
+
+function unirFiltros( a, b ) {
+	var r = ( a || [] ).slice();
+
+	( b || [] ).forEach( function ( f ) {
+		if ( !r.some( function ( x ) {
+			return x.chave === f.chave;
+		} ) ) {
+			r.push( f );
+		}
+	} );
+	return r;
 }
 
 function corrigirOres( item ) {
@@ -496,7 +513,8 @@ Fila.prototype.adicionar = function ( itens ) {
 			self.itens.splice( i, 1 );
 			res.removidos.push( ex.pagina );
 		}
-		if ( ( n.pontos || 0 ) >= self.opts.minimo ) {
+		// Uma edição marcada por um filtro de edições entra mesmo abaixo da pontuação mínima
+		if ( ( n.pontos || 0 ) >= self.opts.minimo || ( n.filtros && n.filtros.length ) ) {
 			self.itens.push( n );
 			res.novos++;
 		}
@@ -508,13 +526,15 @@ Fila.prototype.adicionar = function ( itens ) {
 	return res;
 };
 
+/** Ordena pela pontuação ou pelo horário; as fixadas por um filtro de edições ficam no topo */
 Fila.prototype.ordenar = function () {
 	var porTempo = this.opts.ordem === 'tempo';
 
 	this.itens.sort( function ( a, b ) {
 		var t = String( b.horario ).localeCompare( String( a.horario ) ) || b.revid - a.revid;
 
-		return porTempo ? t : ( b.pontos || 0 ) - ( a.pontos || 0 ) || t;
+		return ( b.fixado ? 1 : 0 ) - ( a.fixado ? 1 : 0 ) ||
+			( porTempo ? t : ( b.pontos || 0 ) - ( a.pontos || 0 ) || t );
 	} );
 };
 
@@ -553,6 +573,43 @@ Fila.prototype.tamanho = function () {
  * ================================================================== */
 
 var cacheUsuarios = {};
+
+/**
+ * Diff de uma edição (em cache): { corpo: HTML de action=compare, unificado } ou,
+ * numa página nova, { novo: texto da primeira versão }. A tela e os filtros de
+ * edições (Atalaia-filtros.js) usam a mesma busca.
+ * @param {Object} item { oldRevid, revid }
+ * @param {boolean} unificado difftype=inline (senão, table)
+ */
+function diff( item, unificado ) {
+	var chave = 'diff:' + ( unificado ? 'u:' : '' ) + item.oldRevid + '-' + item.revid;
+
+	return atalaia.memo( chave, function () {
+		if ( !item.oldRevid ) {
+			return atalaia.api.get( {
+				action: 'query',
+				revids: item.revid,
+				prop: 'revisions',
+				rvprop: 'content',
+				rvslots: 'main'
+			} ).then( function ( d ) {
+				var p = ( ( d.query && d.query.pages ) || [] )[ 0 ] || {},
+					r = ( p.revisions || [] )[ 0 ];
+
+				return { novo: r ? r.slots.main.content : '' };
+			} );
+		}
+		return atalaia.api.get( {
+			action: 'compare',
+			fromrev: item.oldRevid,
+			torev: item.revid,
+			prop: 'diff',
+			difftype: unificado ? 'inline' : 'table'
+		} ).then( function ( d ) {
+			return { corpo: ( d.compare && d.compare.body ) || '', unificado: !!unificado };
+		} );
+	} );
+}
 
 /**
  * Dados das contas registradas (edições, registro, grupos), em lotes de 50, com cache.
@@ -744,6 +801,7 @@ atalaia.fila = {
 	},
 	Fila: Fila,
 	Consulta: Consulta,
+	diff: diff,
 	usuarios: usuarios,
 	cacheUsuarios: cacheUsuarios
 };

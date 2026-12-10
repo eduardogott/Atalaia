@@ -10,6 +10,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-icones.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-catalogo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-fila.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-filtros.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
@@ -22,7 +23,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.8',
+		version: '0.1.9',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -139,7 +140,16 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				avisar: true,
 				botao: true
 			},
-			listaBranca: []
+			listaBranca: [],
+			filtros: {
+				ativo: true,
+				pagina: null,
+				paginas: [],
+				desligados: [],
+				lista: [],
+				recarregar: 5,
+				volume: 0.5
+			}
 		}
 	};
 

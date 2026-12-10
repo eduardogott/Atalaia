@@ -10,6 +10,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-icones.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-catalogo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-fila.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-filtros.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
@@ -159,6 +160,15 @@ var CENARIOS = [
 		} }
 ];
 
+var FILTROS = { filtros: [
+	{ id: 'apostas', nome: 'Sites de apostas', adicionado: 'https?://[^\\s\\]]*(aposta|bet|casino|cassino)',
+		acoes: { destacar: 'vermelho', fixar: true, som: 'bipe', notificar: true } },
+	{ id: 'maiusculas', nome: 'Gritaria', adicionado: '\\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{3,}(\\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]{2,}){2,}', maiusculas: true,
+		dominios: [ 0 ], acoes: { destacar: 'laranja' } },
+	{ id: 'ortografia', nome: 'Correções ortográficas', resumo: '^corre(ção|ções) ortográfica', isentos: [ 'sysop' ],
+		acoes: { ocultar: true } }
+] };
+
 function iso( t ) {
 	return new Date( t ).toISOString().replace( /\.\d{3}Z$/, 'Z' );
 }
@@ -250,6 +260,9 @@ function preparar() {
 		} );
 		perfis[ nome ] = $.extend( { bloqueado: false }, u.perfil );
 	} );
+	if ( atalaia.filtros && atalaia.filtros.propria() ) {
+		gravar( atalaia.filtros.propria(), JSON.stringify( FILTROS, null, '\t' ), EU, 'Filtros de exemplo', [], inicio - DIA );
+	}
 
 	gravar( 'Wikipédia:Pedidos/Notificações de vandalismo/Padrão',
 		'<includeonly>=== [[Special:Contributions/Nome ou IP|Nome ou IP]] ===\n* Razão ~~' + '~~</includeonly>', 'Wikipedista', '', [], t0 );
