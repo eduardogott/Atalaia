@@ -10,6 +10,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-icones.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-catalogo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-fila.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-filtros.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
@@ -28,6 +29,7 @@ var BASE = 'Usuário:Hyperxzy/Scripts/',
 		'Atalaia-icones.js',
 		'Atalaia-catalogo.js',
 		'Atalaia-fila.js',
+		'Atalaia-filtros.js',
 		'Atalaia-acoes.js',
 		'Atalaia-interface.js',
 		'Atalaia-blocos.js',

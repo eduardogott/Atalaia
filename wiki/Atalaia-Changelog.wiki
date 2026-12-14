@@ -1,6 +1,12 @@
-Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.8]]</nowiki></code>.
+Histórico de versões do [[Usuário:Hyperxzy/Atalaia|Atalaia]]. Cada versão tem uma âncora com o próprio número, por exemplo <code><nowiki>[[/Changelog#0.1.9]]</nowiki></code>.
 
 <small>Página gerada automaticamente a partir do [https://github.com/eduardogott/Atalaia/blob/main/CHANGELOG.md CHANGELOG.md] do repositório; edições feitas aqui são substituídas na próxima atualização.</small>
+
+== <span id="0.1.9"></span>0.1.9 — 10/12/2026 ==
+* '''Filtros de edições''', por expressões regulares, no estilo do [https://github.com/eduardogott/wikifilters wikifilters]: cada filtro tem as suas condições (título, resumo, usuário, etiquetas e o '''texto acrescentado ou removido''' pela edição, com domínios, grupos isentos e um limite de edições) e as suas ações: '''ocultar''' (a edição não entra na fila), '''destacar''' com uma cor, '''fixar no topo''' (é a próxima a abrir), '''tocar um som''' (bipe, bipe duplo, alarme, suave ou um arquivo de áudio) e '''notificação do sistema'''. Valem para todas as filas, depois dos filtros de cada fila.
+* Os filtros ficam numa página JSON da wiki, '''Usuário:<você>/Atalaia-filtros.json''', editada à mão ou pelo novo botão '''Filtros de edições''' do topo (lista, editor com teste na edição aberta, edição em JSON). Dá para seguir as listas de outras pessoas (só leitura; cada filtro pode ser desligado só para você). As páginas são relidas a cada 5 minutos.
+* O diff só é baixado para os filtros que olham o texto e para as edições que já passaram nas outras condições deles; é o mesmo diff (em cache) que a tela mostra. Essas edições entram na fila assim que o texto chega, e a primeira a abrir continua sendo a mais suspeita do lote.
+* A demonstração traz três filtros de exemplo (sites de apostas, gritaria em maiúsculas e correções ortográficas ocultadas).
 
 == <span id="0.1.8"></span>0.1.8 — 06/12/2026 ==
 * '''Botão Atalaia no menu Complementos do Ronda''': com o Ronda 0.17.8 ou mais novo, o carregador registra o botão com <code><nowiki>ronda.addons.add</nowiki></code> (origem "Atalaia"), e ele passa a ficar no menu '''Complementos''' da barra, em vez de entre os botões do Ronda. Com um Ronda anterior, continua como antes (<code><nowiki>registerModule</nowiki></code> + <code><nowiki>refreshToolbar</nowiki></code>).

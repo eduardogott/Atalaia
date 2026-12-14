@@ -14,7 +14,7 @@
  * Os ícones são os do Codex, copiados como SVG em Atalaia-icones.js.
  *
  * Definição do gadget (MediaWiki:Gadgets-definition), nesta ordem:
- * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-demo.js|Atalaia-ronda.js|Atalaia.css
+ * * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-filtros.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-demo.js|Atalaia-ronda.js|Atalaia.css
  */
 /* global mw, $ */
 ( function () {
@@ -22,7 +22,7 @@
 
 var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 	atalaia = window.atalaia = {
-		version: '0.1.8',
+		version: '0.1.9',
 		api: api,
 		acoes: [],
 		rights: [],
@@ -178,7 +178,18 @@ var api = new mw.Api( { parameters: { formatversion: 2 } } ),
 				avisar: true,           // usar o Avisar do Ronda no lugar do diálogo do Atalaia
 				botao: true             // botão Atalaia na barra do Ronda, nas outras páginas
 			},
-			listaBranca: []             // usuários cujas edições não entram na fila
+			listaBranca: [],            // usuários cujas edições não entram na fila
+			// Filtros de edições por expressões regulares (Atalaia-filtros.js): ocultar,
+			// destacar, fixar no topo, som e notificação, para todas as filas
+			filtros: {
+				ativo: true,            // false = nenhum filtro vale (as páginas continuam lá)
+				pagina: null,           // a sua lista; null = Usuário:<você>/Atalaia-filtros.json ($1 = você)
+				paginas: [],            // listas de outras pessoas que você segue (só leitura)
+				desligados: [],         // filtros desligados só para você ('Página#id')
+				lista: [],              // filtros no common.js (mesmo formato da página)
+				recarregar: 5,          // minutos entre as releituras das páginas; 0 = só ao abrir
+				volume: 0.5             // volume dos sons, de 0 a 1
+			}
 		}
 	};
 

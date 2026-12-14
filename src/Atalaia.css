@@ -2665,3 +2665,194 @@ html.atalaia-tela-cheia .ui-tooltip {
 .atalaia-sugestao-protecao p {
 	margin: 0 0 6px;
 }
+
+/* ------------------------------------------------------------------ *
+ * Filtros de edições (Atalaia-filtros.js): cores de destaque, pílulas e diálogo
+ * ------------------------------------------------------------------ */
+.atalaia,
+.atalaia-dialogo {
+	--a-filtro-vermelho: #d73333; /* red600 */
+	--a-filtro-vermelho-fundo: #ffe9e5; /* red100 */
+	--a-filtro-laranja: #d46926; /* orange600 */
+	--a-filtro-laranja-fundo: #ffece0; /* orange100 */
+	--a-filtro-amarelo: #ab7f2a; /* yellow700 */
+	--a-filtro-amarelo-fundo: #fdf2d5; /* yellow100 */
+	--a-filtro-verde: #099979; /* green600 */
+	--a-filtro-verde-fundo: #dff2eb; /* green100 */
+	--a-filtro-azul: #36c; /* blue600 */
+	--a-filtro-azul-fundo: #e8eeff; /* blue100 */
+	--a-filtro-roxo: #6a60b0; /* purple600 */
+	--a-filtro-roxo-fundo: #f0eefd; /* purple100 */
+}
+
+html[ data-atalaia-tema='escuro' ] .atalaia,
+html[ data-atalaia-tema='escuro' ] .atalaia-dialogo {
+	--a-filtro-vermelho: #fd7865;
+	--a-filtro-vermelho-fundo: #3f1d17;
+	--a-filtro-laranja: #f39c5c;
+	--a-filtro-laranja-fundo: #3d2615;
+	--a-filtro-amarelo: #e0b14a;
+	--a-filtro-amarelo-fundo: #3a3016;
+	--a-filtro-verde: #2cb491;
+	--a-filtro-verde-fundo: #12352c;
+	--a-filtro-azul: #6d8af0;
+	--a-filtro-azul-fundo: #1b2a4d;
+	--a-filtro-roxo: #a59df0;
+	--a-filtro-roxo-fundo: #2b2645;
+}
+
+.atalaia-destaque-vermelho { --a-filtro: var( --a-filtro-vermelho ); --a-filtro-fundo: var( --a-filtro-vermelho-fundo ); }
+.atalaia-destaque-laranja { --a-filtro: var( --a-filtro-laranja ); --a-filtro-fundo: var( --a-filtro-laranja-fundo ); }
+.atalaia-destaque-amarelo { --a-filtro: var( --a-filtro-amarelo ); --a-filtro-fundo: var( --a-filtro-amarelo-fundo ); }
+.atalaia-destaque-verde { --a-filtro: var( --a-filtro-verde ); --a-filtro-fundo: var( --a-filtro-verde-fundo ); }
+.atalaia-destaque-azul { --a-filtro: var( --a-filtro-azul ); --a-filtro-fundo: var( --a-filtro-azul-fundo ); }
+.atalaia-destaque-roxo { --a-filtro: var( --a-filtro-roxo ); --a-filtro-fundo: var( --a-filtro-roxo-fundo ); }
+
+/* Entrada da fila destacada: a faixa à esquerda e o fundo na cor do filtro */
+.atalaia-entrada.atalaia-destaque {
+	border-left-color: var( --a-filtro );
+	background: var( --a-filtro-fundo );
+}
+
+.atalaia-entrada.atalaia-destaque:hover {
+	background: var( --a-interativo-hover );
+}
+
+.atalaia-entrada-atual.atalaia-destaque,
+.atalaia-entrada-atual.atalaia-destaque:hover {
+	background: var( --a-acento-suave );
+}
+
+.atalaia-entrada-fixar {
+	display: inline-flex;
+	color: var( --a-suave );
+}
+
+.atalaia-entrada-fixar svg {
+	width: 14px;
+	height: 14px;
+}
+
+.atalaia-pilula-filtro { --a-filtro: var( --a-nota-borda ); --a-filtro-fundo: var( --a-nota-suave ); }
+.atalaia-pilula-filtro-vermelho { --a-filtro: var( --a-filtro-vermelho ); --a-filtro-fundo: var( --a-filtro-vermelho-fundo ); }
+.atalaia-pilula-filtro-laranja { --a-filtro: var( --a-filtro-laranja ); --a-filtro-fundo: var( --a-filtro-laranja-fundo ); }
+.atalaia-pilula-filtro-amarelo { --a-filtro: var( --a-filtro-amarelo ); --a-filtro-fundo: var( --a-filtro-amarelo-fundo ); }
+.atalaia-pilula-filtro-verde { --a-filtro: var( --a-filtro-verde ); --a-filtro-fundo: var( --a-filtro-verde-fundo ); }
+.atalaia-pilula-filtro-azul { --a-filtro: var( --a-filtro-azul ); --a-filtro-fundo: var( --a-filtro-azul-fundo ); }
+.atalaia-pilula-filtro-roxo { --a-filtro: var( --a-filtro-roxo ); --a-filtro-fundo: var( --a-filtro-roxo-fundo ); }
+
+.atalaia-pilula.atalaia-pilula-filtro {
+	overflow: hidden;
+	max-width: 14em;
+	text-overflow: ellipsis;
+	border-color: var( --a-filtro );
+	background: var( --a-filtro-fundo );
+}
+
+/* Diálogo Filtros */
+.atalaia-filtros-lista {
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+}
+
+.atalaia-filtro {
+	margin: 0;
+	padding: 8px 0;
+	border-bottom: 1px solid var( --a-borda-suave );
+}
+
+.atalaia-filtro-cab {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.atalaia-filtro-cab > input[ type='checkbox' ] {
+	margin-top: 4px;
+}
+
+.atalaia-filtro-info {
+	display: flex;
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	padding-top: 2px;
+}
+
+.atalaia-filtro-cab .atalaia-pilula svg {
+	width: 14px;
+	height: 14px;
+}
+
+.atalaia-filtro-nome {
+	margin-right: 4px;
+}
+
+.atalaia-filtro-acertos {
+	font-size: var( --a-fs-xs );
+}
+
+.atalaia-filtro-botoes {
+	display: inline-flex;
+	flex: 0 0 auto;
+	gap: 2px;
+}
+
+.atalaia-filtro-condicoes {
+	margin: 2px 0 0 26px;
+	overflow-wrap: anywhere;
+	font-family: var( --a-mono );
+	font-size: var( --a-fs-xs );
+	line-height: var( --a-lh-xs );
+}
+
+.atalaia-filtro-com-erro .atalaia-filtro-nome {
+	color: var( --a-perigo );
+}
+
+.atalaia-filtro .atalaia-erro {
+	margin: 2px 0 0 26px;
+	font-size: var( --a-fs-xs );
+}
+
+.atalaia-filtros-botoes,
+.atalaia-filtro-som,
+.atalaia-filtro-teste {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.atalaia-filtro-teste {
+	margin-top: 16px;
+}
+
+.atalaia-filtro-casou {
+	font-weight: 700;
+	color: var( --a-ok );
+}
+
+.atalaia-filtros-fonte a {
+	overflow-wrap: anywhere;
+	font-weight: 400;
+}
+
+.atalaia-form .atalaia-regex,
+.atalaia-filtros-texto {
+	font-family: var( --a-mono );
+	font-size: var( --a-fs-s );
+	tab-size: 4;
+}
+
+.atalaia-filtro-som .atalaia-campo {
+	width: auto;
+	flex: 1 1 12em;
+}
+
+.atalaia-filtro-erros {
+	margin: 0 0 12px;
+}

@@ -42,6 +42,35 @@ De fábrica há quatro filas: '''Mudanças recentes''', '''Novatos''', '''Págin
 * '''O quê''': dano provável mínimo pelo ORES, bytes mudados, etiquetas (com ou sem ''mw-blank'', ''mw-replace''…) e títulos (expressões regulares).
 * '''Ordem''': pontuação mínima e ordem (mais suspeitas ou mais recentes primeiro).
 
+=== Filtros de edições ===
+O botão '''Filtros de edições''' (o ícone <code>(.*)</code> no topo) cria filtros por [[:en:Regular expression|expressões regulares]] que valem para todas as filas. Cada filtro tem as suas '''condições''' e as suas '''ações'''.
+* '''Condições''' (uma expressão por linha; as preenchidas precisam casar todas): título da página, resumo, usuário, etiquetas, '''texto acrescentado''' e '''texto removido''' pela edição. Também: só em certos domínios, '''grupos isentos''' (por exemplo, ''extendedconfirmed'') e só contas com até N edições. Não diferencia maiúsculas de minúsculas, a não ser que você marque.
+* '''Ações''': '''ocultar''' (a edição não entra na fila), '''destacar''' com uma cor, '''fixar no topo''' (é a próxima a abrir), '''som''' (bipe, bipe duplo, alarme, suave ou um arquivo de áudio) e '''notificação do sistema''' quando a janela não está à vista.
+O botão '''Testar com a edição aberta''', no editor, diz se o filtro casa com a edição em análise. Os filtros ficam na página [[Especial:Minha página/Atalaia-filtros.json]], em JSON, que você também pode editar à mão ('''Editar como JSON''' mostra o mesmo texto). Em '''Listas seguidas''', ponha páginas de filtros de outras pessoas para usá-los também (cada filtro pode ser desligado só para você, e '''+''' copia um para a sua lista). As mudanças feitas na página valem em até 5 minutos, sem recarregar.
+
+Exemplo de página:
+<syntaxhighlight lang="json">
+{
+	"filtros": [
+		{
+			"id": "spotify",
+			"nome": "Ligações do Spotify",
+			"adicionado": "open\\.spotify\\.com",
+			"isentos": [ "extendedconfirmed" ],
+			"acoes": { "destacar": "laranja", "fixar": true, "som": "bipe" }
+		},
+		{
+			"id": "correcoes",
+			"nome": "Correções ortográficas",
+			"resumo": "^corre(ção|ções) ortográfica",
+			"isentos": [ "sysop" ],
+			"acoes": { "ocultar": true }
+		}
+	]
+}
+</syntaxhighlight>
+Para olhar o texto da edição, o Atalaia baixa o diff (o mesmo que a tela mostra), e só das edições que já casaram com as outras condições do filtro. Um filtro só com "texto acrescentado" baixa o diff de toda edição que entra nas filas.
+
 === Pontuação ===
 A pontuação soma: a probabilidade de dano e de má-fé dada pelo [[:mw:ORES|ORES]], se o autor é uma conta nova (contas de confiança, como autoconfirmados estendidos, autorrevisores, reversores, eliminadores e administradores, descontam pontos), os avisos que ele já recebeu, se está ou já foi bloqueado (bloqueios recentes pesam mais: menos de uma semana +40, até um mês +25, até três meses +15, até um ano +10; mais antigos não contam, nem os que duraram menos de uma hora ou foram desfeitos logo), quantas das últimas edições dele foram revertidas, registros no filtro de abusos, remoções grandes e etiquetas como "branqueamento" e "substituição". Reversões quase não pontuam. O bloco '''Pontuação''' mostra cada parcela.
 

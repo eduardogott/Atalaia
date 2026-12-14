@@ -12,6 +12,7 @@ Como o repositório está organizado e como gerar, testar e publicar o Atalaia. 
 | `src/Atalaia-icones.js` | **Gerado** por `npm run icones`: os ícones do Codex usados, como SVG |
 | `src/Atalaia-catalogo.js` | Avisos (compatíveis com os do Ronda), ordem padrão da barra e teclas de atalho |
 | `src/Atalaia-fila.js` | Consulta às mudanças recentes, normalização, pontuação, filtros e a fila |
+| `src/Atalaia-filtros.js` | Filtros de edições por expressões regulares: leitura e gravação da página JSON, avaliação (com o texto do diff), ações (ocultar, destacar, fixar, som, notificação) e os diálogos |
 | `src/Atalaia-acoes.js` | Reverter, avisar (com o nível sugerido), notificar vandalismo, patrulhar, agradecer, ignorar e navegar; os diálogos dessas ações |
 | `src/Atalaia-interface.js` | A tela (cheia ou em faixa): filas em abas e o editor de filas, ficha da edição, barra de ações, diff, teclado, "Personalizar a barra" e preferências |
 | `src/Atalaia-blocos.js` | Os blocos das colunas laterais (Fila, Usuário, Pontuação, Página, Contribuições, Sessão) e o arranjo deles |
@@ -97,7 +98,7 @@ No computador: `WIKI_BOT_USER=… WIKI_BOT_PASSWORD=… npm run publicar` (com `
 2. Em `MediaWiki:Gadgets-definition`, nesta ordem:
 
    ```
-   * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-demo.js|Atalaia-ronda.js|Atalaia.css
+   * Atalaia[ResourceLoader|dependencies=jquery.ui,mediawiki.api,mediawiki.util,mediawiki.user,mediawiki.storage,mediawiki.notification,mediawiki.diff.styles]|Atalaia-mensagens.js|Atalaia-core.js|Atalaia-icones.js|Atalaia-catalogo.js|Atalaia-fila.js|Atalaia-filtros.js|Atalaia-acoes.js|Atalaia-interface.js|Atalaia-blocos.js|Atalaia-demo.js|Atalaia-ronda.js|Atalaia.css
    ```
 
 3. Crie `MediaWiki:Gadget-Atalaia` com a descrição exibida nas preferências. O Atalaia inicia sozinho quando o documento fica pronto; na página Especial:Página em branco/Atalaia, monta a tela.

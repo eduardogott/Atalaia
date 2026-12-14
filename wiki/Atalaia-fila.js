@@ -10,6 +10,7 @@
 // [[Usuário:Hyperxzy/Scripts/Atalaia-icones.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-catalogo.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-fila.js]]
+// [[Usuário:Hyperxzy/Scripts/Atalaia-filtros.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-acoes.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-interface.js]]
 // [[Usuário:Hyperxzy/Scripts/Atalaia-blocos.js]]
@@ -375,10 +376,26 @@ function juntar( a, b ) {
 			boaFe: Math.min( a.ores.boaFe === null ? 2 : a.ores.boaFe, b.ores.boaFe === null ? 2 : b.ores.boaFe )
 		},
 		pontos: Math.max( a.pontos || 0, b.pontos || 0 ),
+		filtros: unirFiltros( a.filtros, b.filtros ),
+		cor: b.cor || a.cor || '',
+		fixado: !!( a.fixado || b.fixado ),
 		motivos: ( b.motivos || [] ).concat( ( a.motivos || [] ).filter( function ( m ) {
 			return ( b.motivos || [] ).indexOf( m ) === -1;
 		} ) )
 	} );
+}
+
+function unirFiltros( a, b ) {
+	var r = ( a || [] ).slice();
+
+	( b || [] ).forEach( function ( f ) {
+		if ( !r.some( function ( x ) {
+			return x.chave === f.chave;
+		} ) ) {
+			r.push( f );
+		}
+	} );
+	return r;
 }
 
 function corrigirOres( item ) {
@@ -432,7 +449,7 @@ Fila.prototype.adicionar = function ( itens ) {
 			self.itens.splice( i, 1 );
 			res.removidos.push( ex.pagina );
 		}
-		if ( ( n.pontos || 0 ) >= self.opts.minimo ) {
+		if ( ( n.pontos || 0 ) >= self.opts.minimo || ( n.filtros && n.filtros.length ) ) {
 			self.itens.push( n );
 			res.novos++;
 		}
@@ -450,7 +467,8 @@ Fila.prototype.ordenar = function () {
 	this.itens.sort( function ( a, b ) {
 		var t = String( b.horario ).localeCompare( String( a.horario ) ) || b.revid - a.revid;
 
-		return porTempo ? t : ( b.pontos || 0 ) - ( a.pontos || 0 ) || t;
+		return ( b.fixado ? 1 : 0 ) - ( a.fixado ? 1 : 0 ) ||
+			( porTempo ? t : ( b.pontos || 0 ) - ( a.pontos || 0 ) || t );
 	} );
 };
 
@@ -484,6 +502,36 @@ Fila.prototype.tamanho = function () {
 };
 
 var cacheUsuarios = {};
+
+function diff( item, unificado ) {
+	var chave = 'diff:' + ( unificado ? 'u:' : '' ) + item.oldRevid + '-' + item.revid;
+
+	return atalaia.memo( chave, function () {
+		if ( !item.oldRevid ) {
+			return atalaia.api.get( {
+				action: 'query',
+				revids: item.revid,
+				prop: 'revisions',
+				rvprop: 'content',
+				rvslots: 'main'
+			} ).then( function ( d ) {
+				var p = ( ( d.query && d.query.pages ) || [] )[ 0 ] || {},
+					r = ( p.revisions || [] )[ 0 ];
+
+				return { novo: r ? r.slots.main.content : '' };
+			} );
+		}
+		return atalaia.api.get( {
+			action: 'compare',
+			fromrev: item.oldRevid,
+			torev: item.revid,
+			prop: 'diff',
+			difftype: unificado ? 'inline' : 'table'
+		} ).then( function ( d ) {
+			return { corpo: ( d.compare && d.compare.body ) || '', unificado: !!unificado };
+		} );
+	} );
+}
 
 function usuarios( nomes ) {
 	var faltam = nomes.filter( function ( n, i ) {
@@ -660,6 +708,7 @@ atalaia.fila = {
 	},
 	Fila: Fila,
 	Consulta: Consulta,
+	diff: diff,
 	usuarios: usuarios,
 	cacheUsuarios: cacheUsuarios
 };

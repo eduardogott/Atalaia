@@ -20,6 +20,7 @@
 			'Atalaia-icones.js',
 			'Atalaia-catalogo.js',
 			'Atalaia-fila.js',
+			'Atalaia-filtros.js',
 			'Atalaia-acoes.js',
 			'Atalaia-interface.js',
 			'Atalaia-blocos.js',
